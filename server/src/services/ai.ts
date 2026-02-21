@@ -1,0 +1,176 @@
+/**
+ * AI 服务 - OpenAI 简历摘要 & 面试纪要
+ * 支持流式响应、并发控制和降级策略
+ */
+
+import OpenAI from 'openai';
+import db from '../database';
+import logger from '../logger';
+import { CircuitBreaker, withRetry } from '../retry';
+
+const aiCircuitBreaker = new CircuitBreaker('openai', 5, 120000);
+
+function getOpenAIClient(): OpenAI | null {
+  const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
+  const row = stmt.get('openai') as { value: string } | undefined;
+  if (!row) return null;
+  
+  try {
+    const config = JSON.parse(row.value);
+    return new OpenAI({ apiKey: config.apiKey });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * AI 生成简历摘要
+ */
+export async function summarizeResume(resumeId: string): Promise<string> {
+  const stmt = db.prepare('SELECT * FROM resumes WHERE id = ?');
+  const resume = stmt.get(resumeId) as any;
+  if (!resume) throw new Error('简历不存在');
+  if (!resume.raw_content) throw new Error('简历内容为空');
+
+  const client = getOpenAIClient();
+  if (!client) throw new Error('未配置 OpenAI API Key');
+
+  const prompt = `你是一位专业的HR助手。请分析以下简历内容，生成结构化的摘要报告。
+
+请返回JSON格式（不要markdown包裹），包含以下字段：
+{
+  "name": "候选人姓名",
+  "summary": "50字以内的简要评价",
+  "experience_years": 工作年限(数字),
+  "salary_min": 期望薪资下限(数字,月薪,单位元,未知为0),
+  "salary_max": 期望薪资上限(数字,月薪,单位元,未知为0),
+  "skills": ["技能1", "技能2"],
+  "education": "最高学历",
+  "highlights": ["亮点1", "亮点2"],
+  "score": 综合评分(1-100),
+  "detailed_summary": "200字以内的详细评价，包含工作经历、技能特长、教育背景分析"
+}
+
+简历内容：
+${resume.raw_content.substring(0, 4000)}`;
+
+  const result = await aiCircuitBreaker.execute(() =>
+    withRetry(async () => {
+      const completion = await client.chat.completions.create({
+        model: process.env.OPENAI_MODEL || 'gpt-4o',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        max_tokens: 1000,
+      });
+
+      return completion.choices[0]?.message?.content || '';
+    }, 'summarizeResume')
+  );
+
+  // 解析AI返回的JSON
+  try {
+    const parsed = JSON.parse(result);
+    
+    const updateStmt = db.prepare(`
+      UPDATE resumes SET 
+        candidate_name = CASE WHEN candidate_name = '' OR candidate_name = '未知' THEN ? ELSE candidate_name END,
+        experience_years = ?,
+        salary_min = ?,
+        salary_max = ?,
+        skills = ?,
+        education = ?,
+        ai_summary = ?,
+        ai_score = ?,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `);
+
+    updateStmt.run(
+      parsed.name || resume.candidate_name,
+      parsed.experience_years || 0,
+      parsed.salary_min || 0,
+      parsed.salary_max || 0,
+      JSON.stringify(parsed.skills || []),
+      parsed.education || '',
+      JSON.stringify(parsed),
+      parsed.score || 0,
+      resumeId
+    );
+
+    return result;
+  } catch (e: any) {
+    // JSON解析失败时仍保存原始内容
+    const updateStmt = db.prepare(`
+      UPDATE resumes SET ai_summary = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+    `);
+    updateStmt.run(result, resumeId);
+    return result;
+  }
+}
+
+/**
+ * 批量 AI 摘要 - 并发控制
+ */
+export async function batchSummarize(resumeIds: string[], concurrency: number = 3): Promise<{
+  succeeded: string[];
+  failed: { id: string; error: string }[];
+}> {
+  const succeeded: string[] = [];
+  const failed: { id: string; error: string }[] = [];
+
+  // 分批并发处理
+  for (let i = 0; i < resumeIds.length; i += concurrency) {
+    const batch = resumeIds.slice(i, i + concurrency);
+    const results = await Promise.allSettled(
+      batch.map(id => summarizeResume(id))
+    );
+
+    results.forEach((result, index) => {
+      const id = batch[index];
+      if (result.status === 'fulfilled') {
+        succeeded.push(id);
+      } else {
+        failed.push({ id, error: result.reason?.message || '未知错误' });
+      }
+    });
+  }
+
+  logger.info(`批量摘要完成: ${succeeded.length}成功, ${failed.length}失败`);
+  return { succeeded, failed };
+}
+
+/**
+ * AI 生成面试纪要
+ */
+export async function generateInterviewSummary(transcript: string): Promise<string> {
+  const client = getOpenAIClient();
+  if (!client) throw new Error('未配置 OpenAI API Key');
+
+  const prompt = `你是一位专业的面试记录员。请根据以下面试转写内容，生成结构化的面试纪要。
+
+请返回JSON格式：
+{
+  "summary": "面试整体总结（200字以内）",
+  "highlights": ["亮点1", "亮点2"],
+  "concerns": ["疑虑1", "疑虑2"],
+  "key_points": ["要点1", "要点2"],
+  "recommendation": "录用建议（推荐/待定/不推荐）",
+  "score": 综合评分(1-100)
+}
+
+面试转写内容：
+${transcript.substring(0, 8000)}`;
+
+  return aiCircuitBreaker.execute(() =>
+    withRetry(async () => {
+      const completion = await client.chat.completions.create({
+        model: process.env.OPENAI_MODEL || 'gpt-4o',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.3,
+        max_tokens: 1500,
+      });
+
+      return completion.choices[0]?.message?.content || '';
+    }, 'interviewSummary')
+  );
+}
