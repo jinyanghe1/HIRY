@@ -1,2 +1,33 @@
-node_modules
+# Dependency directories
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build artifacts
+dist/
+client/dist/
+server/dist/
+
+# Log files
+logs/
+server/logs/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+data/ # The entire data directory where DB and attachments are stored
+server/data/
+
+# Environment files
 .env
+.env.local
+.env.*.desktop
+
+# IDE and OS specific files
+.DS_Store
+.vscode/
+
+# Test reports (if generated in test/)
+test/*.json
+test/*.log
