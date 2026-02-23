@@ -14,6 +14,7 @@
 
 | Entry ID | CST 时间 | UTC 时间 | App 版本 | 分支@提交 | 摘要 |
 | --- | --- | --- | --- | --- | --- |
+| ENTRY-20260223-164159 | 2026-02-23 16:41:59 CST | 2026-02-23T08:41:59Z | 1.0.0 | main@5a11b5d | 引入 Electron 桌面打包与手动更新链路，新增 `/api/system/version`，补齐桌面单测与动态文档追踪 |
 | ENTRY-20260223-160206 | 2026-02-23 16:02:06 CST | 2026-02-23T08:02:06Z | 1.0.0 | main@981b106 | API 单测扩展到 55 个接口，并新增 REVIEW.md 动态测试展示机制 |
 | ENTRY-20260223-154214 | 2026-02-23 15:42:14 CST | 2026-02-23T07:42:14Z | 1.0.0 | main@981b106 | 仪表盘新增 JD 上传/管理/匹配模块，支持批量文档导入与低资源匹配链路 |
 | ENTRY-20260223-141435 | 2026-02-23 14:14:35 CST | 2026-02-23T06:14:35Z | 1.0.0 | main@981b106 | 简历管理导入区支持 PDF 多选与格式分流调用 |
@@ -492,3 +493,65 @@
 
 - `cd client && npm run build` 通过。
 - `cd server && npm run build` 通过。
+
+---
+
+## ENTRY-20260223-164159
+
+### 元信息
+
+- 追踪时间：`2026-02-23 16:41:59 CST` (`2026-02-23T08:41:59Z`)
+- 仓库：`main@5a11b5d`
+- 版本号：
+  - Root `hiry-web`: `1.0.0`
+  - Server `hiry-server`: `1.0.0`
+  - Client `hiry-client`: `1.0.0`
+
+### 版本内容
+
+- 新增桌面打包工程骨架：`desktop/main.ts`、`desktop/preload.ts`、`desktop/updater.ts`、`desktop/update-state.ts`。
+- 新增桌面编译配置：`tsconfig.desktop.json`。
+- 新增打包配置：`electron-builder.yml`（目标 `dmg + nsis`，更新源固定 `jinyanghe1/HIRY`）。
+- 新增依赖清单生成器：`scripts/gen-deps-report.mjs`，构建前生成 `DEPENDENCIES.txt`。
+- 新增桌面环境模板：`.env.example.desktop`。
+
+### API 格式
+
+- 新增接口：`GET /api/system/version`
+- 响应结构：
+  - `success: boolean`
+  - `data.appVersion: string`
+  - `data.serverVersion: string`
+  - `data.buildTime: string`
+  - `data.commitHash: string`
+  - `data.updateChannel: string`
+
+### 实现功能
+
+1. 构建与打包脚本（`package.json`）
+- 新增：`build:client`、`build:server`、`build:desktop:ts`、`build:desktop`、`gen:deps-report`、`pack:desktop`、`dist:desktop`、`start:desktop`、`test:desktop`。
+
+1. DeepSeek 默认配置优先级落地
+- `server/src/index.ts` 支持 `ENV_FILE_PATH` 加载外部 `.env`。
+- `server/src/services/ai.ts` 新增 `resolveDeepSeekRuntimeConfig()`，实现：DB > ENV > 默认值。
+
+1. 自动更新（手动确认）
+- `desktop/updater.ts`：15 秒后首次检查、6 小时轮询、发现新版本后手动确认下载、下载后手动确认安装。
+- 更新失败时记录失败版本并启用冷却，避免重复弹窗。
+
+1. 测试与动态文档
+- 新增：`test/run-desktop-unit-tests.js`。
+- 新增：`test/desktop-report.json` 报告输出。
+- 扩展：`test/update-todo.js` 增加 `DESKTOP_UNIT_TEST_DYNAMIC` 动态区块。
+- 扩展 API 用例：新增 `system.version`，当前 API 用例数由 56 增至 57。
+
+### 测试与风险
+
+- 已执行：
+  - `npm run build:desktop`：通过。
+  - `npm run test:desktop`：通过（`5/5`）。
+  - `npm run test:api`：通过（`57/57`）。
+  - `npm run test:pdf`：通过（`2/2`）。
+- 风险/阻塞：
+  - 当前环境无法访问 `registry.npmjs.org`（`ENOTFOUND`），导致 `npm install` 无法安装 `electron/electron-builder/electron-updater`。
+  - 因此本地尚未执行 `npm run dist:desktop` 的真实安装包产出；需在可联网环境完成依赖安装后执行。
