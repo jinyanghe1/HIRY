@@ -1,6 +1,6 @@
 /**
- * AI 服务 - OpenAI 简历摘要 & 面试纪要
- * 支持流式响应、并发控制和降级策略
+ * AI 服务 - DeepSeek 简历摘要 & 面试纪要
+ * 支持批量并发、熔断降级和指数退避重试
  */
 
 import OpenAI from 'openai';
@@ -8,16 +8,30 @@ import db from '../database';
 import logger from '../logger';
 import { CircuitBreaker, withRetry } from '../retry';
 
-const aiCircuitBreaker = new CircuitBreaker('openai', 5, 120000);
+const aiCircuitBreaker = new CircuitBreaker('deepseek', 5, 120000);
 
-function getOpenAIClient(): OpenAI | null {
+function getDeepSeekModel(): string {
   const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
-  const row = stmt.get('openai') as { value: string } | undefined;
+  const row = stmt.get('deepseek') as { value: string } | undefined;
+  if (!row) return 'deepseek-chat';
+  try {
+    return JSON.parse(row.value).model || 'deepseek-chat';
+  } catch {
+    return 'deepseek-chat';
+  }
+}
+
+function getDeepSeekClient(): OpenAI | null {
+  const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
+  const row = stmt.get('deepseek') as { value: string } | undefined;
   if (!row) return null;
   
   try {
     const config = JSON.parse(row.value);
-    return new OpenAI({ apiKey: config.apiKey });
+    return new OpenAI({
+      apiKey: config.apiKey,
+      baseURL: config.baseUrl || 'https://api.deepseek.com',
+    });
   } catch {
     return null;
   }
@@ -32,8 +46,8 @@ export async function summarizeResume(resumeId: string): Promise<string> {
   if (!resume) throw new Error('简历不存在');
   if (!resume.raw_content) throw new Error('简历内容为空');
 
-  const client = getOpenAIClient();
-  if (!client) throw new Error('未配置 OpenAI API Key');
+  const client = getDeepSeekClient();
+  if (!client) throw new Error('未配置 DeepSeek API Key，请在设置中配置');
 
   const prompt = `你是一位专业的HR助手。请分析以下简历内容，生成结构化的摘要报告。
 
@@ -57,7 +71,7 @@ ${resume.raw_content.substring(0, 4000)}`;
   const result = await aiCircuitBreaker.execute(() =>
     withRetry(async () => {
       const completion = await client.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-4o',
+        model: getDeepSeekModel(),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
         max_tokens: 1000,
@@ -112,10 +126,10 @@ ${resume.raw_content.substring(0, 4000)}`;
  * 批量 AI 摘要 - 并发控制
  */
 export async function batchSummarize(resumeIds: string[], concurrency: number = 3): Promise<{
-  succeeded: string[];
+  succeeded: { id: string; ai_score: number; ai_summary: any }[];
   failed: { id: string; error: string }[];
 }> {
-  const succeeded: string[] = [];
+  const succeeded: { id: string; ai_score: number; ai_summary: any }[] = [];
   const failed: { id: string; error: string }[] = [];
 
   // 分批并发处理
@@ -128,7 +142,12 @@ export async function batchSummarize(resumeIds: string[], concurrency: number = 
     results.forEach((result, index) => {
       const id = batch[index];
       if (result.status === 'fulfilled') {
-        succeeded.push(id);
+        const resume = db.prepare('SELECT ai_score, ai_summary FROM resumes WHERE id = ?').get(id) as any;
+        succeeded.push({ 
+          id, 
+          ai_score: resume?.ai_score || 0, 
+          ai_summary: JSON.parse(resume?.ai_summary || '{}')
+        });
       } else {
         failed.push({ id, error: result.reason?.message || '未知错误' });
       }
@@ -143,8 +162,8 @@ export async function batchSummarize(resumeIds: string[], concurrency: number = 
  * AI 生成面试纪要
  */
 export async function generateInterviewSummary(transcript: string): Promise<string> {
-  const client = getOpenAIClient();
-  if (!client) throw new Error('未配置 OpenAI API Key');
+  const client = getDeepSeekClient();
+  if (!client) throw new Error('未配置 DeepSeek API Key，请在设置中配置');
 
   const prompt = `你是一位专业的面试记录员。请根据以下面试转写内容，生成结构化的面试纪要。
 
@@ -164,7 +183,7 @@ ${transcript.substring(0, 8000)}`;
   return aiCircuitBreaker.execute(() =>
     withRetry(async () => {
       const completion = await client.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-4o',
+        model: getDeepSeekModel(),
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.3,
         max_tokens: 1500,

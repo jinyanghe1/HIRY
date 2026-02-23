@@ -174,12 +174,30 @@ router.put('/:id', (req: Request, res: Response) => {
 // 删除面试
 router.delete('/:id', (req: Request, res: Response) => {
   try {
-    const result = db.prepare('DELETE FROM interviews WHERE id = ?').run(req.params.id);
-    if (result.changes === 0) {
+    const interview = db.prepare('SELECT resume_id FROM interviews WHERE id = ?').get(req.params.id) as any;
+    if (!interview) {
       return res.status(404).json({ success: false, message: '面试不存在' });
     }
+
+    const deleteTx = db.transaction(() => {
+      // 删除面试记录
+      db.prepare('DELETE FROM interviews WHERE id = ?').run(req.params.id);
+
+      // 检查该候选人是否还有其他面试
+      const otherInterviews = db.prepare('SELECT COUNT(*) as count FROM interviews WHERE resume_id = ?').get(interview.resume_id) as any;
+      
+      if (otherInterviews.count === 0) {
+        // 如果没有其他面试，将简历状态回滚到 'shortlisted'
+        db.prepare("UPDATE resumes SET status = 'shortlisted', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'interview'")
+          .run(interview.resume_id);
+      }
+    });
+
+    deleteTx();
+
     res.json({ success: true, message: '面试已取消' });
   } catch (error: any) {
+    logger.error('取消面试失败', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });

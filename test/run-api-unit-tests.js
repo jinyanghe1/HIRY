@@ -1,0 +1,875 @@
+/**
+ * API 单元测试执行脚本
+ * 设计目标：
+ * 1) 不启动 HTTP 端口，直接调用 Express route handler（单元测试粒度）
+ * 2) 覆盖 server/src/routes 下所有已实现接口
+ * 3) 输出 test/report.json，供 TODO.md 动态展示脚本读取
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { API_CASES } = require('./api-cases');
+
+function nowISO() {
+  return new Date().toISOString();
+}
+
+function makeRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: undefined,
+    sent: undefined,
+    downloadedFilePath: '',
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    setHeader(key, value) {
+      this.headers[key] = value;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+    send(payload) {
+      this.sent = payload;
+      return this;
+    },
+    download(filePath, filename, cb) {
+      this.downloadedFilePath = filePath;
+      this.setHeader('Content-Disposition', `attachment; filename=${filename}`);
+      this.sent = fs.readFileSync(filePath);
+      if (typeof cb === 'function') cb();
+      return this;
+    },
+  };
+}
+
+function getRouteHandler(router, method, routePath) {
+  const layer = router.stack.find(
+    (item) =>
+      item &&
+      item.route &&
+      item.route.path === routePath &&
+      item.route.methods &&
+      item.route.methods[String(method).toLowerCase()]
+  );
+  if (!layer) {
+    throw new Error(`Route not found: ${method.toUpperCase()} ${routePath}`);
+  }
+  // 取最后一个 handler，跳过 multer 等中间件
+  return layer.route.stack[layer.route.stack.length - 1].handle;
+}
+
+async function callRoute(router, method, routePath, { body = {}, query = {}, params = {}, file, files } = {}) {
+  const handler = getRouteHandler(router, method, routePath);
+  const req = { body, query, params, file, files };
+  const res = makeRes();
+  const maybePromise = handler(req, res, () => undefined);
+  if (maybePromise && typeof maybePromise.then === 'function') {
+    await maybePromise;
+  }
+  return res;
+}
+
+function ensureDir(dir) {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+async function run() {
+  const root = path.resolve(__dirname, '..');
+  const reportPath = path.join(root, 'test', 'report.json');
+  const tempDbDir = path.join('/tmp', `hiry-api-unit-${Date.now()}`);
+  process.env.DB_PATH = tempDbDir;
+  ensureDir(tempDbDir);
+
+  const dbModule = require(path.join(root, 'server', 'dist', 'database.js'));
+  const db = dbModule.default;
+  dbModule.initializeDatabase();
+
+  const routers = {
+    config: require(path.join(root, 'server', 'dist', 'routes', 'config.js')).default,
+    resumes: require(path.join(root, 'server', 'dist', 'routes', 'resumes.js')).default,
+    interviews: require(path.join(root, 'server', 'dist', 'routes', 'interviews.js')).default,
+    transcription: require(path.join(root, 'server', 'dist', 'routes', 'transcription.js')).default,
+    dashboard: require(path.join(root, 'server', 'dist', 'routes', 'dashboard.js')).default,
+    activityLog: require(path.join(root, 'server', 'dist', 'routes', 'activityLog.js')).default,
+    system: require(path.join(root, 'server', 'dist', 'routes', 'system.js')).default,
+    skillTags: require(path.join(root, 'server', 'dist', 'routes', 'skillTags.js')).default,
+    evaluations: require(path.join(root, 'server', 'dist', 'routes', 'evaluations.js')).default,
+    emailTemplates: require(path.join(root, 'server', 'dist', 'routes', 'emailTemplates.js')).default,
+    jobDescriptions: require(path.join(root, 'server', 'dist', 'routes', 'jobDescriptions.js')).default,
+  };
+
+  const emailService = require(path.join(root, 'server', 'dist', 'services', 'email.js'));
+
+  const ids = {
+    resume1: '1001',
+    resume2: '1002',
+    interview1: '',
+    interview2: 'interview_unit_2',
+    transcription1: 'transcription_unit_1',
+    skillTag1: 0,
+    evaluation1: 0,
+    template1: 0,
+    batchJob1: '',
+    jd1: '',
+    jd2: '',
+  };
+
+  // 准备基础数据
+  db.prepare(`
+    INSERT INTO resumes (
+      id, candidate_name, email, phone, position, salary_min, salary_max, experience_years,
+      skills, education, raw_content, status, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  `).run(
+    ids.resume1,
+    '单元测试候选人A',
+    'a@example.com',
+    '13800138000',
+    '前端工程师',
+    20000,
+    30000,
+    4,
+    JSON.stringify(['React', 'TypeScript']),
+    '本科',
+    '测试简历A内容',
+    'new'
+  );
+  db.prepare(`
+    INSERT INTO resumes (
+      id, candidate_name, email, phone, position, salary_min, salary_max, experience_years,
+      skills, education, raw_content, status, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  `).run(
+    ids.resume2,
+    '单元测试候选人B',
+    'b@example.com',
+    '13900139000',
+    '后端工程师',
+    25000,
+    35000,
+    5,
+    JSON.stringify(['Node.js', 'SQL']),
+    '硕士',
+    '测试简历B内容',
+    'new'
+  );
+
+  db.prepare(`
+    INSERT INTO interviews (
+      id, resume_id, candidate_name, candidate_email, scheduled_at, duration_minutes, status, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    ids.interview2,
+    ids.resume1,
+    '单元测试候选人A',
+    'a@example.com',
+    new Date(Date.now() + 3600_000).toISOString(),
+    60,
+    'completed',
+    '用于转写接口测试'
+  );
+
+  db.prepare(`
+    INSERT INTO transcriptions (
+      id, interview_id, audio_path, transcript, summary, highlights, status, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  `).run(
+    ids.transcription1,
+    ids.interview2,
+    '/tmp/mock-audio.wav',
+    '这是一段测试转写内容',
+    JSON.stringify({ summary: '测试纪要', recommendation: '待定' }),
+    JSON.stringify([]),
+    'completed'
+  );
+
+  const testResults = [];
+
+  async function runCase(id, fn) {
+    const startedAt = Date.now();
+    try {
+      const detail = await fn();
+      testResults.push({
+        id,
+        pass: true,
+        durationMs: Date.now() - startedAt,
+        detail,
+      });
+    } catch (error) {
+      testResults.push({
+        id,
+        pass: false,
+        durationMs: Date.now() - startedAt,
+        detail: { error: error.message || String(error) },
+      });
+    }
+  }
+
+  // config
+  await runCase('config.get', async () => {
+    const res = await callRoute(routers.config, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.testEmail', async () => {
+    const res = await callRoute(routers.config, 'post', '/test-email');
+    assert.equal(res.statusCode, 200);
+    assert.equal(typeof res.body.success, 'boolean');
+    return { statusCode: res.statusCode, success: res.body.success };
+  });
+
+  await runCase('config.testZoom', async () => {
+    const res = await callRoute(routers.config, 'post', '/test-zoom');
+    assert.equal(res.statusCode, 200);
+    assert.equal(typeof res.body.success, 'boolean');
+    return { statusCode: res.statusCode, success: res.body.success };
+  });
+
+  await runCase('config.putEmail', async () => {
+    const res = await callRoute(routers.config, 'put', '/email', {
+      body: {
+        imapHost: 'imap.example.com',
+        imapPort: 993,
+        imapUser: 'hr@example.com',
+        imapPassword: 'secret',
+        smtpHost: 'smtp.example.com',
+        smtpPort: 587,
+        smtpUser: 'hr@example.com',
+        smtpPassword: 'secret',
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.putZoom', async () => {
+    const res = await callRoute(routers.config, 'put', '/zoom', {
+      body: {
+        accountId: 'acc-001',
+        clientId: 'cid-001',
+        clientSecret: 'csecret-001',
+        userId: 'me',
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.putDeepseek', async () => {
+    const res = await callRoute(routers.config, 'put', '/deepseek', {
+      body: { apiKey: 'sk-mock-deepseek', model: 'deepseek-chat', baseUrl: 'https://api.deepseek.com' },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.putWhisper', async () => {
+    const res = await callRoute(routers.config, 'put', '/whisper', {
+      body: { apiKey: 'sk-mock-openai', baseUrl: 'https://api.openai.com/v1' },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.putAnythingLLM', async () => {
+    const res = await callRoute(routers.config, 'put', '/anythingllm', {
+      body: { apiKey: 'sk-mock-anythingllm', baseUrl: 'http://127.0.0.1:3002' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.testAnythingLLM', async () => {
+    // 使用一个不可达地址触发可控失败（不依赖外部服务）
+    db.prepare(`UPDATE config SET value = ?, updated_at = CURRENT_TIMESTAMP WHERE key = 'anythingllm'`).run(
+      JSON.stringify({ apiKey: 'sk-mock-anythingllm', baseUrl: 'http://127.0.0.1:1' })
+    );
+    const res = await callRoute(routers.config, 'post', '/test-anythingllm');
+    assert.equal(res.statusCode, 200);
+    assert.equal(typeof res.body.success, 'boolean');
+    return { statusCode: res.statusCode, success: res.body.success, message: res.body.message };
+  });
+
+  // resumes
+  await runCase('resumes.list', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/', { query: { page: '1', pageSize: '10' } });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('resumes.detail', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/:id', { params: { id: ids.resume1 } });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, id: res.body.data.id };
+  });
+
+  await runCase('resumes.fetch', async () => {
+    // 为避免真实网络调用，清理 email 配置，触发可控失败路径
+    db.prepare(`DELETE FROM config WHERE key = 'email'`).run();
+    const res = await callRoute(routers.resumes, 'post', '/fetch');
+    assert.equal(res.statusCode, 500);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('resumes.summarize', async () => {
+    // 清理 deepseek 配置，触发可控失败路径（不发起外部请求）
+    db.prepare(`DELETE FROM config WHERE key = 'deepseek'`).run();
+    const res = await callRoute(routers.resumes, 'post', '/:id/summarize', { params: { id: ids.resume1 } });
+    assert.equal(res.statusCode, 500);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('resumes.batchSummarize', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-summarize', {
+      body: { ids: [ids.resume1, ids.resume2] },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data.failed));
+    return { statusCode: res.statusCode, failed: res.body.data.failed.length };
+  });
+
+  await runCase('resumes.batchUploadPdf', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '越南' },
+      files: [
+        {
+          originalname: 'resume-a.pdf',
+          buffer: Buffer.from('%PDF-1.4 fake-a'),
+          mimetype: 'application/pdf',
+        },
+        {
+          originalname: 'resume-b.pdf',
+          buffer: Buffer.from('%PDF-1.4 fake-b'),
+          mimetype: 'application/pdf',
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.jobId);
+    ids.batchJob1 = res.body.data.jobId;
+    return { statusCode: res.statusCode, jobId: ids.batchJob1, totalFiles: res.body.data.totalFiles };
+  });
+
+  await runCase('resumes.jobStatus', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/job/:jobId/status', {
+      params: { jobId: ids.batchJob1 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.jobId, ids.batchJob1);
+    return { statusCode: res.statusCode, status: res.body.data.status };
+  });
+
+  await runCase('resumes.attachment', async () => {
+    const attachmentPath = path.join('/tmp', `resume-attachment-${Date.now()}.pdf`);
+    const attachmentBuffer = Buffer.from('%PDF-1.4 unit-attachment');
+    fs.writeFileSync(attachmentPath, attachmentBuffer);
+    db.prepare(`
+      UPDATE resumes
+      SET attachment_filename = ?, attachment_path = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run('unit-attachment.pdf', attachmentPath, ids.resume1);
+
+    const res = await callRoute(routers.resumes, 'get', '/:id/attachment', {
+      params: { id: ids.resume1 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.ok(Buffer.isBuffer(res.sent));
+    assert.ok(res.sent.length > 0);
+    return { statusCode: res.statusCode, bytes: res.sent.length };
+  });
+
+  await runCase('resumes.updateStatus', async () => {
+    const res = await callRoute(routers.resumes, 'patch', '/:id/status', {
+      params: { id: ids.resume1 },
+      body: { status: 'reviewed' },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('resumes.exportExcel', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/export/excel');
+    assert.equal(res.statusCode, 200);
+    assert.ok(Buffer.isBuffer(res.sent));
+    return { statusCode: res.statusCode, bytes: res.sent.length };
+  });
+
+  await runCase('resumes.compare', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/compare', {
+      body: { ids: [ids.resume1, ids.resume2] },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, candidates: res.body.data.candidates.length };
+  });
+
+  await runCase('resumes.import', async () => {
+    const fileData = Buffer.from(
+      JSON.stringify([
+        {
+          姓名: '导入候选人',
+          邮箱: 'import@example.com',
+          职位: '测试工程师',
+          工作年限: 2,
+          技能: 'Test,Automation',
+        },
+      ]),
+      'utf-8'
+    );
+    const res = await callRoute(routers.resumes, 'post', '/import', {
+      file: { originalname: 'mock.json', buffer: fileData },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, imported: res.body.data.imported };
+  });
+
+  await runCase('resumes.delete', async () => {
+    const res = await callRoute(routers.resumes, 'delete', '/:id', {
+      params: { id: ids.resume2 },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // interviews
+  await runCase('interviews.list', async () => {
+    const res = await callRoute(routers.interviews, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, total: res.body.pagination.total };
+  });
+
+  await runCase('interviews.create', async () => {
+    // 清理 zoom 配置，避免外部请求；路由会降级继续创建
+    db.prepare(`DELETE FROM config WHERE key = 'zoom'`).run();
+    const res = await callRoute(routers.interviews, 'post', '/', {
+      body: {
+        resumeId: ids.resume1,
+        scheduledAt: new Date(Date.now() + 7200_000).toISOString(),
+        durationMinutes: 45,
+        notes: 'unit-test',
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    ids.interview1 = res.body.data.id;
+    assert.ok(ids.interview1);
+    return { statusCode: res.statusCode, interviewId: ids.interview1 };
+  });
+
+  await runCase('interviews.sendInvite', async () => {
+    // 清理 email 配置，触发可控失败路径
+    db.prepare(`DELETE FROM config WHERE key = 'email'`).run();
+    const res = await callRoute(routers.interviews, 'post', '/:id/send-invite', {
+      params: { id: ids.interview1 },
+    });
+    assert.equal(res.statusCode, 500);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('interviews.update', async () => {
+    const res = await callRoute(routers.interviews, 'put', '/:id', {
+      params: { id: ids.interview1 },
+      body: { status: 'completed', notes: 'updated-by-unit-test' },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('interviews.delete', async () => {
+    const res = await callRoute(routers.interviews, 'delete', '/:id', {
+      params: { id: ids.interview1 },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // transcription
+  await runCase('transcription.upload', async () => {
+    const audioPath = path.join('/tmp', `mock-audio-${Date.now()}.wav`);
+    fs.writeFileSync(audioPath, Buffer.from([0x52, 0x49, 0x46, 0x46]));
+    
+    db.prepare(`
+      INSERT OR REPLACE INTO config (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+    `).run('whisper', JSON.stringify({ apiKey: 'sk-invalid-key', baseUrl: 'http://127.0.0.1:1' }));
+    
+    const res = await callRoute(routers.transcription, 'post', '/upload', {
+      body: { interviewId: ids.interview2 },
+      file: { path: audioPath, originalname: 'unit.wav' },
+    });
+
+    assert.equal(res.statusCode, 200);
+    assert.ok(res.body.data.transcriptionId, 'Should return a transcriptionId');
+    
+    let record;
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      record = db.prepare('SELECT * FROM transcriptions WHERE id = ?').get(res.body.data.transcriptionId);
+      if (record && record.status === 'failed') break;
+    }
+    
+    assert.equal(record.status, 'failed', 'Transcription should fail');
+    assert.ok(record.error_message, 'Error message should not be empty');
+
+    return { statusCode: res.statusCode, finalStatus: record.status };
+  });
+
+  await runCase('transcription.uploadWithAnythingLLM', async () => {
+    const audioPath = path.join('/tmp', `mock-audio-allm-${Date.now()}.wav`);
+    fs.writeFileSync(audioPath, Buffer.from('RIFFdataWAVEfmt '));
+    
+    db.prepare(`
+      INSERT OR REPLACE INTO config (key, value, updated_at) VALUES 
+      ('whisper', ?, CURRENT_TIMESTAMP),
+      ('anythingllm', ?, CURRENT_TIMESTAMP)
+    `).run(
+      JSON.stringify({ apiKey: 'sk-invalid-key', baseUrl: 'http://127.0.0.1:1' }),
+      JSON.stringify({ baseUrl: 'http://127.0.0.1:1' })
+    );
+
+    const res = await callRoute(routers.transcription, 'post', '/upload', {
+      body: { interviewId: ids.interview2 },
+      file: { path: audioPath, originalname: 'unit-allm.wav' },
+    });
+
+    assert.equal(res.statusCode, 200);
+    const transcriptionId = res.body.data.transcriptionId;
+    assert.ok(transcriptionId);
+
+    let record;
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      record = db.prepare('SELECT * FROM transcriptions WHERE id = ?').get(transcriptionId);
+      if (record && record.status !== 'processing') break;
+    }
+
+    assert.equal(record.status, 'failed', 'Task should fail if dependent services fail');
+    assert.ok(record.error_message, 'Error message should be populated on failure');
+    
+    return { statusCode: res.statusCode, finalStatus: record.status };
+  });
+
+  await runCase('transcription.get', async () => {
+    const res = await callRoute(routers.transcription, 'get', '/:id', {
+      params: { id: ids.transcription1 },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('transcription.byInterview', async () => {
+    const res = await callRoute(routers.transcription, 'get', '/interview/:interviewId', {
+      params: { interviewId: ids.interview2 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('transcription.summary', async () => {
+    const res = await callRoute(routers.transcription, 'post', '/:id/summary', {
+      params: { id: ids.transcription1 },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // dashboard / logs
+  await runCase('dashboard.stats', async () => {
+    const res = await callRoute(routers.dashboard, 'get', '/stats');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, totalResumes: res.body.data.resumes.total };
+  });
+
+  await runCase('activity.logs', async () => {
+    const res = await callRoute(routers.activityLog, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, total: res.body.pagination.total };
+  });
+
+  await runCase('system.version', async () => {
+    const res = await callRoute(routers.system, 'get', '/version');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.appVersion);
+    assert.ok(res.body.data.updateChannel);
+    return { statusCode: res.statusCode, appVersion: res.body.data.appVersion };
+  });
+
+  // skill tags
+  await runCase('skillTags.list', async () => {
+    const res = await callRoute(routers.skillTags, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('skillTags.create', async () => {
+    const res = await callRoute(routers.skillTags, 'post', '/', {
+      body: { name: 'UnitSkill', category: '后端', weight: 3, color: 'blue' },
+    });
+    assert.equal(res.statusCode, 200);
+    ids.skillTag1 = Number(res.body.data.id);
+    return { statusCode: res.statusCode, id: ids.skillTag1 };
+  });
+
+  await runCase('skillTags.batch', async () => {
+    const res = await callRoute(routers.skillTags, 'post', '/batch', {
+      body: { tags: ['BatchSkillA', { name: 'BatchSkillB', category: '前端', weight: 2, color: 'green' }] },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, created: res.body.data.created };
+  });
+
+  await runCase('skillTags.extract', async () => {
+    const res = await callRoute(routers.skillTags, 'post', '/extract');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, created: res.body.data.created };
+  });
+
+  await runCase('skillTags.update', async () => {
+    const res = await callRoute(routers.skillTags, 'put', '/:id', {
+      params: { id: String(ids.skillTag1) },
+      body: { name: 'UnitSkillUpdated', color: 'red' },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('skillTags.delete', async () => {
+    const res = await callRoute(routers.skillTags, 'delete', '/:id', {
+      params: { id: String(ids.skillTag1) },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // evaluations
+  await runCase('evaluations.add', async () => {
+    const res = await callRoute(routers.evaluations, 'post', '/:resumeId', {
+      params: { resumeId: ids.resume1 },
+      body: { evaluatorName: 'UnitTester', score: 4, comment: '评价测试', dimension: '综合' },
+    });
+    assert.equal(res.statusCode, 200);
+    ids.evaluation1 = Number(res.body.data.id);
+    return { statusCode: res.statusCode, id: ids.evaluation1 };
+  });
+
+  await runCase('evaluations.getByResume', async () => {
+    const res = await callRoute(routers.evaluations, 'get', '/:resumeId', {
+      params: { resumeId: ids.resume1 },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, totalCount: res.body.data.totalCount };
+  });
+
+  await runCase('evaluations.stats', async () => {
+    const res = await callRoute(routers.evaluations, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('evaluations.deleteItem', async () => {
+    const res = await callRoute(routers.evaluations, 'delete', '/item/:id', {
+      params: { id: String(ids.evaluation1) },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // email templates
+  await runCase('emailTemplates.list', async () => {
+    const res = await callRoute(routers.emailTemplates, 'get', '/');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('emailTemplates.importMock', async () => {
+    const res = await callRoute(routers.emailTemplates, 'post', '/import-mock');
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, imported: res.body.data.imported };
+  });
+
+  await runCase('emailTemplates.import', async () => {
+    const res = await callRoute(routers.emailTemplates, 'post', '/import', {
+      body: {
+        templates: [
+          {
+            templateType: 'interview_invite',
+            name: 'UnitImportInvite',
+            subject: 'Unit {{position}}',
+            htmlContent: '<div>{{candidateName}}</div>',
+            variables: ['candidateName', 'position'],
+            isActive: false,
+          },
+        ],
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode, imported: res.body.data.imported };
+  });
+
+  await runCase('emailTemplates.create', async () => {
+    const res = await callRoute(routers.emailTemplates, 'post', '/', {
+      body: {
+        templateType: 'offer',
+        name: 'UnitOffer',
+        subject: 'Offer - {{position}}',
+        htmlContent: '<div>Hi {{candidateName}}</div>',
+        variables: ['candidateName', 'position'],
+        isActive: false,
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    ids.template1 = Number(res.body.data.id);
+    return { statusCode: res.statusCode, id: ids.template1 };
+  });
+
+  await runCase('emailTemplates.update', async () => {
+    const res = await callRoute(routers.emailTemplates, 'put', '/:id', {
+      params: { id: String(ids.template1) },
+      body: { subject: 'Offer Updated - {{position}}', htmlContent: '<div>Updated {{candidateName}}</div>', isActive: true },
+    });
+    assert.equal(res.statusCode, 200);
+    return { statusCode: res.statusCode };
+  });
+
+  // job descriptions
+  await runCase('jobDescriptions.create', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'post', '/', {
+      body: {
+        title: '前端工程师JD',
+        content: '负责 React 与 TypeScript 开发，要求3年以上经验，熟悉工程化。',
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    ids.jd1 = res.body.data.id;
+    assert.ok(ids.jd1);
+    return { statusCode: res.statusCode, id: ids.jd1 };
+  });
+
+  await runCase('jobDescriptions.import', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'post', '/import', {
+      files: [
+        {
+          originalname: 'backend-jd.txt',
+          buffer: Buffer.from('负责 Node.js 和 SQL 开发，5年以上经验，熟悉分布式系统。', 'utf-8'),
+          mimetype: 'text/plain',
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.imported >= 1);
+    ids.jd2 = (res.body.data.ids && res.body.data.ids[0]) || '';
+    return { statusCode: res.statusCode, imported: res.body.data.imported };
+  });
+
+  await runCase('jobDescriptions.list', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'get', '/', {
+      query: { page: '1', pageSize: '20' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('jobDescriptions.detail', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'get', '/:id', {
+      params: { id: ids.jd1 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, id: res.body.data.id };
+  });
+
+  await runCase('jobDescriptions.update', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'put', '/:id', {
+      params: { id: ids.jd1 },
+      body: {
+        title: '高级前端工程师JD',
+        content: '负责 React/TypeScript/Node.js 全栈开发，5年以上经验优先。',
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('jobDescriptions.matches', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'get', '/:id/matches', {
+      params: { id: ids.jd1 },
+      query: { limit: '10' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('jobDescriptions.delete', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'delete', '/:id', {
+      params: { id: ids.jd1 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  // 覆盖检查
+  const caseIdSet = new Set(API_CASES.map((item) => item.id));
+  const executedIdSet = new Set(testResults.map((item) => item.id));
+  const missingCases = [...caseIdSet].filter((id) => !executedIdSet.has(id));
+  if (missingCases.length > 0) {
+    testResults.push({
+      id: '__coverage__',
+      pass: false,
+      durationMs: 0,
+      detail: { error: `Missing test implementations: ${missingCases.join(', ')}` },
+    });
+  }
+
+  const passed = testResults.filter((item) => item.pass).length;
+  const failed = testResults.length - passed;
+  const report = {
+    generatedAt: nowISO(),
+    dbPath: tempDbDir,
+    totalCases: API_CASES.length,
+    executed: testResults.length,
+    passed,
+    failed,
+    success: failed === 0,
+    results: testResults,
+  };
+
+  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf-8');
+
+  if (!report.success) {
+    console.error(`[API Unit] failed: ${failed}/${report.executed}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`[API Unit] passed: ${passed}/${report.executed}`);
+  }
+}
+
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

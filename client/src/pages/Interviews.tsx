@@ -66,7 +66,7 @@ export default function Interviews() {
 
   useEffect(() => {
     loadInterviews()
-  }, [pagination.current])
+  }, [pagination.current, pagination.pageSize])
 
   const loadInterviews = async () => {
     setLoading(true)
@@ -86,12 +86,14 @@ export default function Interviews() {
 
   const loadResumes = async () => {
     try {
-      const res: any = await resumeApi.getList({ pageSize: 100, status: 'shortlisted' })
-      setResumes(res.data)
-      // 也加载新简历
-      const res2: any = await resumeApi.getList({ pageSize: 100, status: 'new' })
-      setResumes(prev => [...prev, ...res2.data])
-    } catch {}
+      const [shortlisted, newOnes]: any[] = await Promise.all([
+        resumeApi.getList({ pageSize: 100, status: 'shortlisted' }),
+        resumeApi.getList({ pageSize: 100, status: 'new' }),
+      ])
+      setResumes([...shortlisted.data, ...newOnes.data])
+    } catch (err: any) {
+      message.error('加载候选人列表失败')
+    }
   }
 
   const handleCreate = async () => {
@@ -151,7 +153,7 @@ export default function Interviews() {
   const handleUploadAudio = async (file: File) => {
     if (!selectedInterview) return
     try {
-      const res: any = await transcriptionApi.upload(selectedInterview, file)
+      await transcriptionApi.upload(selectedInterview, file)
       message.success('录音已上传，转写任务已启动')
       setUploadModalVisible(false)
     } catch (err: any) {

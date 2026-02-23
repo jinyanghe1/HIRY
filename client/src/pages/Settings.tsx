@@ -1,9 +1,12 @@
 import {
+    AudioOutlined,
     CheckCircleOutlined, CloseCircleOutlined,
+    EditOutlined,
     MailOutlined,
     RobotOutlined,
     ThunderboltOutlined,
-    VideoCameraOutlined
+    UploadOutlined,
+    VideoCameraOutlined,
 } from '@ant-design/icons'
 import {
     Alert,
@@ -11,32 +14,62 @@ import {
     Card,
     Col,
     Form, Input, InputNumber,
-    message,
+    Modal,
     Row,
     Space,
     Switch,
+    Table,
     Tag,
-    Typography
+    Upload,
+    Typography, message
 } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
 import { useEffect, useState } from 'react'
-import { configApi } from '../api'
+import { configApi, emailTemplateApi } from '../api'
 import { useAppStore } from '../store'
 
 const { Title, Text, Paragraph } = Typography
 
+interface EmailTemplateItem {
+  id: number
+  template_type: 'interview_invite' | 'rejection' | 'offer'
+  name: string
+  subject: string
+  html_content: string
+  variables: string[]
+  is_active: boolean
+  source: 'custom' | 'mock' | 'imported'
+  updated_at: string
+}
+
 export default function Settings() {
   const [emailForm] = Form.useForm()
   const [zoomForm] = Form.useForm()
-  const [openaiForm] = Form.useForm()
+  const [deepseekForm] = Form.useForm()
+  const [whisperForm] = Form.useForm()
+  const [anythingllmForm] = Form.useForm()
+  const [templateForm] = Form.useForm()
   const [loading, setLoading] = useState(true)
   const [emailTesting, setEmailTesting] = useState(false)
   const [zoomTesting, setZoomTesting] = useState(false)
+  const [anythingllmTesting, setAnythingLLMTesting] = useState(false)
   const [emailStatus, setEmailStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [zoomStatus, setZoomStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [templates, setTemplates] = useState<EmailTemplateItem[]>([])
+  const [templateLoading, setTemplateLoading] = useState(false)
+  const [templateModalOpen, setTemplateModalOpen] = useState(false)
+  const [editingTemplate, setEditingTemplate] = useState<EmailTemplateItem | null>(null)
   const { setConfigStatus } = useAppStore()
+
+  const templateTypeLabel: Record<EmailTemplateItem['template_type'], string> = {
+    interview_invite: '面试邀请',
+    rejection: '拒绝通知',
+    offer: 'Offer 通知',
+  }
 
   useEffect(() => {
     loadConfig()
+    loadTemplates()
   }, [])
 
   const loadConfig = async () => {
@@ -44,21 +77,83 @@ export default function Settings() {
       const res: any = await configApi.getAll()
       const data = res.data || {}
 
-      if (data.email) {
-        emailForm.setFieldsValue(data.email)
-      }
-      if (data.zoom) {
-        zoomForm.setFieldsValue(data.zoom)
-      }
-      if (data.openai) {
-        openaiForm.setFieldsValue(data.openai)
-      }
+      if (data.email) emailForm.setFieldsValue(data.email)
+      if (data.zoom) zoomForm.setFieldsValue(data.zoom)
+      if (data.deepseek) deepseekForm.setFieldsValue(data.deepseek)
+      if (data.whisper) whisperForm.setFieldsValue(data.whisper)
+      if (data.anythingllm) anythingllmForm.setFieldsValue(data.anythingllm)
 
-      setConfigStatus(!!data.email, !!data.zoom, !!data.openai)
+      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper, !!data.anythingllm)
     } catch (err: any) {
       message.error('加载配置失败: ' + err.message)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadTemplates = async () => {
+    setTemplateLoading(true)
+    try {
+      const res: any = await emailTemplateApi.getList()
+      setTemplates(Array.isArray(res.data) ? res.data : [])
+    } catch (err: any) {
+      message.error('加载邮件模板失败: ' + err.message)
+    } finally {
+      setTemplateLoading(false)
+    }
+  }
+
+  const importMockTemplates = async () => {
+    try {
+      const res: any = await emailTemplateApi.importMock()
+      message.success(res.message || '内置模板导入成功')
+      loadTemplates()
+    } catch (err: any) {
+      message.error(err.message || '导入失败')
+    }
+  }
+
+  const importTemplateJson = async (file: File) => {
+    try {
+      const text = await file.text()
+      const parsed = JSON.parse(text)
+      const templates = Array.isArray(parsed) ? parsed : parsed.templates
+      if (!Array.isArray(templates) || templates.length === 0) {
+        message.error('JSON 文件需为模板数组或包含 templates 字段')
+        return false
+      }
+      const res: any = await emailTemplateApi.import(templates)
+      message.success(res.message || '导入成功')
+      loadTemplates()
+    } catch (err: any) {
+      message.error('模板导入失败: ' + (err.message || '文件格式错误'))
+    }
+    return false
+  }
+
+  const openTemplateEditor = (item: EmailTemplateItem) => {
+    setEditingTemplate(item)
+    templateForm.setFieldsValue({
+      name: item.name,
+      subject: item.subject,
+      htmlContent: item.html_content,
+      isActive: item.is_active,
+    })
+    setTemplateModalOpen(true)
+  }
+
+  const saveTemplate = async () => {
+    if (!editingTemplate) return
+    try {
+      const values = await templateForm.validateFields()
+      await emailTemplateApi.update(editingTemplate.id, values)
+      message.success('模板已保存')
+      setTemplateModalOpen(false)
+      setEditingTemplate(null)
+      templateForm.resetFields()
+      loadTemplates()
+    } catch (err: any) {
+      if (err.message) message.error(err.message)
     }
   }
 
@@ -67,7 +162,8 @@ export default function Settings() {
       const values = await emailForm.validateFields()
       await configApi.updateEmail(values)
       message.success('邮箱配置已保存')
-      setConfigStatus(true, useAppStore.getState().hasZoomConfig, useAppStore.getState().hasOpenAIConfig)
+      const s = useAppStore.getState()
+      setConfigStatus(true, s.hasZoomConfig, s.hasDeepSeekConfig, s.hasWhisperConfig, s.hasAnythingLLMConfig)
     } catch (err: any) {
       if (err.message) message.error(err.message)
     }
@@ -77,19 +173,10 @@ export default function Settings() {
     setEmailTesting(true)
     try {
       const res: any = await configApi.testEmail()
-      if (res.success) {
-        setEmailStatus('success')
-        message.success(res.message)
-      } else {
-        setEmailStatus('error')
-        message.error(res.message)
-      }
-    } catch (err: any) {
-      setEmailStatus('error')
-      message.error(err.message)
-    } finally {
-      setEmailTesting(false)
-    }
+      if (res.success) { setEmailStatus('success'); message.success(res.message) }
+      else { setEmailStatus('error'); message.error(res.message) }
+    } catch (err: any) { setEmailStatus('error'); message.error(err.message) }
+    finally { setEmailTesting(false) }
   }
 
   const saveZoom = async () => {
@@ -97,7 +184,8 @@ export default function Settings() {
       const values = await zoomForm.validateFields()
       await configApi.updateZoom(values)
       message.success('Zoom 配置已保存')
-      setConfigStatus(useAppStore.getState().hasEmailConfig, true, useAppStore.getState().hasOpenAIConfig)
+      const s = useAppStore.getState()
+      setConfigStatus(s.hasEmailConfig, true, s.hasDeepSeekConfig, s.hasWhisperConfig, s.hasAnythingLLMConfig)
     } catch (err: any) {
       if (err.message) message.error(err.message)
     }
@@ -107,31 +195,115 @@ export default function Settings() {
     setZoomTesting(true)
     try {
       const res: any = await configApi.testZoom()
-      if (res.success) {
-        setZoomStatus('success')
-        message.success(res.message)
-      } else {
-        setZoomStatus('error')
-        message.error(res.message)
-      }
-    } catch (err: any) {
-      setZoomStatus('error')
-      message.error(err.message)
-    } finally {
-      setZoomTesting(false)
-    }
+      if (res.success) { setZoomStatus('success'); message.success(res.message) }
+      else { setZoomStatus('error'); message.error(res.message) }
+    } catch (err: any) { setZoomStatus('error'); message.error(err.message) }
+    finally { setZoomTesting(false) }
   }
 
-  const saveOpenAI = async () => {
+  const saveDeepSeek = async () => {
     try {
-      const values = await openaiForm.validateFields()
-      await configApi.updateOpenAI(values)
-      message.success('OpenAI 配置已保存')
-      setConfigStatus(useAppStore.getState().hasEmailConfig, useAppStore.getState().hasZoomConfig, true)
+      const values = await deepseekForm.validateFields()
+      await configApi.updateDeepSeek(values)
+      message.success('DeepSeek 配置已保存')
+      const s = useAppStore.getState()
+      setConfigStatus(s.hasEmailConfig, s.hasZoomConfig, true, s.hasWhisperConfig, s.hasAnythingLLMConfig)
     } catch (err: any) {
       if (err.message) message.error(err.message)
     }
   }
+
+  const saveWhisper = async () => {
+    try {
+      const values = await whisperForm.validateFields()
+      await configApi.updateWhisper(values)
+      message.success('Whisper 配置已保存')
+      const s = useAppStore.getState()
+      setConfigStatus(s.hasEmailConfig, s.hasZoomConfig, s.hasDeepSeekConfig, true, s.hasAnythingLLMConfig)
+    } catch (err: any) {
+      if (err.message) message.error(err.message)
+    }
+  }
+
+  const saveAnythingLLM = async () => {
+    try {
+      const values = await anythingllmForm.validateFields()
+      await configApi.updateAnythingLLM(values)
+      message.success('AnythingLLM 配置已保存')
+      const s = useAppStore.getState()
+      setConfigStatus(s.hasEmailConfig, s.hasZoomConfig, s.hasDeepSeekConfig, s.hasWhisperConfig, true)
+    } catch (err: any) {
+      if (err.message) message.error(err.message)
+    }
+  }
+
+  const testAnythingLLM = async () => {
+    setAnythingLLMTesting(true)
+    try {
+      const res: any = await configApi.testAnythingLLM()
+      if (res.success) { message.success(res.message) }
+      else { message.error(res.message) }
+    } catch (err: any) {
+      message.error(err.message)
+    } finally {
+      setAnythingLLMTesting(false)
+    }
+  }
+
+  const templateColumns: ColumnsType<EmailTemplateItem> = [
+    {
+      title: '模板类型',
+      dataIndex: 'template_type',
+      width: 120,
+      render: (type: EmailTemplateItem['template_type']) => <Tag>{templateTypeLabel[type]}</Tag>,
+    },
+    {
+      title: '模板名称',
+      dataIndex: 'name',
+      width: 170,
+    },
+    {
+      title: '主题',
+      dataIndex: 'subject',
+      ellipsis: true,
+      render: (subject: string) => <Text>{subject}</Text>,
+    },
+    {
+      title: '来源',
+      dataIndex: 'source',
+      width: 90,
+      render: (source: EmailTemplateItem['source']) => {
+        const map: Record<EmailTemplateItem['source'], { color: string; text: string }> = {
+          custom: { color: 'blue', text: '自定义' },
+          mock: { color: 'purple', text: 'Mock' },
+          imported: { color: 'cyan', text: '导入' },
+        }
+        const item = map[source] || { color: 'default', text: source }
+        return <Tag color={item.color}>{item.text}</Tag>
+      },
+    },
+    {
+      title: '状态',
+      dataIndex: 'is_active',
+      width: 90,
+      render: (active: boolean) => active ? <Tag color="green">激活</Tag> : <Tag>未激活</Tag>,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updated_at',
+      width: 180,
+      render: (time: string) => new Date(time).toLocaleString('zh-CN'),
+    },
+    {
+      title: '操作',
+      width: 90,
+      render: (_, record) => (
+        <Button type="link" size="small" icon={<EditOutlined />} onClick={() => openTemplateEditor(record)}>
+          编辑
+        </Button>
+      ),
+    },
+  ]
 
   if (loading) {
     return (
@@ -147,7 +319,7 @@ export default function Settings() {
 
       <Alert
         message="开箱即用"
-        description="只需配置以下三项，HIRY 即可自动开始工作：抓取邮件 → AI分析简历 → 安排面试 → 语音转写。"
+        description="配置以下服务后，HIRY 即可自动工作：抓取邮件 → DeepSeek 分析简历 → Zoom 安排面试 → Whisper 语音转写 → DeepSeek 纪要生成。"
         type="info"
         showIcon
         icon={<ThunderboltOutlined />}
@@ -160,14 +332,14 @@ export default function Settings() {
         title={
           <Space>
             <MailOutlined style={{ color: '#4F46E5' }} />
-            <span>邮箱配置</span>
+            <span>邮箱配置 (收发邮件)</span>
             {emailStatus === 'success' && <Tag color="success" icon={<CheckCircleOutlined />}>已连接</Tag>}
             {emailStatus === 'error' && <Tag color="error" icon={<CloseCircleOutlined />}>连接失败</Tag>}
           </Space>
         }
       >
         <Paragraph type="secondary" className="mb-4">
-          配置您的工作邮箱，HIRY 将自动抓取求职邮件并解析简历附件。
+          配置您的工作邮箱，HIRY 将自动抓取求职邮件并解析简历附件，同时通过 SMTP 发送面试邀请。
         </Paragraph>
         <Form form={emailForm} layout="vertical">
           <Row gutter={16}>
@@ -209,12 +381,8 @@ export default function Settings() {
             </Col>
           </Row>
           <div className="flex justify-end gap-2 mt-2">
-            <Button onClick={testEmail} loading={emailTesting}>
-              测试连接
-            </Button>
-            <Button type="primary" onClick={saveEmail}>
-              保存配置
-            </Button>
+            <Button onClick={testEmail} loading={emailTesting}>测试连接</Button>
+            <Button type="primary" onClick={saveEmail}>保存配置</Button>
           </div>
         </Form>
       </Card>
@@ -225,15 +393,15 @@ export default function Settings() {
         title={
           <Space>
             <VideoCameraOutlined style={{ color: '#2D8CFF' }} />
-            <span>Zoom 配置</span>
+            <span>Zoom 配置 (面试会议)</span>
             {zoomStatus === 'success' && <Tag color="success" icon={<CheckCircleOutlined />}>已连接</Tag>}
             {zoomStatus === 'error' && <Tag color="error" icon={<CloseCircleOutlined />}>连接失败</Tag>}
           </Space>
         }
       >
         <Paragraph type="secondary" className="mb-4">
-          配置 Zoom Server-to-Server OAuth 应用，HIRY 将自动为每场面试创建 Zoom 会议。
-          <a href="https://marketplace.zoom.us/" target="_blank" rel="noreferrer" className="ml-1">
+          配置 Zoom Server-to-Server OAuth 应用，HIRY 将自动为每场面试创建带时间戳的 Zoom 会议邀请。
+          <a href="https://marketplace.zoom.us/" target="_blank" rel="noopener noreferrer" className="ml-1">
             前往 Zoom Marketplace →
           </a>
         </Paragraph>
@@ -257,65 +425,192 @@ export default function Settings() {
             </Col>
           </Row>
           <div className="flex justify-end gap-2 mt-2">
-            <Button onClick={testZoom} loading={zoomTesting}>
-              测试连接
-            </Button>
-            <Button type="primary" onClick={saveZoom}>
-              保存配置
-            </Button>
+            <Button onClick={testZoom} loading={zoomTesting}>测试连接</Button>
+            <Button type="primary" onClick={saveZoom}>保存配置</Button>
           </div>
         </Form>
       </Card>
 
-      {/* OpenAI 配置 */}
+      {/* DeepSeek 配置 */}
       <Card
         className="rounded-xl shadow-sm mb-6"
         title={
           <Space>
             <RobotOutlined style={{ color: '#10B981' }} />
-            <span>OpenAI 配置</span>
+            <span>DeepSeek 配置 (AI 分析 + 纪要生成)</span>
           </Space>
         }
       >
         <Paragraph type="secondary" className="mb-4">
-          配置 OpenAI API Key 以启用 AI 简历分析、面试语音转写和纪要生成功能。
+          配置 DeepSeek API 以启用 AI 简历分析评分和面试纪要文本生成。
+          <a href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer" className="ml-1">
+            获取 API Key →
+          </a>
         </Paragraph>
-        <Form form={openaiForm} layout="vertical">
+        <Form form={deepseekForm} layout="vertical">
           <Form.Item name="apiKey" label="API Key" rules={[{ required: true }]}>
             <Input.Password placeholder="sk-..." />
           </Form.Item>
-          <Form.Item name="model" label="模型" initialValue="gpt-4o">
-            <Input placeholder="gpt-4o" />
-          </Form.Item>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="model" label="模型" initialValue="deepseek-chat">
+                <Input placeholder="deepseek-chat / deepseek-reasoner" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="baseUrl" label="API 端点" initialValue="https://api.deepseek.com">
+                <Input placeholder="https://api.deepseek.com" />
+              </Form.Item>
+            </Col>
+          </Row>
           <div className="flex justify-end">
-            <Button type="primary" onClick={saveOpenAI}>
-              保存配置
-            </Button>
+            <Button type="primary" onClick={saveDeepSeek}>保存配置</Button>
           </div>
         </Form>
       </Card>
 
-      {/* 功能说明 */}
-      <Card className="rounded-xl shadow-sm" title="📌 功能说明">
+      {/* Whisper 配置 */}
+      <Card
+        className="rounded-xl shadow-sm mb-6"
+        title={
+          <Space>
+            <AudioOutlined style={{ color: '#F59E0B' }} />
+            <span>Whisper 配置 (语音转写)</span>
+          </Space>
+        }
+      >
+        <Paragraph type="secondary" className="mb-4">
+          配置 OpenAI Whisper API 以启用面试录音 → 文字转写。转写完成后由 DeepSeek 自动生成结构化纪要。
+        </Paragraph>
+        <Form form={whisperForm} layout="vertical">
+          <Form.Item name="apiKey" label="API Key" rules={[{ required: true }]}>
+            <Input.Password placeholder="sk-... (OpenAI API Key)" />
+          </Form.Item>
+          <Form.Item name="baseUrl" label="API 端点（可选）" initialValue="https://api.openai.com/v1">
+            <Input placeholder="默认 OpenAI，可改为兼容端点" />
+          </Form.Item>
+          <div className="flex justify-end">
+            <Button type="primary" onClick={saveWhisper}>保存配置</Button>
+          </div>
+        </Form>
+      </Card>
+
+      {/* AnythingLLM 配置 */}
+      <Card
+        className="rounded-xl shadow-sm mb-6"
+        title={
+          <Space>
+            <RobotOutlined style={{ color: '#6366F1' }} />
+            <span>AnythingLLM 配置 (本地摘要)</span>
+          </Space>
+        }
+      >
+        <Paragraph type="secondary" className="mb-4">
+          （可选）配置您本地部署的 AnythingLLM 服务，用于替代 DeepSeek 进行面试纪要生成。
+          <a href="https://useanything.com/" target="_blank" rel="noopener noreferrer" className="ml-1">
+            了解详情 →
+          </a>
+        </Paragraph>
+        <Form form={anythingllmForm} layout="vertical">
+          <Form.Item name="baseUrl" label="API 端点" rules={[{ required: true }]}>
+            <Input placeholder="http://localhost:3001" />
+          </Form.Item>
+          <Form.Item name="apiKey" label="API Key (可选)">
+            <Input.Password placeholder="AnythingLLM Bearer Token" />
+          </Form.Item>
+          <div className="flex justify-end gap-2 mt-2">
+            <Button onClick={testAnythingLLM} loading={anythingllmTesting}>测试连接</Button>
+            <Button type="primary" onClick={saveAnythingLLM}>保存配置</Button>
+          </div>
+        </Form>
+      </Card>
+
+      {/* 邮件模板管理（F8） */}
+      <Card
+        className="rounded-xl shadow-sm mb-6"
+        title="✉️ 邮件模板管理（邀请/拒绝/Offer）"
+        extra={
+          <Space>
+            <Upload
+              accept=".json"
+              showUploadList={false}
+              beforeUpload={importTemplateJson}
+            >
+              <Button icon={<UploadOutlined />}>导入 JSON</Button>
+            </Upload>
+            <Button type="primary" onClick={importMockTemplates}>
+              导入内置 Mock 模板
+            </Button>
+          </Space>
+        }
+      >
+        <Paragraph type="secondary" className="mb-4">
+          模板变量使用 <Text code>{'{{variableName}}'}</Text> 语法，例如
+          <Text code>{'{{candidateName}}'}</Text>、<Text code>{'{{position}}'}</Text>、
+          <Text code>{'{{interviewTime}}'}</Text>。面试邀请邮件会自动使用“激活”模板。
+        </Paragraph>
+
+        <Table
+          rowKey="id"
+          columns={templateColumns}
+          dataSource={templates}
+          loading={templateLoading}
+          pagination={{ pageSize: 6, showTotal: (total) => `共 ${total} 个模板` }}
+          scroll={{ x: 900 }}
+        />
+      </Card>
+
+      {/* 功能架构说明 */}
+      <Card className="rounded-xl shadow-sm" title="📌 技术架构 · 纪要生成流程">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 bg-blue-50 rounded-lg">
-            <div className="font-semibold mb-1">📧 邮件自动抓取</div>
-            <Text type="secondary">每天早上8点自动抓取，也可手动触发</Text>
+            <div className="font-semibold mb-1">📧 邮件聚合 + 简历解析</div>
+            <Text type="secondary">IMAP 自动抓取 → PDF/DOCX 解析 → DeepSeek 分析评分</Text>
           </div>
           <div className="p-4 bg-green-50 rounded-lg">
-            <div className="font-semibold mb-1">🤖 AI 简历分析</div>
-            <Text type="secondary">支持批量并发分析，3份/批，指数退避重试</Text>
+            <div className="font-semibold mb-1">🤖 DeepSeek AI 分析</div>
+            <Text type="secondary">简历摘要、评分、技能提取，批量并发(3份/批)，指数退避重试</Text>
           </div>
           <div className="p-4 bg-purple-50 rounded-lg">
-            <div className="font-semibold mb-1">🎥 Zoom 自动创建</div>
-            <Text type="secondary">创建面试自动生成会议链接，失败不影响面试创建</Text>
+            <div className="font-semibold mb-1">🎥 Zoom 面试预约</div>
+            <Text type="secondary">S2S OAuth → 自动创建带时间戳会议 → SMTP 邮件发送邀请</Text>
           </div>
           <div className="p-4 bg-orange-50 rounded-lg">
-            <div className="font-semibold mb-1">🎙️ 语音转写</div>
-            <Text type="secondary">Whisper 驱动，上传录音自动转写+生成纪要</Text>
+            <div className="font-semibold mb-1">🎙️ 纪要生成 (Whisper + DeepSeek)</div>
+            <Text type="secondary">① Whisper 语音→文字 ② DeepSeek 文字→结构化纪要(摘要/亮点/建议)</Text>
           </div>
         </div>
       </Card>
+
+      <Modal
+        title={editingTemplate ? `编辑模板：${editingTemplate.name}` : '编辑模板'}
+        open={templateModalOpen}
+        onCancel={() => {
+          setTemplateModalOpen(false)
+          setEditingTemplate(null)
+          templateForm.resetFields()
+        }}
+        onOk={saveTemplate}
+        okText="保存"
+      >
+        <Form form={templateForm} layout="vertical">
+          <Form.Item label="模板类型">
+            <Input value={editingTemplate ? templateTypeLabel[editingTemplate.template_type] : ''} disabled />
+          </Form.Item>
+          <Form.Item name="name" label="模板名称" rules={[{ required: true, message: '请输入模板名称' }]}>
+            <Input placeholder="例如：默认面试邀请模板" />
+          </Form.Item>
+          <Form.Item name="subject" label="邮件主题" rules={[{ required: true, message: '请输入邮件主题' }]}>
+            <Input placeholder="面试邀请 - {{position}}" />
+          </Form.Item>
+          <Form.Item name="htmlContent" label="HTML 正文" rules={[{ required: true, message: '请输入模板正文' }]}>
+            <Input.TextArea rows={10} placeholder="<div>...</div>" />
+          </Form.Item>
+          <Form.Item name="isActive" label="设为激活模板" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
