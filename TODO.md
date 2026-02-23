@@ -877,3 +877,16 @@ AI动态生成占位符:
 1. 在可联网环境执行 `npm install`。
 2. 执行 `npm run dist:desktop` 产出 `release/*.dmg` 与 `release/*.exe`。
 3. 走 `gh release create` 发布首个 release，并附安装包资产。
+
+### Release 发布执行状态（2026-02-23 16:53 CST）
+
+1. 已完成：
+- 本次实现已本地提交：`9f73102`。
+- 已推送标签：`v1.0.0` -> `origin/v1.0.0`。
+- 已推送发布分支：`release/v1.0.0`。
+
+1. 未完成：
+- `gh release create v1.0.0` 执行失败（`error connecting to api.github.com`）。
+
+1. 后续动作：
+- 网络恢复后重试 `gh release create`，并上传 `release/*.dmg`、`release/*.exe` 产物。

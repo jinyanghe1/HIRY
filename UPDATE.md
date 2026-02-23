@@ -555,3 +555,11 @@
 - 风险/阻塞：
   - 当前环境无法访问 `registry.npmjs.org`（`ENOTFOUND`），导致 `npm install` 无法安装 `electron/electron-builder/electron-updater`。
   - 因此本地尚未执行 `npm run dist:desktop` 的真实安装包产出；需在可联网环境完成依赖安装后执行。
+
+### 发布状态补充（2026-02-23 16:53 CST）
+
+- 已推送：
+  - Tag：`v1.0.0`
+  - Branch：`release/v1.0.0`（commit `9f73102`）
+- 未完成：
+  - `gh release create v1.0.0` 因 `api.github.com` 网络连通失败，待网络恢复后重试。
