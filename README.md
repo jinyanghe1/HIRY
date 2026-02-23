@@ -2,7 +2,13 @@
 
 ## 您的招聘流程，现在更智能、更高效。
 
-![Hiry Dashboard Conceptual Screenshot](docs/images/dashboard-concept.png "Hiry Dashboard 概览：清晰地展示关键招聘指标，如简历数量、面试安排、待处理任务等。界面简洁，蓝色调为主，数据一目了然。")
+<!--
+    请在此处插入 Hiry Dashboard 的概念图。
+    建议图片风格：简洁、专业，以 Indeed.com 首页的简洁布局和数据展示风格为参考，展示关键招聘指标（如简历数量、面试安排、待处理任务等）。图片文件建议放置在 `docs/images/dashboard-concept.png`。
+    要嵌入图片，可以使用以下 Markdown 格式：
+    ![Hiry Dashboard 概览](docs/images/dashboard-concept.png "Hiry Dashboard 概览")
+    -->
+Hiry Dashboard 概览：清晰地展示关键招聘指标，如简历数量、面试安排、待处理任务等。界面简洁，蓝色调为主，数据一目了然。
 
 ---
 
@@ -12,7 +18,13 @@
 
 告别繁琐的手动筛选。Hiry 智能解析、评分和管理您的所有简历，让您专注于最优秀的候选人。
 
-![Resume List Conceptual Screenshot](docs/images/resume-list-concept.png "简历列表：简洁的表格布局，每行显示候选人姓名、职位、AI 评分、状态，支持快速筛选和搜索。类似 Indeed 的职位列表，但内容是简历，聚焦关键信息。")
+<!--
+    请在此处插入简历列表的概念图。
+    建议图片风格：简洁的表格布局，每行显示候选人姓名、职位、AI 评分、状态，支持快速筛选和搜索。参考 Indeed 的职位列表，但内容聚焦简历信息。图片文件建议放置在 `docs/images/resume-list-concept.png`。
+    要嵌入图片，可以使用以下 Markdown 格式：
+    ![简历列表](docs/images/resume-list-concept.png "简历列表")
+    -->
+简历列表：简洁的表格布局，每行显示候选人姓名、职位、AI 评分、状态，支持快速筛选和搜索。类似 Indeed 的职位列表，但内容是简历，聚焦关键信息。
 
 *   **智能解析与评分**: 自动从邮件附件中提取简历信息，AI 自动评分和生成摘要。
 *   **多维度筛选与搜索**: 按状态、技能、经验、薪资等快速定位。
@@ -22,7 +34,13 @@
 
 从安排到纪要，每一步都为您简化。Hiry 确保面试流程顺畅无阻。
 
-![Meeting Notes Conceptual Screenshot](docs/images/meeting-notes-concept.png "面试详情页/会议纪要：展示一个 Zoom 会议详情，包含时间、链接，以及转写后的会议纪要。纪要内容结构化，有总结、亮点等，采用清晰的文本呈现。")
+<!--
+    请在此处插入面试详情页/会议纪要的概念图。
+    建议图片风格：展示一个 Zoom 会议详情，包含时间、链接，以及转写后的会议纪要。纪要内容结构化，有总结、亮点等，采用清晰的文本呈现。图片文件建议放置在 `docs/images/meeting-notes-concept.png`。
+    要嵌入图片，可以使用以下 Markdown 格式：
+    ![面试详情页/会议纪要](docs/images/meeting-notes-concept.png "面试详情页/会议纪要")
+    -->
+面试详情页/会议纪要：展示一个 Zoom 会议详情，包含时间、链接，以及转写后的会议纪要。纪要内容结构化，有总结、亮点等，采用清晰的文本呈现。
 
 *   **Zoom 自动集成**: 自动创建和管理 Zoom 会议。
 *   **语音转写与纪要**: 自动将面试录音转写成文本，并由 AI 生成结构化会议纪要。
@@ -32,7 +50,13 @@
 
 上传您的 JD，Hiry 立即为您推荐最匹配的候选人。告别大海捞针式的搜索。
 
-![JD Matching Conceptual Screenshot](docs/images/jd-matching-concept.png "JD 详情与匹配结果：左侧显示 Job Description 详情（文本内容），右侧列出匹配度高的候选人卡片，每张卡片显示匹配分数、姓名、核心技能。强调匹配精度。")
+<!--
+    请在此处插入 JD 详情与匹配结果的概念图。
+    建议图片风格：左侧显示 Job Description 详情（文本内容），右侧列出匹配度高的候选人卡片，每张卡片显示匹配分数、姓名、核心技能。强调匹配精度。图片文件建议放置在 `docs/images/jd-matching-concept.png`。
+    要嵌入图片，可以使用以下 Markdown 格式：
+    ![JD 详情与匹配结果](docs/images/jd-matching-concept.png "JD 详情与匹配结果")
+    -->
+JD 详情与匹配结果：左侧显示 Job Description 详情（文本内容），右侧列出匹配度高的候选人卡片，每张卡片显示匹配分数、姓名、核心技能。强调匹配精度。
 
 *   **智能 JD 解析**: 导入 JD，AI 自动提取关键要求。
 *   **高匹配度推荐**: 基于简历内容与 JD 智能匹配，快速定位合适人选。
@@ -42,7 +66,13 @@
 
 Hiry 提供清晰的仪表盘和活动日志，让您的招聘过程透明化，决策更具洞察力。
 
-![Dashboard Analytics Conceptual Screenshot](docs/images/dashboard-analytics-concept.png "仪表盘概览：以图表形式展示招聘漏斗、各阶段候选人数量、AI 分析趋势等，简洁明了，采用 Indeed 风格的蓝绿色调。")
+<!--
+    请在此处插入仪表盘概览的概念图。
+    建议图片风格：以图表形式展示招聘漏斗、各阶段候选人数量、AI 分析趋势等，简洁明了，采用 Indeed 风格的蓝绿色调。图片文件建议放置在 `docs/images/dashboard-analytics-concept.png`。
+    要嵌入图片，可以使用以下 Markdown 格式：
+    ![仪表盘概览](docs/images/dashboard-analytics-concept.png "仪表盘概览")
+    -->
+仪表盘概览：以图表形式展示招聘漏斗、各阶段候选人数量、AI 分析趋势等，简洁明了，采用 Indeed 风格的蓝绿色调。
 
 *   **可视化招聘漏斗**: 一目了然的候选人状态流转。
 *   **操作日志**: 详细记录每一次关键操作，便于审计和追踪。
@@ -82,6 +112,88 @@ npm run dev
 
 **配置您的 AI/邮件/Zoom 服务，即可开始智能招聘之旅！**
 详细配置指南请参考 `docs/Configuration.md` (待补充).
+
+---
+
+## 🖥️ 桌面打包与自动更新（Electron）
+
+### 已实现能力
+
+*   桌面壳层：Electron 主进程负责拉起后端服务并加载前端页面。
+*   打包目标：`macOS (.dmg)` + `Windows (.exe / nsis)`。
+*   依赖与文档打包：包含 `server/dist`、`server/node_modules`、`client/dist`、核心文档和 lock 文件。
+*   DeepSeek 默认配置：桌面首次启动会将 `.env.example.desktop` 复制到用户目录并注入 `ENV_FILE_PATH`。
+*   动态更新：基于 GitHub Releases 检查更新，用户手动确认后下载并安装。
+
+### 关键命令
+
+```bash
+# 构建 server + client + desktop 主进程
+npm run build:desktop
+
+# 生成依赖清单（DEPENDENCIES.txt）
+npm run gen:deps-report
+
+# 生成安装包（.dmg / .exe）
+npm run dist:desktop
+
+# 仅输出 unpacked 目录（用于本地验证）
+npm run pack:desktop
+```
+
+### 更新源配置
+
+更新源固定为 GitHub 仓库：`https://github.com/jinyanghe1/HIRY`
+
+`electron-builder.yml` 已配置：
+
+*   `provider: github`
+*   `owner: jinyanghe1`
+*   `repo: HIRY`
+*   `releaseType: release`
+*   `channel: latest`
+
+### DeepSeek 环境变量优先级
+
+后端优先级已实现为：
+
+1. `config` 表中的 `deepseek` 配置
+1. `ENV_FILE_PATH` 指向的 `.env`（桌面默认注入）
+1. 代码默认值（`deepseek-chat` / `https://api.deepseek.com`）
+
+### 版本探针接口
+
+新增接口：
+
+*   `GET /api/system/version`
+
+返回字段：
+
+*   `appVersion`
+*   `serverVersion`
+*   `buildTime`
+*   `commitHash`
+*   `updateChannel`
+
+### 发布 Release（首发建议流程）
+
+```bash
+# 1) 提交代码并推送
+git add .
+git commit -m "feat: desktop packaging and updater"
+git push origin main
+
+# 2) 设置 GitHub Token（需要 repo 权限）
+export GH_TOKEN=xxxx
+
+# 3) 发布 release（示例）
+gh release create v1.0.0 \
+  --repo jinyanghe1/HIRY \
+  --title "HIRY v1.0.0" \
+  --notes "First desktop release with Electron packaging and manual auto-update."
+```
+
+如果要附加安装包，请在 `gh release create` 后追加产物路径（例如 `release/*.dmg release/*.exe`）。
 
 ---
 
