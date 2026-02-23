@@ -75,8 +75,11 @@ router.get('/:id', async (req: Request, res: Response) => {
 // 获取面试的所有转写记录
 router.get('/interview/:interviewId', (req: Request, res: Response) => {
   try {
-    const stmt = db.prepare('SELECT * FROM transcriptions WHERE interview_id = ? ORDER BY created_at DESC');
-    const records = stmt.all(req.params.interviewId);
+    const stmt = db.prepare('SELECT *, transcript AS text FROM transcriptions WHERE interview_id = ? ORDER BY created_at DESC');
+    const records = (stmt.all(req.params.interviewId) as any[]).map(r => ({
+      ...r,
+      duration_seconds: r.duration_seconds || 0
+    }));
     res.json({ success: true, data: records });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

@@ -8,6 +8,8 @@ import logger from '../logger';
 import { testEmailConnection } from '../services/email';
 import { testZoomConnection } from '../services/zoom';
 
+import { testAnythingLLMConnection } from '../services/anythingllm';
+
 const router = Router();
 
 // 获取所有配置
@@ -25,7 +27,10 @@ router.get('/', (req: Request, res: Response) => {
           parsed.imapPassword = parsed.imapPassword ? '******' : '';
           parsed.smtpPassword = parsed.smtpPassword ? '******' : '';
         }
-        if (row.key === 'openai') {
+        if (row.key === 'openai' || row.key === 'deepseek' || row.key === 'anythingllm') {
+          parsed.apiKey = parsed.apiKey ? `sk-...${parsed.apiKey.slice(-4)}` : '';
+        }
+        if (row.key === 'whisper') {
           parsed.apiKey = parsed.apiKey ? `sk-...${parsed.apiKey.slice(-4)}` : '';
         }
         if (row.key === 'zoom') {
@@ -113,10 +118,10 @@ router.put('/zoom', (req: Request, res: Response) => {
   }
 });
 
-// 配置 OpenAI
-router.put('/openai', (req: Request, res: Response) => {
+// 配置 DeepSeek
+router.put('/deepseek', (req: Request, res: Response) => {
   try {
-    const { apiKey, model } = req.body;
+    const { apiKey, model, baseUrl } = req.body;
 
     if (!apiKey) {
       return res.status(400).json({ success: false, message: 'API Key 不能为空' });
@@ -124,20 +129,56 @@ router.put('/openai', (req: Request, res: Response) => {
 
     let finalApiKey = apiKey;
     if (apiKey.startsWith('sk-...')) {
-      const existing = db.prepare('SELECT value FROM config WHERE key = ?').get('openai') as any;
+      const existing = db.prepare('SELECT value FROM config WHERE key = ?').get('deepseek') as any;
       if (existing) {
         finalApiKey = JSON.parse(existing.value).apiKey;
       }
     }
 
-    const value = JSON.stringify({ apiKey: finalApiKey, model: model || 'gpt-4o' });
+    const value = JSON.stringify({
+      apiKey: finalApiKey,
+      model: model || 'deepseek-chat',
+      baseUrl: baseUrl || 'https://api.deepseek.com',
+    });
 
     db.prepare('INSERT OR REPLACE INTO config (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)')
-      .run('openai', value);
+      .run('deepseek', value);
 
-    res.json({ success: true, message: 'OpenAI 配置已保存' });
+    res.json({ success: true, message: 'DeepSeek 配置已保存' });
   } catch (error: any) {
-    logger.error('保存 OpenAI 配置失败', { error: error.message });
+    logger.error('保存 DeepSeek 配置失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 配置 Whisper 转写服务
+router.put('/whisper', (req: Request, res: Response) => {
+  try {
+    const { apiKey, baseUrl } = req.body;
+
+    if (!apiKey) {
+      return res.status(400).json({ success: false, message: 'API Key 不能为空' });
+    }
+
+    let finalApiKey = apiKey;
+    if (apiKey.startsWith('sk-...')) {
+      const existing = db.prepare('SELECT value FROM config WHERE key = ?').get('whisper') as any;
+      if (existing) {
+        finalApiKey = JSON.parse(existing.value).apiKey;
+      }
+    }
+
+    const value = JSON.stringify({
+      apiKey: finalApiKey,
+      baseUrl: baseUrl || 'https://api.openai.com/v1',
+    });
+
+    db.prepare('INSERT OR REPLACE INTO config (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)')
+      .run('whisper', value);
+
+    res.json({ success: true, message: 'Whisper 配置已保存' });
+  } catch (error: any) {
+    logger.error('保存 Whisper 配置失败', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -156,6 +197,49 @@ router.post('/test-email', async (req: Request, res: Response) => {
 router.post('/test-zoom', async (req: Request, res: Response) => {
   try {
     const result = await testZoomConnection();
+    res.json({ success: result.success, message: result.message });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 配置 AnythingLLM
+router.put('/anythingllm', (req: Request, res: Response) => {
+  try {
+    const { apiKey, baseUrl } = req.body;
+
+    if (!baseUrl) {
+      return res.status(400).json({ success: false, message: 'Base URL 不能为空' });
+    }
+
+    let finalApiKey = apiKey;
+    // 如果 API Key 未提供或部分隐藏，则尝试从数据库中保留现有值
+    if (!apiKey || apiKey.startsWith('sk-...')) {
+      const existing = db.prepare('SELECT value FROM config WHERE key = ?').get('anythingllm') as any;
+      if (existing) {
+        finalApiKey = JSON.parse(existing.value).apiKey;
+      }
+    }
+
+    const value = JSON.stringify({
+      apiKey: finalApiKey,
+      baseUrl,
+    });
+
+    db.prepare('INSERT OR REPLACE INTO config (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)')
+      .run('anythingllm', value);
+
+    res.json({ success: true, message: 'AnythingLLM 配置已保存' });
+  } catch (error: any) {
+    logger.error('保存 AnythingLLM 配置失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 测试 AnythingLLM 连接
+router.post('/test-anythingllm', async (req: Request, res: Response) => {
+  try {
+    const result = await testAnythingLLMConnection();
     res.json({ success: result.success, message: result.message });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

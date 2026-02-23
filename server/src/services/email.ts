@@ -268,6 +268,79 @@ async function processEmail(parsed: ParsedMail): Promise<number> {
 /**
  * 发送面试邀请邮件
  */
+interface InterviewInviteData {
+  candidateName: string;
+  interviewTime: string;
+  zoomJoinUrl: string;
+  zoomPasscode: string;
+  position: string;
+}
+
+interface EmailPayload {
+  subject: string;
+  html: string;
+}
+
+function renderTemplate(input: string, variables: Record<string, string>): string {
+  return input.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_match, key: string) => variables[key] ?? '');
+}
+
+function buildDefaultInterviewInvite(data: InterviewInviteData): EmailPayload {
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <h2 style="color: #1a1a1a;">面试邀请</h2>
+      <p>尊敬的 ${data.candidateName}，</p>
+      <p>感谢您对 <strong>${data.position}</strong> 职位的关注。我们很高兴邀请您参加面试。</p>
+      
+      <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #333;">面试详情</h3>
+        <p><strong>时间：</strong>${data.interviewTime}</p>
+        <p><strong>方式：</strong>Zoom 视频面试</p>
+        <p><strong>会议链接：</strong><a href="${data.zoomJoinUrl}" style="color: #0066cc;">${data.zoomJoinUrl}</a></p>
+        ${data.zoomPasscode ? `<p><strong>会议密码：</strong>${data.zoomPasscode}</p>` : ''}
+      </div>
+      
+      <p>请提前5分钟进入会议室，确保网络和设备正常。</p>
+      <p>如有任何问题，请回复此邮件。</p>
+      
+      <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+      <p style="color: #999; font-size: 12px;">此邮件由 HIRY 自动发送</p>
+    </div>
+  `;
+
+  return {
+    subject: `面试邀请 - ${data.position}`,
+    html,
+  };
+}
+
+export function buildInterviewInviteEmailPayload(data: InterviewInviteData): EmailPayload {
+  const row = db.prepare(`
+    SELECT subject, html_content
+    FROM email_templates
+    WHERE template_type = 'interview_invite' AND is_active = 1
+    ORDER BY updated_at DESC
+    LIMIT 1
+  `).get() as { subject: string; html_content: string } | undefined;
+
+  if (!row) {
+    return buildDefaultInterviewInvite(data);
+  }
+
+  const vars: Record<string, string> = {
+    candidateName: data.candidateName,
+    interviewTime: data.interviewTime,
+    zoomJoinUrl: data.zoomJoinUrl,
+    zoomPasscode: data.zoomPasscode,
+    position: data.position,
+  };
+
+  return {
+    subject: renderTemplate(row.subject, vars),
+    html: renderTemplate(row.html_content, vars),
+  };
+}
+
 export async function sendInterviewInvite(
   to: string,
   candidateName: string,
@@ -291,34 +364,20 @@ export async function sendInterviewInvite(
     },
   });
 
-  const htmlContent = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-      <h2 style="color: #1a1a1a;">面试邀请</h2>
-      <p>尊敬的 ${candidateName}，</p>
-      <p>感谢您对 <strong>${position}</strong> 职位的关注。我们很高兴邀请您参加面试。</p>
-      
-      <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; margin: 20px 0;">
-        <h3 style="margin-top: 0; color: #333;">面试详情</h3>
-        <p><strong>🕐 时间：</strong>${interviewTime}</p>
-        <p><strong>💻 方式：</strong>Zoom 视频面试</p>
-        <p><strong>🔗 会议链接：</strong><a href="${zoomJoinUrl}" style="color: #0066cc;">${zoomJoinUrl}</a></p>
-        ${zoomPasscode ? `<p><strong>🔑 会议密码：</strong>${zoomPasscode}</p>` : ''}
-      </div>
-      
-      <p>请提前5分钟进入会议室，确保网络和设备正常。</p>
-      <p>如有任何问题，请回复此邮件。</p>
-      
-      <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
-      <p style="color: #999; font-size: 12px;">此邮件由 HIRY 自动发送</p>
-    </div>
-  `;
+  const payload = buildInterviewInviteEmailPayload({
+    candidateName,
+    interviewTime,
+    zoomJoinUrl,
+    zoomPasscode,
+    position,
+  });
 
   await withRetry(
     () => transporter.sendMail({
       from: config.smtpUser,
       to,
-      subject: `面试邀请 - ${position}`,
-      html: htmlContent,
+      subject: payload.subject,
+      html: payload.html,
     }),
     'sendEmail'
   );

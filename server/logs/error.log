@@ -1,0 +1,4 @@
+{"error":"table resumes has no column named source","level":"error","message":"数据导入失败","service":"hiry","timestamp":"2026-02-21 22:26:36"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:07:21"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:28"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:30"}

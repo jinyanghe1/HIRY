@@ -51,6 +51,20 @@ router.get('/stats', (req: Request, res: Response) => {
         interviews: { total: totalInterviews, scheduled: scheduledInterviews, completed: completedInterviews },
         trend,
         topSkills,
+        // 招聘漏斗数据 (F9)
+        funnel: [
+          { stage: '收到简历', count: totalResumes, color: '#3B82F6' },
+          { stage: '通过筛选', count: shortlisted + interviewCount, color: '#8B5CF6' },
+          { stage: '安排面试', count: totalInterviews, color: '#F59E0B' },
+          { stage: '完成面试', count: completedInterviews, color: '#10B981' },
+        ],
+        // 转化率
+        conversionRates: {
+          screenToShortlist: totalResumes > 0 ? +((shortlisted + interviewCount) / totalResumes * 100).toFixed(1) : 0,
+          shortlistToInterview: (shortlisted + interviewCount) > 0 ? +(totalInterviews / (shortlisted + interviewCount) * 100).toFixed(1) : 0,
+          interviewToComplete: totalInterviews > 0 ? +(completedInterviews / totalInterviews * 100).toFixed(1) : 0,
+          overall: totalResumes > 0 ? +(completedInterviews / totalResumes * 100).toFixed(1) : 0,
+        },
       },
     });
   } catch (error: any) {

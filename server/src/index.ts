@@ -11,10 +11,14 @@ import path from 'path';
 
 import { initializeDatabase } from './database';
 import logger from './logger';
+import activityLogRouter from './routes/activityLog';
 import configRouter from './routes/config';
 import dashboardRouter from './routes/dashboard';
+import emailTemplateRouter from './routes/emailTemplates';
+import evaluationRouter from './routes/evaluations';
 import interviewRouter from './routes/interviews';
 import resumeRouter from './routes/resumes';
+import skillTagRouter from './routes/skillTags';
 import transcriptionRouter from './routes/transcription';
 import { fetchResumeEmails } from './services/email';
 
@@ -46,6 +50,10 @@ app.use('/api/resumes', resumeRouter);
 app.use('/api/interviews', interviewRouter);
 app.use('/api/transcription', transcriptionRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/activity-logs', activityLogRouter);
+app.use('/api/skill-tags', skillTagRouter);
+app.use('/api/evaluations', evaluationRouter);
+app.use('/api/email-templates', emailTemplateRouter);
 
 // 健康检查
 app.get('/api/health', (req, res) => {
@@ -55,6 +63,11 @@ app.get('/api/health', (req, res) => {
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
+});
+
+// API 404 处理
+app.all('/api/*', (req, res) => {
+  res.status(404).json({ success: false, message: 'API 接口不存在' });
 });
 
 // 前端路由回退（SPA）

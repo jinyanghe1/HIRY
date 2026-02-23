@@ -3,12 +3,16 @@
  */
 
 import { Request, Response, Router } from 'express';
+import multer from 'multer';
+import * as XLSX from 'xlsx';
 import db from '../database';
 import logger from '../logger';
+import { logActivity } from '../services/activityLog';
 import { batchSummarize, summarizeResume } from '../services/ai';
 import { fetchResumeEmails } from '../services/email';
 
 const router = Router();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 // 获取简历列表（分页 + 筛选 + 排序）
 router.get('/', (req: Request, res: Response) => {
@@ -27,9 +31,11 @@ router.get('/', (req: Request, res: Response) => {
       sortOrder = 'desc',
     } = req.query;
 
-    const pageNum = Math.max(1, parseInt(page as string));
-    const size = Math.min(100, Math.max(1, parseInt(pageSize as string)));
-    const offset = (pageNum - 1) * size;
+    const pageNum = parseInt(page as string);
+    const size = parseInt(pageSize as string);
+    const validPage = isNaN(pageNum) || pageNum < 1 ? 1 : pageNum;
+    const validSize = isNaN(size) || size < 1 ? 20 : Math.min(100, size);
+    const offset = (validPage - 1) * validSize;
 
     let whereConditions: string[] = [];
     let params: any[] = [];
@@ -90,7 +96,7 @@ router.get('/', (req: Request, res: Response) => {
       LIMIT ? OFFSET ?
     `);
 
-    const resumes = dataStmt.all(...params, size, offset) as any[];
+    const resumes = dataStmt.all(...params, validSize, offset) as any[];
 
     // 解析 JSON 字段
     const parsed = resumes.map(r => ({
@@ -103,10 +109,10 @@ router.get('/', (req: Request, res: Response) => {
       success: true,
       data: parsed,
       pagination: {
-        page: pageNum,
-        pageSize: size,
+        page: validPage,
+        pageSize: validSize,
         total,
-        totalPages: Math.ceil(total / size),
+        totalPages: Math.ceil(total / validSize),
       },
     });
   } catch (error: any) {
@@ -190,6 +196,8 @@ router.patch('/:id/status', (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: '简历不存在' });
     }
 
+    const resume = db.prepare('SELECT candidate_name FROM resumes WHERE id = ?').get(req.params.id) as any;
+    logActivity({ action: 'status_change', entity_type: 'resume', entity_id: req.params.id, entity_name: resume?.candidate_name, details: `状态变更为 ${status}` });
     res.json({ success: true, message: '状态已更新' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -199,6 +207,7 @@ router.patch('/:id/status', (req: Request, res: Response) => {
 // 删除简历
 router.delete('/:id', (req: Request, res: Response) => {
   try {
+    const toDelete = db.prepare('SELECT candidate_name FROM resumes WHERE id = ?').get(req.params.id) as any;
     const stmt = db.prepare('DELETE FROM resumes WHERE id = ?');
     const result = stmt.run(req.params.id);
     
@@ -206,8 +215,233 @@ router.delete('/:id', (req: Request, res: Response) => {
       return res.status(404).json({ success: false, message: '简历不存在' });
     }
 
+    logActivity({ action: 'delete', entity_type: 'resume', entity_id: req.params.id, entity_name: toDelete?.candidate_name, details: '删除简历' });
     res.json({ success: true, message: '简历已删除' });
   } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 导出简历 Excel
+router.get('/export/excel', (req: Request, res: Response) => {
+  try {
+    const { status, minExp, maxExp, minSalary, maxSalary, search, ids } = req.query;
+    let whereConditions: string[] = [];
+    let params: any[] = [];
+
+    if (ids) {
+      const idList = (ids as string).split(',');
+      whereConditions.push(`id IN (${idList.map(() => '?').join(',')})`);
+      params.push(...idList);
+    }
+    if (status) { whereConditions.push('status = ?'); params.push(status); }
+    if (minExp) { whereConditions.push('experience_years >= ?'); params.push(parseFloat(minExp as string)); }
+    if (maxExp) { whereConditions.push('experience_years <= ?'); params.push(parseFloat(maxExp as string)); }
+    if (minSalary) { whereConditions.push('salary_max >= ?'); params.push(parseInt(minSalary as string)); }
+    if (maxSalary) { whereConditions.push('salary_min <= ?'); params.push(parseInt(maxSalary as string)); }
+    if (search) {
+      whereConditions.push('(candidate_name LIKE ? OR position LIKE ?)');
+      params.push(`%${search}%`, `%${search}%`);
+    }
+
+    const where = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
+    const resumes = db.prepare(`
+      SELECT candidate_name, email, phone, position, salary_min, salary_max,
+             experience_years, skills, education, ai_score, status, created_at
+      FROM resumes ${where} ORDER BY created_at DESC
+    `).all(...params) as any[];
+
+    const statusLabels: Record<string, string> = {
+      new: '新简历', reviewed: '已查看', shortlisted: '入选', rejected: '已拒绝', interview: '面试中'
+    };
+
+    const data = resumes.map(r => ({
+      '姓名': r.candidate_name,
+      '邮箱': r.email,
+      '电话': r.phone,
+      '应聘职位': r.position,
+      '最低薪资': r.salary_min,
+      '最高薪资': r.salary_max,
+      '工作年限': r.experience_years,
+      '技能': JSON.parse(r.skills || '[]').join(', '),
+      '学历': r.education,
+      'AI评分': r.ai_score || '-',
+      '状态': statusLabels[r.status] || r.status,
+      '收到时间': r.created_at,
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(data);
+    
+    // 设置列宽
+    ws['!cols'] = [
+      { wch: 12 }, { wch: 25 }, { wch: 15 }, { wch: 20 },
+      { wch: 10 }, { wch: 10 }, { wch: 8 }, { wch: 35 },
+      { wch: 25 }, { wch: 8 }, { wch: 8 }, { wch: 20 }
+    ];
+    
+    XLSX.utils.book_append_sheet(wb, ws, '候选人简历');
+    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+
+    logActivity({ action: 'export', entity_type: 'resume', details: `导出 ${resumes.length} 份简历为 Excel` });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=HIRY_Resumes_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    res.send(buf);
+  } catch (error: any) {
+    logger.error('导出Excel失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 候选人对比
+router.post('/compare', (req: Request, res: Response) => {
+  try {
+    const { ids } = req.body;
+    if (!ids || !Array.isArray(ids) || ids.length < 2 || ids.length > 5) {
+      return res.status(400).json({ success: false, message: '请选择 2-5 位候选人进行对比' });
+    }
+
+    const placeholders = ids.map(() => '?').join(',');
+    const stmt = db.prepare(`
+      SELECT id, candidate_name, email, phone, position, salary_min, salary_max,
+             experience_years, skills, education, ai_summary, ai_score, status, created_at
+      FROM resumes WHERE id IN (${placeholders})
+    `);
+    const resumes = stmt.all(...ids) as any[];
+
+    const parsed = resumes.map(r => ({
+      ...r,
+      skills: JSON.parse(r.skills || '[]'),
+      ai_summary: r.ai_summary ? (() => { try { return JSON.parse(r.ai_summary); } catch { return r.ai_summary; } })() : null,
+    }));
+
+    // 计算共同技能和差异技能
+    const allSkills = new Set<string>();
+    parsed.forEach(r => r.skills.forEach((s: string) => allSkills.add(s)));
+    
+    const skillMatrix: Record<string, boolean[]> = {};
+    allSkills.forEach(skill => {
+      skillMatrix[skill] = parsed.map(r => r.skills.includes(skill));
+    });
+
+    res.json({
+      success: true,
+      data: {
+        candidates: parsed,
+        skillMatrix,
+        dimensions: {
+          avgScore: parsed.reduce((s, r) => s + (r.ai_score || 0), 0) / parsed.length,
+          avgExperience: parsed.reduce((s, r) => s + (r.experience_years || 0), 0) / parsed.length,
+          avgSalary: parsed.reduce((s, r) => s + ((r.salary_min + r.salary_max) / 2 || 0), 0) / parsed.length,
+        },
+      },
+    });
+  } catch (error: any) {
+    logger.error('候选人对比失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 数据导入（CSV/Excel/JSON）
+router.post('/import', upload.single('file'), (req: Request, res: Response) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: '请上传文件' });
+    }
+
+    const ext = req.file.originalname.split('.').pop()?.toLowerCase();
+    let records: any[] = [];
+
+    if (ext === 'json') {
+      const jsonData = JSON.parse(req.file.buffer.toString('utf-8'));
+      records = Array.isArray(jsonData) ? jsonData : (jsonData.candidates || jsonData.data || [jsonData]);
+    } else if (ext === 'csv' || ext === 'xlsx' || ext === 'xls') {
+      const wb = XLSX.read(req.file.buffer, { type: 'buffer', codepage: 65001 });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      records = XLSX.utils.sheet_to_json(ws);
+    } else {
+      return res.status(400).json({ success: false, message: '不支持的文件格式，请使用 CSV、Excel 或 JSON' });
+    }
+
+    if (records.length === 0) {
+      return res.status(400).json({ success: false, message: '文件中没有数据' });
+    }
+
+    // 字段映射: 支持中英文
+    const fieldMap: Record<string, string> = {
+      '姓名': 'candidate_name', 'candidate_name': 'candidate_name', 'name': 'candidate_name',
+      '邮箱': 'email', 'email': 'email',
+      '电话': 'phone', 'phone': 'phone',
+      '职位': 'position', 'position': 'position', '应聘职位': 'position',
+      '最低薪资': 'salary_min', 'salary_min': 'salary_min',
+      '最高薪资': 'salary_max', 'salary_max': 'salary_max',
+      '工作年限': 'experience_years', 'experience_years': 'experience_years',
+      '技能': 'skills', 'skills': 'skills',
+      '学历': 'education', 'education': 'education',
+    };
+
+    const stmt = db.prepare(`
+      INSERT INTO resumes (id, candidate_name, email, phone, position, salary_min, salary_max,
+        experience_years, skills, education, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', datetime('now'))
+    `);
+
+    const { v4: uuidv4 } = require('uuid');
+    let imported = 0, skipped = 0;
+    const errors: string[] = [];
+
+    const insertMany = db.transaction(() => {
+      for (const raw of records) {
+        try {
+          const row: any = {};
+          Object.entries(raw).forEach(([key, value]) => {
+            const mapped = fieldMap[key.trim()];
+            if (mapped) row[mapped] = value;
+          });
+
+          if (!row.candidate_name) {
+            skipped++;
+            errors.push(`跳过: 缺少姓名字段`);
+            return;
+          }
+
+          let skills = '[]';
+          if (row.skills) {
+            if (Array.isArray(row.skills)) skills = JSON.stringify(row.skills);
+            else if (typeof row.skills === 'string') skills = JSON.stringify(row.skills.split(/[,，、;；|\s]+/).filter(Boolean));
+          }
+
+          stmt.run(
+            uuidv4(),
+            row.candidate_name || '',
+            row.email || '',
+            row.phone || '',
+            row.position || '',
+            parseInt(row.salary_min) || 0,
+            parseInt(row.salary_max) || 0,
+            parseFloat(row.experience_years) || 0,
+            skills,
+            row.education || '',
+          );
+          imported++;
+        } catch (e: any) {
+          skipped++;
+          errors.push(e.message);
+        }
+      }
+    });
+
+    insertMany();
+
+    logger.info('数据导入完成', { imported, skipped });
+    logActivity({ action: 'import', entity_type: 'resume', details: `导入 ${imported} 份简历 (${skipped} 跳过)` });
+    res.json({
+      success: true,
+      message: `导入完成: ${imported} 成功, ${skipped} 跳过`,
+      data: { imported, skipped, errors: errors.slice(0, 10) },
+    });
+  } catch (error: any) {
+    logger.error('数据导入失败', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });

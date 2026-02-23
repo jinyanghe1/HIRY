@@ -1,0 +1,47 @@
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 20:06:31"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 20:06:32"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 20:07:30"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 20:07:30"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:19:33"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:19:33"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:23:18"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:23:18"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:26:30"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:26:30"}
+{"error":"table resumes has no column named source","level":"error","message":"数据导入失败","service":"hiry","timestamp":"2026-02-21 22:26:36"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:26:58"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:26:58"}
+{"imported":2,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-21 22:27:50"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:27:50"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:28:14"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:28:25"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:28:28"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:29:01"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:29:01"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:29:17"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:29:17"}
+{"imported":2,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-21 22:29:45"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-21 22:30:28"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:35:25"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:35:28"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:35:32"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:36:06"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-21 22:36:25"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:36:49"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:36:49"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-21 22:37:14"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:53:55"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:53:55"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:53:58"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:53:58"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:56:40"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:56:40"}
+{"level":"info","message":"数据库初始化完成","service":"hiry","timestamp":"2026-02-21 22:59:35"}
+{"level":"info","message":"🚀 HIRY 服务已启动: http://localhost:3001","service":"hiry","timestamp":"2026-02-21 22:59:35"}
+{"level":"info","message":"批量摘要完成: 0成功, 6失败","service":"hiry","timestamp":"2026-02-21 23:04:12"}
+{"level":"info","message":"批量摘要完成: 0成功, 4失败","service":"hiry","timestamp":"2026-02-21 23:06:54"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:07:21"}
+{"level":"info","message":"批量摘要完成: 2成功, 1失败","service":"hiry","timestamp":"2026-02-21 23:10:25"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-21 23:24:18"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:28"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:30"}

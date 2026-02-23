@@ -1,9 +1,11 @@
 import {
     DashboardOutlined,
     FileTextOutlined,
+    FormOutlined,
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     SettingOutlined,
+    TagsOutlined,
     ThunderboltOutlined,
     VideoCameraOutlined,
 } from '@ant-design/icons'
@@ -19,17 +21,17 @@ const { Title } = Typography
 export default function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { collapsed, toggleCollapsed, setConfigStatus, hasEmailConfig, hasOpenAIConfig } = useAppStore()
+  const { collapsed, toggleCollapsed, setConfigStatus, hasEmailConfig, hasDeepSeekConfig } = useAppStore()
 
   useEffect(() => {
     // 加载配置状态
     configApi.getAll().then((res: any) => {
       const data = res.data || {}
-      setConfigStatus(!!data.email, !!data.zoom, !!data.openai)
+      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper)
     }).catch(() => {})
   }, [])
 
-  const needsSetup = !hasEmailConfig || !hasOpenAIConfig
+  const needsSetup = !hasEmailConfig || !hasDeepSeekConfig
 
   const menuItems = [
     {
@@ -46,6 +48,16 @@ export default function Layout() {
       key: '/interviews',
       icon: <VideoCameraOutlined />,
       label: '面试管理',
+    },
+    {
+      key: '/meeting-notes',
+      icon: <FormOutlined />,
+      label: '会议纪要',
+    },
+    {
+      key: '/skill-tags',
+      icon: <TagsOutlined />,
+      label: '技能标签',
     },
     {
       key: '/settings',
