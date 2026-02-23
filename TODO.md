@@ -818,3 +818,75 @@ AI动态生成占位符:
 | updater.cooldown-same-version | 通过 | {"cooldownMs":1800000} |
 | updater.cooldown-different-version | 通过 | {"ok":true} |
 <!-- DESKTOP_UNIT_TEST_DYNAMIC_END -->
+
+## 桌面打包与动态更新实施记录（2026-02-23 16:41 CST）
+
+### 目标
+
+1. 将当前项目打包为可分发桌面应用（`dmg + exe`）。
+2. 默认从 `.env` 启用 DeepSeek。
+3. 支持 GitHub Release 的手动确认更新（源仓库：`jinyanghe1/HIRY`）。
+
+### 技术选型
+
+1. 桌面框架：`Electron`
+2. 打包工具：`electron-builder`
+3. 更新策略：`electron-updater` + 手动确认下载/安装
+4. 依赖追踪：构建前自动生成 `DEPENDENCIES.txt`
+
+### 实现路径与完成状态
+
+1. 根构建链路
+- 新增脚本：`build:client`、`build:server`、`build:desktop:ts`、`build:desktop`、`pack:desktop`、`dist:desktop`、`gen:deps-report`、`test:desktop`。
+- 文件：`package.json`、`tsconfig.desktop.json`。
+
+1. 桌面主进程/预加载/更新模块
+- 新增：`desktop/main.ts`、`desktop/preload.ts`、`desktop/updater.ts`、`desktop/update-state.ts`。
+- 能力：拉起 server 子进程、等待 `/api/health`、加载主界面、15 秒后检查更新、每 6 小时轮询、手动确认下载与安装、失败冷却。
+
+1. 打包配置
+- 新增：`electron-builder.yml`。
+- 包含：`server/dist`、`server/node_modules`、`client/dist`、核心文档、3 个 lock 文件、`DEPENDENCIES.txt`、`.env.example.desktop`。
+- 发布源：`owner=jinyanghe1`、`repo=HIRY`、`channel=latest`。
+
+1. DeepSeek 默认配置链路
+- 新增模板：`.env.example.desktop`。
+- 后端入口支持 `ENV_FILE_PATH`：`server/src/index.ts`。
+- `server/src/services/ai.ts` 实现优先级：DB 配置 > ENV > 默认值，并导出 `resolveDeepSeekRuntimeConfig()` 供测试。
+
+1. 新增系统版本接口
+- 新增路由：`server/src/routes/system.ts`。
+- 挂载：`/api/system/version`。
+- 已补入 API 单测集：`test/api-cases.js` + `test/run-api-unit-tests.js`。
+
+1. 测试与动态文档
+- 新增桌面单测：`test/run-desktop-unit-tests.js`。
+- 扩展 TODO 动态脚本：`test/update-todo.js` 新增 `DESKTOP_UNIT_TEST_DYNAMIC` 区块。
+- 已执行：
+  - `npm run test:desktop` -> 5/5 通过
+  - `npm run test:api` -> 57/57 通过（包含 `system.version`）
+  - `npm run test:pdf` -> 2/2 通过
+
+### 当前阻塞
+
+1. 当前环境无法访问 `registry.npmjs.org`，`npm install` 失败（`ENOTFOUND`）。
+2. 因缺少联网安装，`electron` / `electron-builder` 尚未实际安装到本地 `node_modules`，`dist:desktop` 与真实产物生成需在可联网环境执行。
+
+### 下一步
+
+1. 在可联网环境执行 `npm install`。
+2. 执行 `npm run dist:desktop` 产出 `release/*.dmg` 与 `release/*.exe`。
+3. 走 `gh release create` 发布首个 release，并附安装包资产。
+
+### Release 发布执行状态（2026-02-23 16:53 CST）
+
+1. 已完成：
+- 本次实现已本地提交：`9f73102`。
+- 已推送标签：`v1.0.0` -> `origin/v1.0.0`。
+- 已推送发布分支：`release/v1.0.0`。
+
+1. 未完成：
+- `gh release create v1.0.0` 执行失败（`error connecting to api.github.com`）。
+
+1. 后续动作：
+- 网络恢复后重试 `gh release create`，并上传 `release/*.dmg`、`release/*.exe` 产物。

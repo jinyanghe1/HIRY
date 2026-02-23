@@ -15,15 +15,25 @@ import activityLogRouter from './routes/activityLog';
 import configRouter from './routes/config';
 import dashboardRouter from './routes/dashboard';
 import emailTemplateRouter from './routes/emailTemplates';
+import emailsRouter from './routes/emails';
 import evaluationRouter from './routes/evaluations';
 import interviewRouter from './routes/interviews';
+import jdRouter from './routes/jd';
+import jobDescriptionRouter from './routes/jobDescriptions';
 import resumeRouter from './routes/resumes';
+import searchRouter from './routes/search';
 import skillTagRouter from './routes/skillTags';
+import systemRouter from './routes/system';
 import transcriptionRouter from './routes/transcription';
 import { fetchResumeEmails } from './services/email';
 
 // 加载环境变量
-dotenv.config();
+const envFilePath = process.env.ENV_FILE_PATH;
+if (envFilePath) {
+  dotenv.config({ path: envFilePath });
+} else {
+  dotenv.config();
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -54,6 +64,11 @@ app.use('/api/activity-logs', activityLogRouter);
 app.use('/api/skill-tags', skillTagRouter);
 app.use('/api/evaluations', evaluationRouter);
 app.use('/api/email-templates', emailTemplateRouter);
+app.use('/api/emails', emailsRouter);
+app.use('/api/jd', jdRouter);
+app.use('/api/job-descriptions', jobDescriptionRouter);
+app.use('/api/resumes/search', searchRouter);
+app.use('/api/system', systemRouter);
 
 // 健康检查
 app.get('/api/health', (req, res) => {

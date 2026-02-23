@@ -9,32 +9,69 @@ import logger from '../logger';
 import { CircuitBreaker, withRetry } from '../retry';
 
 const aiCircuitBreaker = new CircuitBreaker('deepseek', 5, 120000);
+const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
+const DEFAULT_DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
 
-function getDeepSeekModel(): string {
+export interface DeepSeekRuntimeConfig {
+  apiKey: string;
+  model: string;
+  baseUrl: string;
+  source: 'db' | 'env';
+}
+
+function readDeepSeekConfigFromDb(): Partial<DeepSeekRuntimeConfig> {
   const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
   const row = stmt.get('deepseek') as { value: string } | undefined;
-  if (!row) return 'deepseek-chat';
+  if (!row) return {};
+
   try {
-    return JSON.parse(row.value).model || 'deepseek-chat';
+    const parsed = JSON.parse(row.value) as any;
+    return {
+      apiKey: typeof parsed?.apiKey === 'string' ? parsed.apiKey.trim() : '',
+      model: typeof parsed?.model === 'string' ? parsed.model.trim() : '',
+      baseUrl: typeof parsed?.baseUrl === 'string' ? parsed.baseUrl.trim() : '',
+    };
   } catch {
-    return 'deepseek-chat';
+    return {};
   }
 }
 
+function readDeepSeekConfigFromEnv(): Partial<DeepSeekRuntimeConfig> {
+  return {
+    apiKey: String(process.env.DEEPSEEK_API_KEY || '').trim(),
+    model: String(process.env.DEEPSEEK_MODEL || '').trim(),
+    baseUrl: String(process.env.DEEPSEEK_BASE_URL || '').trim(),
+  };
+}
+
+export function resolveDeepSeekRuntimeConfig(): DeepSeekRuntimeConfig | null {
+  const dbConfig = readDeepSeekConfigFromDb();
+  const envConfig = readDeepSeekConfigFromEnv();
+
+  const mergedApiKey = dbConfig.apiKey || envConfig.apiKey || '';
+  if (!mergedApiKey) return null;
+
+  return {
+    apiKey: mergedApiKey,
+    model: dbConfig.model || envConfig.model || DEFAULT_DEEPSEEK_MODEL,
+    baseUrl: dbConfig.baseUrl || envConfig.baseUrl || DEFAULT_DEEPSEEK_BASE_URL,
+    source: dbConfig.apiKey ? 'db' : 'env',
+  };
+}
+
+function getDeepSeekModel(): string {
+  const runtimeConfig = resolveDeepSeekRuntimeConfig();
+  return runtimeConfig?.model || DEFAULT_DEEPSEEK_MODEL;
+}
+
 function getDeepSeekClient(): OpenAI | null {
-  const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
-  const row = stmt.get('deepseek') as { value: string } | undefined;
-  if (!row) return null;
-  
-  try {
-    const config = JSON.parse(row.value);
-    return new OpenAI({
-      apiKey: config.apiKey,
-      baseURL: config.baseUrl || 'https://api.deepseek.com',
-    });
-  } catch {
-    return null;
-  }
+  const runtimeConfig = resolveDeepSeekRuntimeConfig();
+  if (!runtimeConfig) return null;
+
+  return new OpenAI({
+    apiKey: runtimeConfig.apiKey,
+    baseURL: runtimeConfig.baseUrl,
+  });
 }
 
 /**
@@ -192,4 +229,112 @@ ${transcript.substring(0, 8000)}`;
       return completion.choices[0]?.message?.content || '';
     }, 'interviewSummary')
   );
+}
+
+export interface JdAiResult {
+  ai_description: string;
+  keywords: string[];
+  required_skills: string[];
+  preferred_skills: string[];
+  min_experience_years: number;
+  max_experience_years: number;
+  salary_min: number;
+  salary_max: number;
+  location: string;
+  department: string;
+}
+
+function extractKeywordsFromText(content: string): string[] {
+  const stopWords = new Set([
+    '我们', '负责', '工作', '岗位', '以及', '相关', '优先', '要求', '经验', '能力',
+    'the', 'and', 'for', 'with', 'will', 'are', 'you', 'job', 'role', 'years',
+  ]);
+  const tokens = content
+    .toLowerCase()
+    .split(/[^a-zA-Z0-9\u4e00-\u9fa5+#.]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !stopWords.has(t));
+
+  const freq = new Map<string, number>();
+  for (const token of tokens) freq.set(token, (freq.get(token) || 0) + 1);
+
+  return [...freq.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12)
+    .map(([word]) => word);
+}
+
+function fallbackGenerateJobDescription(content: string, title?: string): JdAiResult {
+  const keywords = extractKeywordsFromText(content);
+  const description = content.replace(/\s+/g, ' ').slice(0, 260);
+  return {
+    ai_description: `职位概述：${title || '未命名职位'}。${description}`,
+    keywords,
+    required_skills: keywords.slice(0, Math.min(6, keywords.length)),
+    preferred_skills: keywords.slice(6, Math.min(10, keywords.length)),
+    min_experience_years: 0,
+    max_experience_years: 999,
+    salary_min: 0,
+    salary_max: 999999,
+    location: '',
+    department: '',
+  };
+}
+
+export async function generateJobDescriptionFromContent(content: string, title?: string): Promise<JdAiResult> {
+  const safeContent = String(content || '').trim();
+  if (!safeContent) {
+    throw new Error('JD 内容不能为空');
+  }
+
+  const client = getDeepSeekClient();
+  if (!client) return fallbackGenerateJobDescription(safeContent, title);
+
+  const prompt = `你是招聘专家。请根据以下JD文本，提取结构化职位信息并输出JSON（不要markdown代码块）：
+{
+  "ai_description": "200字以内的职位概述",
+  "keywords": ["关键词1", "关键词2"],
+  "required_skills": ["硬性技能1", "硬性技能2"],
+  "preferred_skills": ["加分技能1", "加分技能2"],
+  "min_experience_years": 0,
+  "max_experience_years": 10,
+  "salary_min": 0,
+  "salary_max": 999999,
+  "location": "",
+  "department": ""
+}
+
+职位标题：${title || '未提供'}
+JD文本：
+${safeContent.slice(0, 6000)}`;
+
+  try {
+    const raw = await aiCircuitBreaker.execute(() =>
+      withRetry(async () => {
+        const completion = await client.chat.completions.create({
+          model: getDeepSeekModel(),
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.2,
+          max_tokens: 1200,
+        });
+        return completion.choices[0]?.message?.content || '';
+      }, 'generateJobDescription')
+    );
+
+    const parsed = JSON.parse(raw);
+    return {
+      ai_description: String(parsed.ai_description || '').trim() || fallbackGenerateJobDescription(safeContent, title).ai_description,
+      keywords: Array.isArray(parsed.keywords) ? parsed.keywords.map(String).filter(Boolean) : [],
+      required_skills: Array.isArray(parsed.required_skills) ? parsed.required_skills.map(String).filter(Boolean) : [],
+      preferred_skills: Array.isArray(parsed.preferred_skills) ? parsed.preferred_skills.map(String).filter(Boolean) : [],
+      min_experience_years: Number(parsed.min_experience_years) || 0,
+      max_experience_years: Number(parsed.max_experience_years) || 999,
+      salary_min: Number(parsed.salary_min) || 0,
+      salary_max: Number(parsed.salary_max) || 999999,
+      location: String(parsed.location || ''),
+      department: String(parsed.department || ''),
+    };
+  } catch {
+    return fallbackGenerateJobDescription(safeContent, title);
+  }
 }

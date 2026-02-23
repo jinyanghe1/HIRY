@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": "./desktop/dist",
+    "rootDir": "./desktop",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "typeRoots": ["./desktop/types", "./server/node_modules/@types", "./node_modules/@types"]
+  },
+  "include": ["desktop/**/*.ts"],
+  "exclude": ["desktop/dist", "node_modules"]
+}

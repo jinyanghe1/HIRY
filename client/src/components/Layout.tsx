@@ -27,7 +27,7 @@ export default function Layout() {
     // 加载配置状态
     configApi.getAll().then((res: any) => {
       const data = res.data || {}
-      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper)
+      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper, !!data.anythingllm)
     }).catch(() => {})
   }, [])
 
