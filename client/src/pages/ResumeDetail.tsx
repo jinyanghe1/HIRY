@@ -4,6 +4,7 @@ import {
     DeleteOutlined,
     MailOutlined, PhoneOutlined,
     RobotOutlined,
+    SendOutlined,
     StarFilled,
     TrophyOutlined,
     UserOutlined
@@ -18,6 +19,7 @@ import {
     Form,
     Input,
     message,
+    Modal,
     Popconfirm,
     Progress,
     Rate,
@@ -31,6 +33,7 @@ import {
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { evaluationApi, resumeApi } from '../api'
+import { APP_ROUTES } from '../routes'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -175,7 +178,7 @@ export default function ResumeDetail() {
     <div>
       <Button
         icon={<ArrowLeftOutlined />}
-        onClick={() => navigate('/resumes')}
+        onClick={() => navigate(APP_ROUTES.RESUMES)}
         style={{ marginBottom: 16 }}
       >
         返回列表
@@ -254,6 +257,27 @@ export default function ResumeDetail() {
                 </div>
               </>
             )}
+
+            <Divider />
+
+            <Space style={{ width: '100%', justifyContent: 'center' }}>
+              <Button 
+                type="primary" 
+                icon={<SendOutlined />} 
+                onClick={() => navigate(APP_ROUTES.EMAIL_SEND, {
+                  state: { 
+                    prefilledData: {
+                      recipient_name: resume.candidate_name,
+                      recipient_email: resume.email,
+                      candidate_position: resume.position,
+                      ...resume
+                    }
+                  } 
+                })}
+              >
+                发送邮件
+              </Button>
+            </Space>
           </Card>
         </Col>
 

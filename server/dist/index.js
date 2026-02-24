@@ -14,18 +14,16 @@ const node_cron_1 = __importDefault(require("node-cron"));
 const path_1 = __importDefault(require("path"));
 const database_1 = require("./database");
 const logger_1 = __importDefault(require("./logger"));
-const activityLog_1 = __importDefault(require("./routes/activityLog"));
-const config_1 = __importDefault(require("./routes/config"));
-const dashboard_1 = __importDefault(require("./routes/dashboard"));
-const emailTemplates_1 = __importDefault(require("./routes/emailTemplates"));
-const evaluations_1 = __importDefault(require("./routes/evaluations"));
-const interviews_1 = __importDefault(require("./routes/interviews"));
-const resumes_1 = __importDefault(require("./routes/resumes"));
-const skillTags_1 = __importDefault(require("./routes/skillTags"));
-const transcription_1 = __importDefault(require("./routes/transcription"));
+const routes_1 = __importDefault(require("./routes"));
 const email_1 = require("./services/email");
 // 加载环境变量
-dotenv_1.default.config();
+const envFilePath = process.env.ENV_FILE_PATH;
+if (envFilePath) {
+    dotenv_1.default.config({ path: envFilePath });
+}
+else {
+    dotenv_1.default.config();
+}
 const app = (0, express_1.default)();
 const PORT = process.env.PORT || 3001;
 // 中间件
@@ -41,16 +39,15 @@ const apiLimiter = (0, express_rate_limit_1.default)({
 app.use('/api/', apiLimiter);
 // 静态文件（前端构建产物）
 app.use(express_1.default.static(path_1.default.join(__dirname, '../../client/dist')));
-// API 路由
-app.use('/api/config', config_1.default);
-app.use('/api/resumes', resumes_1.default);
-app.use('/api/interviews', interviews_1.default);
-app.use('/api/transcription', transcription_1.default);
-app.use('/api/dashboard', dashboard_1.default);
-app.use('/api/activity-logs', activityLog_1.default);
-app.use('/api/skill-tags', skillTags_1.default);
-app.use('/api/evaluations', evaluations_1.default);
-app.use('/api/email-templates', emailTemplates_1.default);
+// API 路由（从路由清单自动挂载）
+for (const { path: routePath, router, middleware } of routes_1.default) {
+    if (middleware && middleware.length > 0) {
+        app.use(routePath, ...middleware, router);
+    }
+    else {
+        app.use(routePath, router);
+    }
+}
 // 健康检查
 app.get('/api/health', (req, res) => {
     res.json({
@@ -59,6 +56,10 @@ app.get('/api/health', (req, res) => {
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),
     });
+});
+// API 404 处理
+app.all('/api/*', (req, res) => {
+    res.status(404).json({ success: false, message: 'API 接口不存在' });
 });
 // 前端路由回退（SPA）
 app.get('*', (req, res) => {

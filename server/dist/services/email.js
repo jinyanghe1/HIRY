@@ -9,8 +9,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.testEmailConnection = testEmailConnection;
 exports.fetchResumeEmails = fetchResumeEmails;
+exports.processEmail = processEmail;
 exports.buildInterviewInviteEmailPayload = buildInterviewInviteEmailPayload;
 exports.sendInterviewInvite = sendInterviewInvite;
+exports.sendEmail = sendEmail;
 const fs_1 = __importDefault(require("fs"));
 const imap_1 = __importDefault(require("imap"));
 const mailparser_1 = require("mailparser");
@@ -287,5 +289,30 @@ async function sendInterviewInvite(to, candidateName, interviewTime, zoomJoinUrl
         html: payload.html,
     }), 'sendEmail');
     logger_1.default.info(`面试邀请已发送`, { to, position });
+}
+/**
+ * 发送通用邮件
+ */
+async function sendEmail(options) {
+    const config = getEmailConfig();
+    if (!config) {
+        throw new Error('未配置邮箱信息');
+    }
+    const transporter = nodemailer_1.default.createTransport({
+        host: config.smtpHost,
+        port: config.smtpPort,
+        secure: config.smtpTls,
+        auth: {
+            user: config.smtpUser,
+            pass: config.smtpPassword,
+        },
+    });
+    await (0, retry_1.withRetry)(() => transporter.sendMail({
+        from: options.from || config.smtpUser,
+        to: options.to,
+        subject: options.subject,
+        html: options.html,
+    }), 'sendEmail');
+    logger_1.default.info(`邮件已发送`, { to: options.to });
 }
 //# sourceMappingURL=email.js.map

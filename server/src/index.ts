@@ -11,19 +11,16 @@ import path from 'path';
 
 import { initializeDatabase } from './database';
 import logger from './logger';
-import activityLogRouter from './routes/activityLog';
-import configRouter from './routes/config';
-import dashboardRouter from './routes/dashboard';
-import emailTemplateRouter from './routes/emailTemplates';
-import evaluationRouter from './routes/evaluations';
-import interviewRouter from './routes/interviews';
-import resumeRouter from './routes/resumes';
-import skillTagRouter from './routes/skillTags';
-import transcriptionRouter from './routes/transcription';
+import API_MOUNT_TABLE from './routes';
 import { fetchResumeEmails } from './services/email';
 
 // 加载环境变量
-dotenv.config();
+const envFilePath = process.env.ENV_FILE_PATH;
+if (envFilePath) {
+  dotenv.config({ path: envFilePath });
+} else {
+  dotenv.config();
+}
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -44,16 +41,14 @@ app.use('/api/', apiLimiter);
 // 静态文件（前端构建产物）
 app.use(express.static(path.join(__dirname, '../../client/dist')));
 
-// API 路由
-app.use('/api/config', configRouter);
-app.use('/api/resumes', resumeRouter);
-app.use('/api/interviews', interviewRouter);
-app.use('/api/transcription', transcriptionRouter);
-app.use('/api/dashboard', dashboardRouter);
-app.use('/api/activity-logs', activityLogRouter);
-app.use('/api/skill-tags', skillTagRouter);
-app.use('/api/evaluations', evaluationRouter);
-app.use('/api/email-templates', emailTemplateRouter);
+// API 路由（从路由清单自动挂载）
+for (const { path: routePath, router, middleware } of API_MOUNT_TABLE) {
+  if (middleware && middleware.length > 0) {
+    app.use(routePath, ...middleware, router);
+  } else {
+    app.use(routePath, router);
+  }
+}
 
 // 健康检查
 app.get('/api/health', (req, res) => {

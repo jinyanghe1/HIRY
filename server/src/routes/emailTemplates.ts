@@ -16,13 +16,15 @@ interface TemplateInput {
   subject: string;
   htmlContent: string;
   variables: string[];
+  builderConfig: any[];
+  placeholdersRequired: string[];
   isActive: boolean;
   source: TemplateSource;
 }
 
 const VALID_TEMPLATE_TYPES: TemplateType[] = ['interview_invite', 'rejection', 'offer'];
 
-const MOCK_TEMPLATES: Omit<TemplateInput, 'source'>[] = [
+const MOCK_TEMPLATES: Omit<TemplateInput, 'source' | 'builderConfig' | 'placeholdersRequired'>[] = [
   {
     templateType: 'interview_invite',
     name: '默认面试邀请模板',
@@ -107,6 +109,19 @@ function parseVariables(input: any): string[] {
   return [];
 }
 
+function parseJsonArray(input: any): any[] {
+  if (Array.isArray(input)) return input;
+  if (typeof input === 'string' && input.trim()) {
+    try {
+      const parsed = JSON.parse(input);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 function normalizeTemplateInput(raw: any, source: TemplateSource): TemplateInput {
   const templateType = parseTemplateType(raw.templateType ?? raw.template_type ?? raw.type);
   if (!templateType) throw new Error('templateType 无效（仅支持 interview_invite / rejection / offer）');
@@ -125,6 +140,8 @@ function normalizeTemplateInput(raw: any, source: TemplateSource): TemplateInput
     subject,
     htmlContent,
     variables: parseVariables(raw.variables),
+    builderConfig: parseJsonArray(raw.builderConfig ?? raw.builder_config),
+    placeholdersRequired: parseVariables(raw.placeholdersRequired ?? raw.placeholders_required),
     isActive: raw.isActive === true || raw.is_active === 1 || raw.is_active === true,
     source,
   };
@@ -142,14 +159,19 @@ function parseTemplateRow(row: any) {
   return {
     ...row,
     variables: parseVariables(row.variables),
+    builder_config: parseJsonArray(row.builder_config),
+    placeholders_required: parseVariables(row.placeholders_required),
     is_active: row.is_active === 1,
   };
 }
 
 function upsertTemplates(items: any[], source: TemplateSource) {
   const upsertStmt = db.prepare(`
-    INSERT INTO email_templates (template_type, name, subject, html_content, variables, is_active, source, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    INSERT INTO email_templates (
+      template_type, name, subject, html_content, variables, is_active, source,
+      builder_config, placeholders_required, updated_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     ON CONFLICT(template_type, name)
     DO UPDATE SET
       subject = excluded.subject,
@@ -157,6 +179,8 @@ function upsertTemplates(items: any[], source: TemplateSource) {
       variables = excluded.variables,
       is_active = excluded.is_active,
       source = excluded.source,
+      builder_config = excluded.builder_config,
+      placeholders_required = excluded.placeholders_required,
       updated_at = CURRENT_TIMESTAMP
   `);
   const getIdStmt = db.prepare('SELECT id FROM email_templates WHERE template_type = ? AND name = ?');
@@ -178,6 +202,8 @@ function upsertTemplates(items: any[], source: TemplateSource) {
           JSON.stringify(normalized.variables),
           normalized.isActive ? 1 : 0,
           normalized.source,
+          JSON.stringify(normalized.builderConfig),
+          JSON.stringify(normalized.placeholdersRequired),
         );
 
         const row = getIdStmt.get(normalized.templateType, normalized.name) as { id: number } | undefined;
@@ -232,8 +258,11 @@ router.post('/', (req: Request, res: Response) => {
   try {
     const normalized = normalizeTemplateInput(req.body, 'custom');
     const result = db.prepare(`
-      INSERT INTO email_templates (template_type, name, subject, html_content, variables, is_active, source)
-      VALUES (?, ?, ?, ?, ?, ?, 'custom')
+      INSERT INTO email_templates (
+        template_type, name, subject, html_content, variables, is_active, source,
+        builder_config, placeholders_required
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 'custom', ?, ?)
     `).run(
       normalized.templateType,
       normalized.name,
@@ -241,6 +270,8 @@ router.post('/', (req: Request, res: Response) => {
       normalized.htmlContent,
       JSON.stringify(normalized.variables),
       normalized.isActive ? 1 : 0,
+      JSON.stringify(normalized.builderConfig),
+      JSON.stringify(normalized.placeholdersRequired),
     );
 
     if (normalized.isActive) {
@@ -282,6 +313,12 @@ router.put('/:id', (req: Request, res: Response) => {
     const subject = String(req.body.subject ?? existing.subject).trim();
     const htmlContent = String(req.body.htmlContent ?? req.body.html_content ?? existing.html_content).trim();
     const variables = req.body.variables !== undefined ? parseVariables(req.body.variables) : parseVariables(existing.variables);
+    const builderConfig = (req.body.builderConfig !== undefined || req.body.builder_config !== undefined)
+      ? parseJsonArray(req.body.builderConfig ?? req.body.builder_config)
+      : parseJsonArray(existing.builder_config);
+    const placeholdersRequired = (req.body.placeholdersRequired !== undefined || req.body.placeholders_required !== undefined)
+      ? parseVariables(req.body.placeholdersRequired ?? req.body.placeholders_required)
+      : parseVariables(existing.placeholders_required);
     const isActive = req.body.isActive === undefined ? existing.is_active === 1 : !!req.body.isActive;
 
     if (!name || !subject || !htmlContent) {
@@ -290,9 +327,18 @@ router.put('/:id', (req: Request, res: Response) => {
 
     db.prepare(`
       UPDATE email_templates
-      SET name = ?, subject = ?, html_content = ?, variables = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP
+      SET name = ?, subject = ?, html_content = ?, variables = ?, builder_config = ?, placeholders_required = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
-    `).run(name, subject, htmlContent, JSON.stringify(variables), isActive ? 1 : 0, id);
+    `).run(
+      name,
+      subject,
+      htmlContent,
+      JSON.stringify(variables),
+      JSON.stringify(builderConfig),
+      JSON.stringify(placeholdersRequired),
+      isActive ? 1 : 0,
+      id,
+    );
 
     if (isActive) {
       setActiveTemplate(existing.template_type, id);

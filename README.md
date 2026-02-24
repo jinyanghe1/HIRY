@@ -115,7 +115,7 @@ npm run dev
 
 ---
 
-## 🖥️ 桌面打包与自动更新（Electron）
+## 🖥️ 桌面打包与手动更新（Electron）
 
 ### 已实现能力
 
@@ -123,7 +123,7 @@ npm run dev
 *   打包目标：`macOS (.dmg)` + `Windows (.exe / nsis)`。
 *   依赖与文档打包：包含 `server/dist`、`server/node_modules`、`client/dist`、核心文档和 lock 文件。
 *   DeepSeek 默认配置：桌面首次启动会将 `.env.example.desktop` 复制到用户目录并注入 `ENV_FILE_PATH`。
-*   动态更新：基于 GitHub Releases 检查更新，用户手动确认后下载并安装。
+*   更新策略：取消应用内自动拉取，改为手动打开 GitHub Releases 下载新安装包。
 
 ### 关键命令
 
@@ -139,11 +139,27 @@ npm run dist:desktop
 
 # 仅输出 unpacked 目录（用于本地验证）
 npm run pack:desktop
+
+# 仅生成 macOS dmg（不发布）
+npm run dist:dmg
 ```
+
+若网络受限导致 Electron 二进制下载失败，可使用离线兜底：
+
+```bash
+npm run dist:dmg:offline
+```
+
+该命令会在打包完成后自动恢复本地 `server/better-sqlite3` 到当前 Node 运行时，避免影响后续开发调试。
 
 ### 更新源配置
 
 更新源固定为 GitHub 仓库：`https://github.com/jinyanghe1/HIRY`
+
+桌面应用内更新入口：
+
+*   顶部菜单 `Help -> 手动获取更新`
+*   会打开 `Releases/latest` 页面，由用户手动下载安装包覆盖安装
 
 `electron-builder.yml` 已配置：
 

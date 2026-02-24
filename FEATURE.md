@@ -1,75 +1,95 @@
 # HIRY 功能基线（FEATURE.md）
 
-> 文档定位：当前版本“可用功能清单 + 实现进度 + 已知边界”。
-> 最近更新：`2026-02-23 15:47:53 CST`
-> 对应版本快照：`UPDATE.md / ENTRY-20260223-154214`
+> 文档定位：基于当前代码的“可用功能清单 + 实现进度 + 已知边界”。
+> 最近更新：`2026-02-23 21:15:30 CST`
+> 代码基线：`server/src/index.ts`、`client/src/App.tsx`、`desktop/updater.ts`
+> 测试快照：
+> - API 全覆盖单测：`92/92` 通过（`test/report.json`，`2026-02-23T12:11:01.681Z`）
+> - PDF 单测：`2/2` 通过（`test/pdf-report.json`）
+> - 桌面单测：`5/5` 通过（`test/desktop-report.json`）
 
-## 维护规则
+## 状态定义
 
-1. `UPDATE.md` 每新增一个版本条目，`FEATURE.md` 需同步刷新功能状态。
-2. 功能状态统一使用：`✅ 已实现`、`🟡 部分实现`、`⬜ 规划中`。
-3. 功能描述必须落到“前端入口 + 后端接口/服务”，避免只写概念。
+- `✅ 已实现`：前后端链路可用，且已在当前代码中落地。
+- `🟡 部分实现`：仅后端或仅组件存在，尚未形成完整用户链路，或测试覆盖不足。
+- `⬜ 规划中`：暂未在当前代码中落地。
 
 ## 功能总览（按模块）
 
-| 模块 | 子功能 | 状态 | 前端入口 | 后端接口/服务 |
-| --- | --- | --- | --- | --- |
-| 简历管理 | 列表/分页/搜索/多维筛选/排序 | ✅ 已实现 | `Resumes` | `GET /api/resumes` |
-| 简历管理 | 简历详情展示 | ✅ 已实现 | `ResumeDetail` | `GET /api/resumes/:id` |
-| 简历管理 | 单条 AI 摘要 | ✅ 已实现 | `ResumeDetail` | `POST /api/resumes/:id/summarize` |
-| 简历管理 | 批量 AI 摘要（并发控制） | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-summarize` |
-| 简历管理 | 候选人状态流转 | ✅ 已实现 | `Resumes` | `PATCH /api/resumes/:id/status` |
-| 简历管理 | 删除候选人 | ✅ 已实现 | `Resumes` | `DELETE /api/resumes/:id` |
-| 简历管理 | Excel 导出 | ✅ 已实现 | `Resumes` | `GET /api/resumes/export/excel` |
-| 简历管理 | 候选人对比（2-5人） | ✅ 已实现 | `Resumes` | `POST /api/resumes/compare` |
-| 简历管理 | 结构化导入（CSV/Excel/JSON） | ✅ 已实现 | `Resumes` | `POST /api/resumes/import` |
-| 简历管理 | PDF 批量导入（多选+部门） | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-upload-pdf` |
-| 简历管理 | PDF 批处理任务状态查询 | ✅ 已实现 | （前端暂未轮询展示） | `GET /api/resumes/job/:jobId/status` |
-| 简历管理 | 原始附件下载 | ✅ 已实现 | （详情链路可接入） | `GET /api/resumes/:id/attachment` |
-| 邮件抓取 | IMAP 抓取并入库简历 | ✅ 已实现 | `Settings` 配置后自动执行 | `POST /api/resumes/fetch` + 定时任务 |
-| 仪表盘 | 统计/趋势/漏斗/转化率 | ✅ 已实现 | `Dashboard` | `GET /api/dashboard/stats` |
-| 仪表盘 | 活动日志时间线 | ✅ 已实现 | `Dashboard` | `GET /api/activity-logs` |
-| 仪表盘-JD | 文本粘贴创建 JD | ✅ 已实现 | `Dashboard` JD上传 | `POST /api/job-descriptions` |
-| 仪表盘-JD | doc/docx/pdf/txt/md 批量导入 JD | ✅ 已实现 | `Dashboard` JD上传 | `POST /api/job-descriptions/import` |
-| 仪表盘-JD | JD 历史浏览与搜索 | ✅ 已实现 | `Dashboard` 查看JD | `GET /api/job-descriptions` |
-| 仪表盘-JD | JD 详情获取 | ✅ 已实现 | `Dashboard`（编辑前读取） | `GET /api/job-descriptions/:id` |
-| 仪表盘-JD | JD 编辑/删除 | ✅ 已实现 | `Dashboard` 查看JD | `PUT/DELETE /api/job-descriptions/:id` |
-| 仪表盘-JD | 点击 JD 获取高匹配候选人 | ✅ 已实现 | `Dashboard` 查看JD | `GET /api/job-descriptions/:id/matches` |
-| 面试管理 | 面试创建/列表/编辑/删除 | ✅ 已实现 | `Interviews` | `GET/POST/PUT/DELETE /api/interviews` |
-| 面试管理 | 面试邀请发送 | ✅ 已实现 | `Interviews` | `POST /api/interviews/:id/send-invite` |
-| 转写纪要 | 音频上传转写 | ✅ 已实现 | `MeetingNotes` | `POST /api/transcription/upload` |
-| 转写纪要 | 转写内容查询 | ✅ 已实现 | `MeetingNotes` | `GET /api/transcription/:id` |
-| 转写纪要 | 按面试查询转写 | ✅ 已实现 | `MeetingNotes` | `GET /api/transcription/interview/:interviewId` |
-| 转写纪要 | AI 生成面试纪要 | ✅ 已实现 | `MeetingNotes` | `POST /api/transcription/:id/summary` |
-| 转写纪要 | AI 摘要后端可配置 (AnythingLLM/DeepSeek) | ✅ 已实现 | `Settings` | `services/transcription.ts` |
-| 技能标签 | 标签 CRUD/批量创建/自动提取 | ✅ 已实现 | `SkillTags` | `/api/skill-tags/*` |
-| 候选人评价 | 新增评价/删除评价/统计 | ✅ 已实现 | `ResumeDetail` | `/api/evaluations/*` |
-| 邮件模板 | 模板列表/新增/编辑 | ✅ 已实现 | `Settings` | `GET/POST/PUT /api/email-templates` |
-| 邮件模板 | 模板导入 + Mock 数据导入 | ✅ 已实现 | `Settings` | `POST /api/email-templates/import*` |
-| 系统配置 | Email/Zoom/DeepSeek/Whisper 配置与连通测试 | ✅ 已实现 | `Settings` | `/api/config/*` |
-| 系统配置 | AnythingLLM 配置与连通测试 | ✅ 已实现 | `Settings` | `PUT/POST /api/config/anythingllm*` |
-| 搜索增强（F12） | FTS5 搜索服务 | 🟡 部分实现 | （前端未接入） | `server/src/services/search.ts` |
-| 邮件增强（F13） | 邮件渲染/草稿/发送增强路由 | 🟡 部分实现 | （未挂载到主服务） | `server/src/routes/emails.ts` |
+| 模块 | 子功能 | 状态 | 前端入口 | 后端接口/服务 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| 简历管理 | 列表/分页/搜索/筛选/排序 | ✅ 已实现 | `Resumes` | `GET /api/resumes` | 支持状态、经验、薪资、关键词筛选 |
+| 简历管理 | 详情查看 | ✅ 已实现 | `ResumeDetail` | `GET /api/resumes/:id` | |
+| 简历管理 | 单条 AI 摘要 | ✅ 已实现 | `ResumeDetail` | `POST /api/resumes/:id/summarize` | |
+| 简历管理 | 批量 AI 摘要 | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-summarize` | |
+| 简历管理 | 状态流转 | ✅ 已实现 | `Resumes` | `PATCH /api/resumes/:id/status` | |
+| 简历管理 | 删除候选人 | ✅ 已实现 | `Resumes` | `DELETE /api/resumes/:id` | |
+| 简历管理 | Excel 导出 | ✅ 已实现 | `Resumes` | `GET /api/resumes/export/excel` | |
+| 简历管理 | 候选人对比（2-5 人） | ✅ 已实现 | `Resumes` | `POST /api/resumes/compare` | |
+| 简历管理 | 结构化文件导入（CSV/Excel/JSON） | ✅ 已实现 | `Resumes` | `POST /api/resumes/import` | |
+| 简历管理 | PDF 批量导入（多选+部门） | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-upload-pdf` | |
+| 简历管理 | PDF 批处理任务状态查询 | ✅ 已实现 | `Resumes` | `GET /api/resumes/job/:jobId/status` | 支持进度百分比与结果统计 |
+| 简历管理 | 简历原始附件下载 | ✅ 已实现 | `Resumes` | `GET /api/resumes/:id/attachment` | 已集成至简历列表与详情 |
+| 简历管理 | 看板视图 (Kanban) | ⬜ 规划中 | `Resumes` | `PATCH /api/resumes/:id/status` | 见 F15 计划 |
+| 邮件抓取 | IMAP 抓取简历（手动） | ✅ 已实现 | `Resumes` | `POST /api/resumes/fetch` | |
+| 邮件抓取 | 定时抓取（cron） | ✅ 已实现 | 无 | `server/src/index.ts` + `services/email.ts` | 每天 8:00 触发 |
+| 仪表盘 | 统计卡片/漏斗/趋势/技能 | ✅ 已实现 | `Dashboard` | `GET /api/dashboard/stats` | |
+| 仪表盘 | 活动日志时间线 | ✅ 已实现 | `Dashboard` | `GET /api/activity-logs` | |
+| JD 管理 | 文本创建 JD | ✅ 已实现 | `Dashboard` | `POST /api/job-descriptions` | |
+| JD 管理 | doc/docx/pdf/txt/md 批量导入 | ✅ 已实现 | `Dashboard` | `POST /api/job-descriptions/import` | 支持批量 |
+| JD 管理 | JD 历史列表与搜索 | ✅ 已实现 | `Dashboard` | `GET /api/job-descriptions` | |
+| JD 管理 | JD 详情 | ✅ 已实现 | `Dashboard` | `GET /api/job-descriptions/:id` | |
+| JD 管理 | JD 编辑/删除 | ✅ 已实现 | `Dashboard` | `PUT/DELETE /api/job-descriptions/:id` | |
+| JD 管理 | 点击 JD 获取匹配候选人 | ✅ 已实现 | `Dashboard` | `GET /api/job-descriptions/:id/matches` | 服务端预筛 + 增量重算 |
+| 面试管理 | 创建/列表/编辑/删除 | ✅ 已实现 | `Interviews` | `GET/POST/PUT/DELETE /api/interviews` | |
+| 面试管理 | 面试邀请发送 | ✅ 已实现 | `Interviews` | `POST /api/interviews/:id/send-invite` | 已统一跳转至邮件中心 |
+| 转写纪要 | 音频上传转写 | ✅ 已实现 | `MeetingNotes` | `POST /api/transcription/upload` | |
+| 转写纪要 | 转写查询（单条/按面试） | ✅ 已实现 | `MeetingNotes` | `GET /api/transcription/:id`、`GET /api/transcription/interview/:interviewId` | |
+| 转写纪要 | AI 纪要生成 | ✅ 已实现 | `MeetingNotes` | `POST /api/transcription/:id/summary` | |
+| 转写纪要 | AnythingLLM/DeepSeek 摘要后端切换 | ✅ 已实现 | `Settings` 配置 | `services/transcription.ts` + `services/anythingllm.ts` | |
+| 技能标签 | 标签 CRUD/批量创建/自动提取 | ✅ 已实现 | `SkillTags` | `/api/skill-tags/*` | |
+| 候选人评价 | 评价新增/删除/统计 | ✅ 已实现 | `ResumeDetail` | `/api/evaluations/*` | |
+| 邮件模板 | 列表/新增/编辑 | ✅ 已实现 | `Settings` | `GET/POST/PUT /api/email-templates` | |
+| 邮件模板 | 模板导入 + Mock 导入 | ✅ 已实现 | `Settings` | `POST /api/email-templates/import*` | |
+| 系统配置 | Email/Zoom/DeepSeek/Whisper 配置与测试 | ✅ 已实现 | `Settings` | `/api/config/*` | |
+| 系统配置 | AnythingLLM 配置与测试 | ✅ 已实现 | `Settings` | `PUT/POST /api/config/anythingllm*` | |
+| 高级邮件（F13+F16） | 独立邮件发送页 | ✅ 已实现 | `/email/send` | `/api/emails/send` | 支持模板侧边栏加载、批量发送 |
+| 高级邮件（F13+F16） | 占位符/渲染/草稿/历史 | ✅ 已实现 | `EmailSend` | `/api/emails/*` | 支持 AI 智能生成邮件内容 |
+| 路由规范化（F17） | canonical/deprecated 路径收敛与 smoke test | 🟡 部分实现 | `App/Layout` | `server/src/index.ts` | 已建立路由常量与测试覆盖，API 路径常量仍待推进 |
+| 全文搜索（F12） | FTS5 搜索与建议 | ✅ 已实现 | `Dashboard` | `/api/resumes/search` | **已修复 SQLITE_MISMATCH 兼容性** |
+| 聚合分析（F12） | 按岗位/地区/属性聚合 | ✅ 已实现 | `Dashboard` | `/api/resumes/aggregate/*` | 支持缓存机制与实时刷新 |
+| 桌面版（Electron） | 主进程拉起后端并加载前端 | ✅ 已实现 | 桌面应用 | `desktop/main.ts` | |
+| 桌面版（Electron） | DeepSeek `.env` 回退链路 | ✅ 已实现 | 桌面应用 | `ENV_FILE_PATH` + `resolveDeepSeekRuntimeConfig()` | DB > ENV > 默认值 |
+| 桌面版（Electron） | 手动更新入口（Releases） | ✅ 已实现 | 菜单 `Help` | `desktop/updater.ts` | 已取消自动 fetch 更新 |
+| 桌面版（Electron） | macOS `.dmg` 打包链路 | ✅ 已实现 | CLI | `npm run dist:dmg` / `dist:dmg:offline` | 已产物验证 |
+| 桌面版（Electron） | Windows `.exe` 打包验证 | 🟡 部分实现 | CLI | `electron-builder win/nsis` | 配置已在，当前环境未完成实机验证 |
 
-## JD 模块关键实现点（当前版本）
+## 已落地的关键架构点
 
-1. 支持两种输入：文本粘贴、批量文件导入（doc/docx/pdf/txt/md）。
-2. 已落地 `job-description(ai生成) -> file(源文件)` 映射字段：
-   - `ai_description`, `keywords`, `source_file_name`, `source_file_path`, `source_file_type`。
-3. 匹配策略采用“低资源高响应”实现：
-   - 服务端关键词 SQL 预筛候选集。
-   - 仅对过期缓存或变更数据做增量重算。
-   - 前端点击 JD 才拉取匹配结果，并做本地会话缓存。
+1. JD 匹配采用“低资源 + 快响应”策略：
+- 服务端关键词预筛候选池（限制重算范围）。
+- `resume_jd_matching` 按 JD 更新时间和简历更新时间做增量重算。
+- 前端仅在点击 JD 时请求匹配结果，并按 `jd.id + updated_at` 做会话缓存。
 
-## 当前已知限制
+2. 邮件系统全链路打通：
+- 引入 `EmailTemplateBuilder` 作为核心编辑器，支持跨区拖拽与 HTML 双模式。
+- 建立统一的 `/email/send` 导航中心，整合 `Resumes`、`Interviews` 与 `Dashboard` 入口。
+- 支持 `{{variable}}` 占位符与 `{{ai:prompt}}` 动态内容生成。
 
-1. `npm run test:api` 当前失败：`SQLITE_MISMATCH`（`test/run-api-unit-tests.js:115`），与 FTS/主键类型耦合相关，待修复。
-2. `Resumes` 页对 PDF 批处理仅触发任务，任务进度轮询 UI 未完整展示。
-3. `.doc` 文档解析依赖降级策略，旧格式文件存在兼容性波动。
-4. 配置密钥仍为明文存储，需引入加密存储方案。
+3. FTS5 搜索解耦优化：
+- 解决了 TEXT UUID 与 INTEGER rowid 的类型冲突，通过 `resume_id` 独立列实现同步。
 
-## 下一阶段建议（来自 TODO）
+## 当前边界与风险
 
-1. 完整打通 F12：对外暴露全文检索 API 并前端接入。
-2. 完整打通 F13：挂载邮件增强路由并补全页面交互。
-3. 修复 API 单测基线，恢复“全接口回归一键可用”状态。
+1. API 自动化测试已达 `92` 个用例，基本覆盖了全量 Edge Case 与高访问场景。
+2. 桌面分发风险：
+- macOS 正式发布仍需 Developer ID 签名以改善安装体验。
+- 目前更新策略为手动下载安装包，不再自动拉取更新。
+3. 安全基线风险：
+- 配置密钥仍主要存储于数据库明文字段，未引入加密存储层。
+
+## 下一阶段建议（按优先级）
+
+1. **路由重构 (F17)**：统一前后端路由命名规范，减少别名歧义。
+2. **安全增强**：引入配置密钥加密存储层。
+3. **看板视图 (F15)**：实现可视化拖拽的候选人流程管理。

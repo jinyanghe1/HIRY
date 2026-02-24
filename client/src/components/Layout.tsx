@@ -1,18 +1,20 @@
 import {
-    DashboardOutlined,
-    FileTextOutlined,
-    FormOutlined,
-    MenuFoldOutlined,
-    MenuUnfoldOutlined,
-    SettingOutlined,
-    TagsOutlined,
-    ThunderboltOutlined,
-    VideoCameraOutlined,
+  DashboardOutlined,
+  FileTextOutlined,
+  FormOutlined,
+  MailOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  SettingOutlined,
+  TagsOutlined,
+  ThunderboltOutlined,
+  VideoCameraOutlined,
 } from '@ant-design/icons'
 import { Layout as AntLayout, Badge, Button, Menu, Tooltip, Typography } from 'antd'
 import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { configApi } from '../api'
+import { APP_ROUTES } from '../routes'
 import { useAppStore } from '../store'
 
 const { Sider, Content, Header } = AntLayout
@@ -27,7 +29,7 @@ export default function Layout() {
     // 加载配置状态
     configApi.getAll().then((res: any) => {
       const data = res.data || {}
-      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper)
+      setConfigStatus(!!data.email, !!data.zoom, !!data.deepseek, !!data.whisper, !!data.anythingllm)
     }).catch(() => {})
   }, [])
 
@@ -35,32 +37,37 @@ export default function Layout() {
 
   const menuItems = [
     {
-      key: '/dashboard',
+      key: APP_ROUTES.DASHBOARD,
       icon: <DashboardOutlined />,
       label: '仪表盘',
     },
     {
-      key: '/resumes',
+      key: APP_ROUTES.RESUMES,
       icon: <FileTextOutlined />,
       label: '简历管理',
     },
     {
-      key: '/interviews',
+      key: APP_ROUTES.INTERVIEWS,
       icon: <VideoCameraOutlined />,
       label: '面试管理',
     },
     {
-      key: '/meeting-notes',
+      key: APP_ROUTES.MEETING_NOTES,
       icon: <FormOutlined />,
       label: '会议纪要',
     },
     {
-      key: '/skill-tags',
+      key: APP_ROUTES.SKILL_TAGS,
       icon: <TagsOutlined />,
       label: '技能标签',
     },
     {
-      key: '/settings',
+      key: APP_ROUTES.EMAIL_SEND,
+      icon: <MailOutlined />,
+      label: '邮件中心',
+    },
+    {
+      key: APP_ROUTES.SETTINGS,
       icon: needsSetup ? <Badge dot><SettingOutlined /></Badge> : <SettingOutlined />,
       label: '系统设置',
     },
@@ -80,7 +87,7 @@ export default function Layout() {
       >
         <div
           className="flex items-center justify-center py-5 cursor-pointer"
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate(APP_ROUTES.DASHBOARD)}
         >
           <ThunderboltOutlined style={{ fontSize: 28, color: '#a5b4fc' }} />
           {!collapsed && (
@@ -92,7 +99,11 @@ export default function Layout() {
 
         <Menu
           mode="inline"
-          selectedKeys={[location.pathname.startsWith('/resumes') ? '/resumes' : location.pathname]}
+          selectedKeys={[
+            location.pathname.startsWith('/resumes') ? APP_ROUTES.RESUMES
+            : location.pathname.startsWith('/email') ? APP_ROUTES.EMAIL_SEND
+            : location.pathname
+          ]}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
           style={{
@@ -128,7 +139,7 @@ export default function Layout() {
               <Button
                 type="primary"
                 icon={<SettingOutlined />}
-                onClick={() => navigate('/settings')}
+                onClick={() => navigate(APP_ROUTES.SETTINGS)}
                 danger
               >
                 完成初始设置

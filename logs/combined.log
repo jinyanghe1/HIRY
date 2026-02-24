@@ -1,0 +1,777 @@
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"id":"7a66644b-e9b7-4d20-bfa2-f667bb281715","level":"info","message":"成功处理简历: candidate_resume.pdf","service":"hiry","timestamp":"2026-02-23 14:02:05"}
+{"id":"c23edb72-b9ac-4d92-a0df-bda7270902be","level":"info","message":"成功处理简历: candidate_resume.pdf","service":"hiry","timestamp":"2026-02-23 14:02:49"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"level":"info","message":"批处理任务创建: 0622fbb1-aa47-43aa-bd41-2a8493ddfc18, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"Too few parameter values were provided","level":"error","message":"处理文件失败: resume-a.pdf","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"Too few parameter values were provided","level":"error","message":"处理文件失败: resume-b.pdf","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"level":"info","message":"批处理完成: 0622fbb1-aa47-43aa-bd41-2a8493ddfc18, 成功创建0份简历","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"level":"info","message":"职位创建成功: a81ec4d0-ef7f-4c34-90e9-449bc62bb847","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"level":"info","message":"职位创建成功: 53271c77-3889-486b-a234-1a52b322a2ab","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=a81ec4d0-ef7f-4c34-90e9-449bc62bb847, score=36.00","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"level":"info","message":"职位删除成功: a81ec4d0-ef7f-4c34-90e9-449bc62bb847","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"批处理任务创建: 19c06b70-199f-46ec-b97c-a48902519f8f, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume-a.pdf","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume-b.pdf","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"批处理完成: 19c06b70-199f-46ec-b97c-a48902519f8f, 成功创建0份简历","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"imported":0,"level":"info","message":"数据导入完成","service":"hiry","skipped":1,"timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"职位创建成功: 73ff97f2-169a-412b-91ed-c3b3f5b56d06","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"职位创建成功: a815da37-3940-4e6d-a914-6cfec4a29d19","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=73ff97f2-169a-412b-91ed-c3b3f5b56d06, score=36.00","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"level":"info","message":"职位删除成功: 73ff97f2-169a-412b-91ed-c3b3f5b56d06","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"批处理任务创建: 17a36b60-d309-4e27-a03e-01e583aaa3b4, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"批处理完成: 17a36b60-d309-4e27-a03e-01e583aaa3b4, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"职位创建成功: 9f8d7a52-b06c-40b8-818e-0b52ecb8ec5d","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"职位创建成功: 48196b29-0266-4e89-b539-10e83699ebfa","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=9f8d7a52-b06c-40b8-818e-0b52ecb8ec5d, score=36.00","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"level":"info","message":"职位删除成功: 9f8d7a52-b06c-40b8-818e-0b52ecb8ec5d","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"批处理任务创建: 7a796861-c398-40c2-8091-665f9448a6a3, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"批处理完成: 7a796861-c398-40c2-8091-665f9448a6a3, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:16:46","transcriptionId":"76e4fce9-fd95-4f42-87c6-90ba6c4f461d"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:16:48","transcriptionId":"2bc1e80d-96de-4fee-97fe-3899bd838296"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:16:49"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:16:50"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:16:51"}
+{"level":"info","message":"职位创建成功: e652aea0-4cb2-4a0d-b7e9-5243f24c6085","service":"hiry","timestamp":"2026-02-23 16:16:51"}
+{"level":"info","message":"职位创建成功: ba2b6fca-c0c8-4691-877d-cc4a2912627a","service":"hiry","timestamp":"2026-02-23 16:16:51"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=e652aea0-4cb2-4a0d-b7e9-5243f24c6085, score=36.00","service":"hiry","timestamp":"2026-02-23 16:16:51"}
+{"level":"info","message":"职位删除成功: e652aea0-4cb2-4a0d-b7e9-5243f24c6085","service":"hiry","timestamp":"2026-02-23 16:16:51"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:16:53"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:16:55"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:17:00"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:17:00","transcriptionId":"76e4fce9-fd95-4f42-87c6-90ba6c4f461d"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:17:44"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:17:50"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:17:50","transcriptionId":"2bc1e80d-96de-4fee-97fe-3899bd838296"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"批处理任务创建: 6bed3ab8-2d58-40fd-a096-6d57569d5102, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"批处理完成: 6bed3ab8-2d58-40fd-a096-6d57569d5102, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:19:23","transcriptionId":"c010cc05-d2fe-4ce8-adcb-18f150aaf947"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:25"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:27"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:30"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:19:31","transcriptionId":"b270fd4a-f1fc-47b6-9374-2c47973a3e53"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:32"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:35"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:19:36"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:19:36","transcriptionId":"c010cc05-d2fe-4ce8-adcb-18f150aaf947"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:19:38"}
+{"level":"info","message":"职位创建成功: f2ab0cb9-8220-4e77-81b9-e3bc2a635b82","service":"hiry","timestamp":"2026-02-23 16:19:39"}
+{"level":"info","message":"职位创建成功: 824d1d79-b609-4a73-b52f-fdde01ced3ef","service":"hiry","timestamp":"2026-02-23 16:19:39"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=f2ab0cb9-8220-4e77-81b9-e3bc2a635b82, score=36.00","service":"hiry","timestamp":"2026-02-23 16:19:39"}
+{"level":"info","message":"职位删除成功: f2ab0cb9-8220-4e77-81b9-e3bc2a635b82","service":"hiry","timestamp":"2026-02-23 16:19:39"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:19:43"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:19:43","transcriptionId":"b270fd4a-f1fc-47b6-9374-2c47973a3e53"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"批处理任务创建: 0902f48e-e793-43af-a0c1-5439f12d0d6c, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"批处理完成: 0902f48e-e793-43af-a0c1-5439f12d0d6c, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:20:13","transcriptionId":"5b94862b-bea0-46ea-a768-17fb89c052df"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:15"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:17"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:20"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:20:26"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:20:26","transcriptionId":"5b94862b-bea0-46ea-a768-17fb89c052df"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:20:26","transcriptionId":"90b9b0c2-fa06-4420-9a0d-c237f8896f0b"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:28"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:30"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:20:34"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:20:39","transcriptionId":"90b9b0c2-fa06-4420-9a0d-c237f8896f0b"}
+{"level":"info","message":"职位创建成功: 722c722d-a7e1-4eb2-a6ba-379b71437d9a","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"level":"info","message":"职位创建成功: e96e32fd-e96a-4847-a069-ac60791c5931","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=722c722d-a7e1-4eb2-a6ba-379b71437d9a, score=36.00","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"level":"info","message":"职位删除成功: 722c722d-a7e1-4eb2-a6ba-379b71437d9a","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"批处理任务创建: 4fc2e68d-f4fd-45b2-aaff-3cdbe5f985c9, 共2个文件","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"批处理完成: 4fc2e68d-f4fd-45b2-aaff-3cdbe5f985c9, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:34:05","transcriptionId":"76e117f5-f6ae-4599-9d74-e9e935f5cb0f"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:07"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:09"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:13"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:34:18"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:34:18","transcriptionId":"76e117f5-f6ae-4599-9d74-e9e935f5cb0f"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 16:34:18","transcriptionId":"236da32a-3cd9-4424-991b-4e0129ba34b8"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:20"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:22"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 16:34:25"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:34:31","transcriptionId":"236da32a-3cd9-4424-991b-4e0129ba34b8"}
+{"level":"info","message":"职位创建成功: 59b36a03-2088-4762-8810-2e2800a372f3","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"level":"info","message":"职位创建成功: 85697e15-ff87-4217-a0c7-290cb07efff1","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=59b36a03-2088-4762-8810-2e2800a372f3, score=36.00","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"level":"info","message":"职位删除成功: 59b36a03-2088-4762-8810-2e2800a372f3","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"id":"41dce874-723d-448b-87ea-a8f5aaaa7ac9","level":"info","message":"成功处理简历: candidate_resume.pdf","service":"hiry","timestamp":"2026-02-23 16:34:41"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"批处理任务创建: 7b891e01-2728-4d6c-a5b6-b46c53c2937f, 共2个文件","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"批处理完成: 7b891e01-2728-4d6c-a5b6-b46c53c2937f, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 20:10:35","transcriptionId":"4968c8c3-6b84-4b98-853f-5fbe75139e60"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:36"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:39"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:42"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 20:10:48"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 20:10:48","transcriptionId":"4968c8c3-6b84-4b98-853f-5fbe75139e60"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 20:10:48","transcriptionId":"0c5f5e7b-bea4-4edb-96d2-5e359c6aebeb"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:50"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:52"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 20:10:55"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 20:11:01","transcriptionId":"0c5f5e7b-bea4-4edb-96d2-5e359c6aebeb"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"职位创建成功: 8fc0fc8f-970d-49d6-9a7c-6d5a9f933234","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"职位创建成功: 78252876-506d-45a8-85b7-f9a955271739","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=8fc0fc8f-970d-49d6-9a7c-6d5a9f933234, score=36.00","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"职位删除成功: 8fc0fc8f-970d-49d6-9a7c-6d5a9f933234","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:38:13"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:39:27"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:40:14"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"error":"datatype mismatch","level":"error","message":"批量发送邮件失败","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"error":"datatype mismatch","level":"error","message":"发送邮件失败","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:43:14"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-123","service":"hiry","timestamp":"2026-02-23 20:43:14"}
+{"level":"info","message":"邮件发送成功: test@example.com","service":"hiry","timestamp":"2026-02-23 20:43:14"}
+{"level":"info","message":"邮件发送成功: raw@example.com","service":"hiry","timestamp":"2026-02-23 20:43:14"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 20:43:14"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"批处理任务创建: cbbd6d9e-406d-4415-b831-8fa8aac5fb00, 共2个文件","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"批处理完成: cbbd6d9e-406d-4415-b831-8fa8aac5fb00, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:04:48","transcriptionId":"8d8b2824-e628-4aa6-bc51-2f4b7acaea38"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:04:49"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:04:52"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:04:55"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:01"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:01","transcriptionId":"8d8b2824-e628-4aa6-bc51-2f4b7acaea38"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:05:01","transcriptionId":"683e28dc-c7b8-47cb-952a-e276e0a88070"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:02"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:05"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:08"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:13"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:13","transcriptionId":"683e28dc-c7b8-47cb-952a-e276e0a88070"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"职位创建成功: 5ef031a1-b4ed-47c3-8764-0b1e0f4a584a","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"职位创建成功: deac6338-2fce-4d0e-82e8-7eb41dee4cca","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=5ef031a1-b4ed-47c3-8764-0b1e0f4a584a, score=36.00","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"职位删除成功: 5ef031a1-b4ed-47c3-8764-0b1e0f4a584a","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"批处理任务创建: ff6bd655-46ec-40ee-b09f-9553bd4bafb0, 共2个文件","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"批处理完成: ff6bd655-46ec-40ee-b09f-9553bd4bafb0, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:05:27","transcriptionId":"2d7e8056-b398-4d0d-a527-7a603775520a"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:29"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:31"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:35"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:40"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:40","transcriptionId":"2d7e8056-b398-4d0d-a527-7a603775520a"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:05:40","transcriptionId":"ef6b21be-ebc9-4dc5-9c62-f814dd7c60eb"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:42"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:44"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:05:48"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:53"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:53","transcriptionId":"ef6b21be-ebc9-4dc5-9c62-f814dd7c60eb"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"职位创建成功: fab64061-4edf-4777-8a5e-13a6fd328c95","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"职位创建成功: c0432321-d37d-467f-be28-887a91273561","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=fab64061-4edf-4777-8a5e-13a6fd328c95, score=36.00","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"职位删除成功: fab64061-4edf-4777-8a5e-13a6fd328c95","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"批处理任务创建: 70ea87c1-742b-418b-9fa9-88df2649a3b5, 共2个文件","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"批处理完成: 70ea87c1-742b-418b-9fa9-88df2649a3b5, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:06:10","transcriptionId":"ea5c2484-8ebd-423e-8719-371a3df67203"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:11"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:14"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:17"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:06:22"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:06:22","transcriptionId":"ea5c2484-8ebd-423e-8719-371a3df67203"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:06:23","transcriptionId":"fa33fed0-96dc-4373-ab35-416992ff8008"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:24"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:27"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:30"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:06:35"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:06:35","transcriptionId":"fa33fed0-96dc-4373-ab35-416992ff8008"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"职位创建成功: df204c95-749e-4bda-9329-ac68cea94e8e","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"职位创建成功: 9188980a-7262-461f-afe2-6e6ff5367aae","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=df204c95-749e-4bda-9329-ac68cea94e8e, score=36.00","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"职位删除成功: df204c95-749e-4bda-9329-ac68cea94e8e","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"批处理任务创建: ff734f40-21a0-4a7d-94c1-68c3bc79a438, 共2个文件","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"批处理完成: ff734f40-21a0-4a7d-94c1-68c3bc79a438, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:55"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 21:06:55"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:06:55"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 21:06:55"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:06:55"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:06:55","transcriptionId":"88c608e4-1db5-4ab4-a693-82de53d644de"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:56"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:06:58"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:07:02"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:07:07"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:07:07","transcriptionId":"88c608e4-1db5-4ab4-a693-82de53d644de"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:07:08","transcriptionId":"36de049a-217f-4d9b-8b3f-d68d82abb55f"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:07:09"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:07:11"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:07:15"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:07:20"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:07:20","transcriptionId":"36de049a-217f-4d9b-8b3f-d68d82abb55f"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"职位创建成功: 191b4563-21b7-4f6e-86cb-4b9258b2f2a9","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"职位创建成功: 4ff7285b-b80d-403c-8386-18165969cad9","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=191b4563-21b7-4f6e-86cb-4b9258b2f2a9, score=36.00","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"职位删除成功: 191b4563-21b7-4f6e-86cb-4b9258b2f2a9","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"批处理任务创建: 0bda89a3-29ab-4c16-b8ec-87e07aae3bde, 共2个文件","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"批处理完成: 0bda89a3-29ab-4c16-b8ec-87e07aae3bde, 成功创建2份简历","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:08:18","transcriptionId":"9fe1c1a2-6c40-4311-985b-7f5455cccc64"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:19"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:22"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:25"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:08:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:08:31","transcriptionId":"9fe1c1a2-6c40-4311-985b-7f5455cccc64"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-23 21:08:31","transcriptionId":"dcdea73c-5d93-4c8f-baee-e95b29dbe289"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:32"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:35"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-23 21:08:38"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:08:44","transcriptionId":"dcdea73c-5d93-4c8f-baee-e95b29dbe289"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"职位创建成功: 290aa11f-a097-45e6-820e-74e8117b99ed","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"职位创建成功: 861186cb-714d-460c-b45f-e93efa6e6857","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=290aa11f-a097-45e6-820e-74e8117b99ed, score=36.00","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"职位删除成功: 290aa11f-a097-45e6-820e-74e8117b99ed","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"id":"d2cca9ff-f6b3-4c1c-af2e-2986bfc95f71","level":"info","message":"成功处理简历: candidate_resume.pdf","service":"hiry","timestamp":"2026-02-24 11:40:45"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"批处理任务创建: 3bdd6676-e347-4975-b5fc-447b63bf26a1, 共2个文件","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 12:11:00","transcriptionId":"2134cfb2-1640-4854-94b8-58b17e1052e0"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771906259705/pdfs/2622d855-3e76-4285-96db-921b404004f5_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771906259705/pdfs/db1c8228-d999-4546-88f3-9d0d56e80405_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"level":"info","message":"批处理完成: 3bdd6676-e347-4975-b5fc-447b63bf26a1, 成功创建2份简历","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:01"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:03"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:07"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 12:11:12"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 12:11:12","transcriptionId":"2134cfb2-1640-4854-94b8-58b17e1052e0"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 12:11:13","transcriptionId":"c30bc14c-a1db-4a9c-98c0-a31cf7badc9e"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:14"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:17"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 12:11:20"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 12:11:25"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 12:11:25","transcriptionId":"c30bc14c-a1db-4a9c-98c0-a31cf7badc9e"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"FTS5索引重建完成，共4条记录","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"职位创建成功: 6217ca76-d06a-4c11-969f-10739bbe7e1e","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"职位创建成功: 92a1a7fc-35d1-4f6b-bdbd-437ecb0c26e6","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=6217ca76-d06a-4c11-969f-10739bbe7e1e, score=36.00","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"职位删除成功: 6217ca76-d06a-4c11-969f-10739bbe7e1e","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 12:11:26"}
+{"level":"info","message":"AI内容生成成功","service":"hiry","timestamp":"2026-02-24 13:00:30"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-complex-001","service":"hiry","timestamp":"2026-02-24 13:00:30"}
+{"level":"info","message":"邮件模板渲染完成: resume=resume-complex-001","service":"hiry","timestamp":"2026-02-24 13:00:30"}
+{"level":"info","message":"Calculated aggregation by-position: 0 groups","service":"hiry","timestamp":"2026-02-24 13:25:24"}
+{"level":"info","message":"Calculated aggregation by-position: 0 groups","service":"hiry","timestamp":"2026-02-24 13:25:43"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"批处理任务创建: 83ebfd8f-10e7-4ff3-9b2f-8d4c0da73736, 共2个文件","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:13:21","transcriptionId":"9dbc756d-d54a-4f00-a711-e7275979223b"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771913600086/pdfs/726c2d1e-ea27-4b3f-a790-1a07b953425c_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771913600086/pdfs/39e405e4-c844-433d-9005-af333997c802_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"level":"info","message":"批处理完成: 83ebfd8f-10e7-4ff3-9b2f-8d4c0da73736, 成功创建2份简历","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:22"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:25"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:28"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:13:33"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:13:33","transcriptionId":"9dbc756d-d54a-4f00-a711-e7275979223b"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:13:34","transcriptionId":"c55c5b74-8436-4fe5-b66c-2c35be5f9c55"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:35"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:38"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:13:41"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:13:46"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:13:46","transcriptionId":"c55c5b74-8436-4fe5-b66c-2c35be5f9c55"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"FTS5索引重建完成，共4条记录","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"职位创建成功: f8961099-ab99-4d05-8d8e-917489531512","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"职位创建成功: 1cfe9ba3-283c-4f5a-81e3-c97b8535af12","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=f8961099-ab99-4d05-8d8e-917489531512, score=36.00","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"职位删除成功: f8961099-ab99-4d05-8d8e-917489531512","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:13:47"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"批处理任务创建: f7c4fe9c-4780-4d23-af2e-459c15c6eb64, 共2个文件","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:36:18","transcriptionId":"9285bc9f-8d4f-4600-b9d7-ac2b55f217e3"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771914977634/pdfs/79905d44-5d44-4f9e-9be8-1fff492a611e_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771914977634/pdfs/3b3ca28e-f205-48a7-a4b7-0565387753c6_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"level":"info","message":"批处理完成: f7c4fe9c-4780-4d23-af2e-459c15c6eb64, 成功创建2份简历","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:20"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:22"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:26"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:36:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:36:31","transcriptionId":"9285bc9f-8d4f-4600-b9d7-ac2b55f217e3"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:36:31","transcriptionId":"31316c2e-3c07-43b4-b6e6-8400422e0749"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:33"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:35"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:36:39"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:36:44","transcriptionId":"31316c2e-3c07-43b4-b6e6-8400422e0749"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"FTS5索引重建完成，共4条记录","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"职位创建成功: 901a8edc-e567-4b6e-9d65-c29b12559ece","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"职位创建成功: d8644b4d-96e1-4e15-880b-0710c7003a2f","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=901a8edc-e567-4b6e-9d65-c29b12559ece, score=36.00","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"职位删除成功: 901a8edc-e567-4b6e-9d65-c29b12559ece","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"error":"Invalid client_id or client_secret","level":"error","message":"Zoom OAuth token 交换失败","service":"hiry","timestamp":"2026-02-24 14:38:19"}
+{"attempt":1,"error":"Request failed with status code 401","level":"warn","message":"[createZoomMeeting] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:21"}
+{"attempt":2,"error":"Request failed with status code 401","level":"warn","message":"[createZoomMeeting] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:23"}
+{"attempt":3,"error":"Request failed with status code 401","level":"warn","message":"[createZoomMeeting] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:25"}
+{"error":"Request failed with status code 401","level":"error","message":"[createZoomMeeting] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:38:30"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"批处理任务创建: e8c64b3c-1d34-480c-926b-36c440de2b8c, 共2个文件","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"imported":1,"level":"info","message":"数据导入完成","service":"hiry","skipped":0,"timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置 Zoom 信息","level":"warn","message":"创建 Zoom 会议失败，面试将不包含 Zoom 链接","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:38:39","transcriptionId":"181a8dc5-9c2c-46bc-a6d9-448951b1f6b8"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771915118061/pdfs/8e3a46b0-9d4f-42f3-a3ea-b6907bf1bdf7_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771915118061/pdfs/99e248d6-72d8-4c39-9e3c-e2a5289b4b7c_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"开始批量AI摘要: 2份简历","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"批量摘要完成: 0成功, 2失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"level":"info","message":"批处理完成: e8c64b3c-1d34-480c-926b-36c440de2b8c, 成功创建2份简历","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:40"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:43"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:46"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:38:51"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:38:51","transcriptionId":"181a8dc5-9c2c-46bc-a6d9-448951b1f6b8"}
+{"level":"info","message":"[Transcription] 开始后台转写任务","service":"hiry","timestamp":"2026-02-24 14:38:52","transcriptionId":"04bb1494-0d9a-4bc7-9bc9-ba2ccd715120"}
+{"attempt":1,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第1次失败，1000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:53"}
+{"attempt":2,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第2次失败，2000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:56"}
+{"attempt":3,"error":"Connection error.","level":"warn","message":"[whisperTranscribe] 第3次失败，4000ms 后重试","service":"hiry","timestamp":"2026-02-24 14:38:59"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:39:04"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:39:04","transcriptionId":"04bb1494-0d9a-4bc7-9bc9-ba2ccd715120"}
+{"level":"info","message":"开始重建FTS5索引...","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"FTS5索引重建完成，共4条记录","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Calculated aggregation by-position: 3 groups","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Calculated aggregation by-location: 1 groups","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Calculated aggregation by-attributes: 2 groups","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"warn","message":"DEEPSEEK_API_KEY未配置，使用模板回复","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"职位创建成功: 23035a95-b942-4081-8ae4-165131dde104","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"职位创建成功: 8a656387-c7c4-4fff-83c2-785a82f9aef0","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"匹配度计算完成: resume=1001, jd=23035a95-b942-4081-8ae4-165131dde104, score=36.00","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"职位删除成功: 23035a95-b942-4081-8ae4-165131dde104","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}
+{"level":"info","message":"Aggregation cache cleared","service":"hiry","timestamp":"2026-02-24 14:39:05"}

@@ -1,96 +1,59 @@
 /**
  * Zoom 服务 - 自动创建会议
- * 使用 Server-to-Server OAuth
+ * 支持 Server-to-Server OAuth 和 标准 OAuth 两种模式
+ * Token 管理统一由 zoom-oauth.ts 负责
  */
 
 import axios from 'axios';
-import db from '../database';
 import logger from '../logger';
 import { CircuitBreaker, withRetry } from '../retry';
+import { getValidAccessToken, getOAuthConfig } from './zoom-oauth';
 
 const zoomCircuitBreaker = new CircuitBreaker('zoom', 5, 120000);
-
-interface ZoomConfig {
-  accountId: string;
-  clientId: string;
-  clientSecret: string;
-  userId: string; // email or 'me'
-}
-
-interface ZoomTokenCache {
-  token: string;
-  expiresAt: number;
-}
-
-let tokenCache: ZoomTokenCache | null = null;
-
-function getZoomConfig(): ZoomConfig | null {
-  const stmt = db.prepare('SELECT value FROM config WHERE key = ?');
-  const row = stmt.get('zoom') as { value: string } | undefined;
-  if (!row) return null;
-  try {
-    return JSON.parse(row.value);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * 获取 Zoom OAuth Access Token
- */
-async function getAccessToken(config: ZoomConfig): Promise<string> {
-  // 检查缓存
-  if (tokenCache && tokenCache.expiresAt > Date.now() + 60000) {
-    return tokenCache.token;
-  }
-
-  const credentials = Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64');
-
-  const response = await axios.post(
-    'https://zoom.us/oauth/token',
-    new URLSearchParams({
-      grant_type: 'account_credentials',
-      account_id: config.accountId,
-    }),
-    {
-      headers: {
-        Authorization: `Basic ${credentials}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-    }
-  );
-
-  tokenCache = {
-    token: response.data.access_token,
-    expiresAt: Date.now() + (response.data.expires_in * 1000),
-  };
-
-  return tokenCache.token;
-}
 
 /**
  * 测试 Zoom 连接
  */
 export async function testZoomConnection(): Promise<{ success: boolean; message: string }> {
-  const config = getZoomConfig();
+  const config = getOAuthConfig();
   if (!config) {
     return { success: false, message: '未配置 Zoom 信息' };
   }
 
+  if (config.mode === 's2s' && !config.accountId) {
+    return { success: false, message: 'Zoom Account ID 未配置，请保存配置后重试' };
+  }
+
+  if (config.mode === 'oauth' && !config.accessToken) {
+    return { success: false, message: '尚未完成 Zoom OAuth 授权，请先点击 "Connect Zoom" 完成授权' };
+  }
+
   try {
-    const token = await getAccessToken(config);
+    const token = await getValidAccessToken();
+    const userId = config.userId || 'me';
     const response = await axios.get(
-      `https://api.zoom.us/v2/users/${config.userId || 'me'}`,
+      `https://api.zoom.us/v2/users/${userId}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
-    return { 
-      success: true, 
-      message: `已连接 Zoom 账号: ${response.data.email}` 
+    return {
+      success: true,
+      message: `已连接 Zoom 账号: ${response.data.email} (User ID: ${response.data.id})`
     };
   } catch (error: any) {
-    return { 
-      success: false, 
-      message: `连接失败: ${error.response?.data?.message || error.message}` 
+    let message = error.response?.data?.message || error.message;
+
+    if (message.includes('does not contain scopes')) {
+      message = `权限不足。请在 Zoom App Marketplace 的 "Scopes" 页面添加 "user:read:admin" 权限。\n原始错误: ${message}`;
+    }
+
+    const userId = config.userId || 'me';
+    if (config.mode === 's2s' && (userId === 'me' || !userId) && (message.includes('not supported') || error.response?.status === 400)) {
+      message = `User ID 'me' 可能不支持 Server-to-Server 应用，请在设置中填写具体的 Host Email。\n原始错误: ${message}`;
+    }
+
+    return {
+      success: false,
+      message: `连接失败: ${message}`
     };
   }
 }
@@ -108,17 +71,26 @@ export async function createZoomMeeting(
   startUrl: string;
   passcode: string;
 }> {
-  const config = getZoomConfig();
+  const config = getOAuthConfig();
   if (!config) {
     throw new Error('未配置 Zoom 信息');
   }
 
   return zoomCircuitBreaker.execute(() =>
     withRetry(async () => {
-      const token = await getAccessToken(config);
+      const token = await getValidAccessToken();
+      const userId = config.userId || 'me';
+
+      // S2S 模式使用 accounts endpoint，OAuth 模式使用 users endpoint
+      let meetingUrl: string;
+      if (config.mode === 's2s' && config.accountId) {
+        meetingUrl = `https://api.zoom.us/v2/accounts/${config.accountId}/users/${userId}/meetings`;
+      } else {
+        meetingUrl = `https://api.zoom.us/v2/users/${userId}/meetings`;
+      }
 
       const response = await axios.post(
-        `https://api.zoom.us/v2/users/${config.userId || 'me'}/meetings`,
+        meetingUrl,
         {
           topic,
           type: 2, // 预定会议
@@ -142,9 +114,9 @@ export async function createZoomMeeting(
       );
 
       const meeting = response.data;
-      logger.info(`Zoom 会议已创建`, { 
-        meetingId: meeting.id, 
-        topic 
+      logger.info(`Zoom 会议已创建`, {
+        meetingId: meeting.id,
+        topic
       });
 
       return {

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_ROUTES } from './api-routes';
 
 const api = axios.create({
   baseURL: '/api',
@@ -17,39 +18,45 @@ api.interceptors.response.use(
 
 // ========== 配置 API ==========
 export const configApi = {
-  getAll: () => api.get('/config'),
-  updateEmail: (data: any) => api.put('/config/email', data),
-  updateZoom: (data: any) => api.put('/config/zoom', data),
-  updateDeepSeek: (data: any) => api.put('/config/deepseek', data),
-  updateWhisper: (data: any) => api.put('/config/whisper', data),
-  updateAnythingLLM: (data: any) => api.put('/config/anythingllm', data),
-  testEmail: () => api.post('/config/test-email'),
-  testZoom: () => api.post('/config/test-zoom'),
-  testAnythingLLM: () => api.post('/config/test-anythingllm'),
+  getAll: () => api.get(API_ROUTES.CONFIG),
+  updateEmail: (data: any) => api.put(`${API_ROUTES.CONFIG}/email`, data),
+  updateZoom: (data: any) => api.put(`${API_ROUTES.CONFIG}/zoom`, data),
+  updateDeepSeek: (data: any) => api.put(`${API_ROUTES.CONFIG}/deepseek`, data),
+  updateWhisper: (data: any) => api.put(`${API_ROUTES.CONFIG}/whisper`, data),
+  updateAnythingLLM: (data: any) => api.put(`${API_ROUTES.CONFIG}/anythingllm`, data),
+  testEmail: () => api.post(`${API_ROUTES.CONFIG}/test-email`),
+  testZoom: () => api.post(`${API_ROUTES.CONFIG}/test-zoom`),
+  testAnythingLLM: () => api.post(`${API_ROUTES.CONFIG}/test-anythingllm`),
+  getZoomOAuthUrl: (params: { clientId: string; redirectUri: string }) =>
+    api.get(`${API_ROUTES.CONFIG}/zoom/oauth-url`, { params }),
+  exchangeZoomToken: (data: { code: string }) =>
+    api.post(`${API_ROUTES.CONFIG}/zoom/exchange-token`, data),
+  disconnectZoom: () => api.post(`${API_ROUTES.CONFIG}/zoom/disconnect`),
+  getZoomStatus: () => api.get(`${API_ROUTES.CONFIG}/zoom/status`),
 };
 
 // ========== 简历 API ==========
 export const resumeApi = {
-  getList: (params?: any) => api.get('/resumes', { params }),
-  getDetail: (id: string) => api.get(`/resumes/${id}`),
-  fetch: () => api.post('/resumes/fetch'),
-  summarize: (id: string) => api.post(`/resumes/${id}/summarize`),
-  batchSummarize: (ids: string[], concurrency?: number) => 
-    api.post('/resumes/batch-summarize', { ids, concurrency }),
-  updateStatus: (id: string, status: string) => 
-    api.patch(`/resumes/${id}/status`, { status }),
-  delete: (id: string) => api.delete(`/resumes/${id}`),
+  getList: (params?: any) => api.get(API_ROUTES.RESUMES, { params }),
+  getDetail: (id: string) => api.get(`${API_ROUTES.RESUMES}/${id}`),
+  fetch: () => api.post(`${API_ROUTES.RESUMES}/fetch`),
+  summarize: (id: string) => api.post(`${API_ROUTES.RESUMES}/${id}/summarize`),
+  batchSummarize: (ids: string[], concurrency?: number) =>
+    api.post(`${API_ROUTES.RESUMES}/batch-summarize`, { ids, concurrency }),
+  updateStatus: (id: string, status: string) =>
+    api.patch(`${API_ROUTES.RESUMES}/${id}/status`, { status }),
+  delete: (id: string) => api.delete(`${API_ROUTES.RESUMES}/${id}`),
   exportExcel: (params?: any) =>
-    api.get('/resumes/export/excel', {
+    api.get(`${API_ROUTES.RESUMES}/export/excel`, {
       params,
       responseType: 'blob',
       headers: { Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
     } as any),
-  compare: (ids: string[]) => api.post('/resumes/compare', { ids }),
+  compare: (ids: string[]) => api.post(`${API_ROUTES.RESUMES}/compare`, { ids }),
   import: (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    return api.post('/resumes/import', formData, {
+    return api.post(`${API_ROUTES.RESUMES}/import`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
@@ -57,7 +64,7 @@ export const resumeApi = {
     const formData = new FormData();
     files.forEach((file) => formData.append('files', file));
     if (department) formData.append('department', department);
-    return api.post('/resumes/batch-upload-pdf', formData, {
+    return api.post(`${API_ROUTES.RESUMES}/batch-upload-pdf`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 180000,
     });
@@ -66,11 +73,11 @@ export const resumeApi = {
 
 // ========== 面试 API ==========
 export const interviewApi = {
-  getList: (params?: any) => api.get('/interviews', { params }),
-  create: (data: any) => api.post('/interviews', data),
-  update: (id: string, data: any) => api.put(`/interviews/${id}`, data),
-  sendInvite: (id: string) => api.post(`/interviews/${id}/send-invite`),
-  delete: (id: string) => api.delete(`/interviews/${id}`),
+  getList: (params?: any) => api.get(API_ROUTES.INTERVIEWS, { params }),
+  create: (data: any) => api.post(API_ROUTES.INTERVIEWS, data),
+  update: (id: string, data: any) => api.put(`${API_ROUTES.INTERVIEWS}/${id}`, data),
+  sendInvite: (id: string) => api.post(`${API_ROUTES.INTERVIEWS}/${id}/send-invite`),
+  delete: (id: string) => api.delete(`${API_ROUTES.INTERVIEWS}/${id}`),
 };
 
 // ========== 转写 API ==========
@@ -79,69 +86,69 @@ export const transcriptionApi = {
     const formData = new FormData();
     formData.append('interviewId', interviewId);
     formData.append('audio', file);
-    return api.post('/transcription/upload', formData, {
+    return api.post(`${API_ROUTES.TRANSCRIPTION}/upload`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 120000, // 2分钟超时
     });
   },
-  get: (id: string) => api.get(`/transcription/${id}`),
-  getByInterview: (interviewId: string) => api.get(`/transcription/interview/${interviewId}`),
-  generateSummary: (id: string) => api.post(`/transcription/${id}/summary`),
+  get: (id: string) => api.get(`${API_ROUTES.TRANSCRIPTION}/${id}`),
+  getByInterview: (interviewId: string) => api.get(`${API_ROUTES.TRANSCRIPTION}/interview/${interviewId}`),
+  generateSummary: (id: string) => api.post(`${API_ROUTES.TRANSCRIPTION}/${id}/summary`),
 };
 
 // ========== 仪表盘 API ==========
 export const dashboardApi = {
-  getStats: () => api.get('/dashboard/stats'),
+  getStats: () => api.get(`${API_ROUTES.DASHBOARD}/stats`),
 };
 
 // ========== JD API ==========
 export const jobDescriptionApi = {
-  getList: (params?: any) => api.get('/job-descriptions', { params }),
-  getDetail: (id: string) => api.get(`/job-descriptions/${id}`),
-  createByText: (data: { title: string; content: string }) => api.post('/job-descriptions', data),
+  getList: (params?: any) => api.get(API_ROUTES.JOB_DESCRIPTIONS, { params }),
+  getDetail: (id: string) => api.get(`${API_ROUTES.JOB_DESCRIPTIONS}/${id}`),
+  createByText: (data: { title: string; content: string }) => api.post(API_ROUTES.JOB_DESCRIPTIONS, data),
   importFiles: (files: File[]) => {
     const formData = new FormData();
     files.forEach((file) => formData.append('files', file));
-    return api.post('/job-descriptions/import', formData, {
+    return api.post(`${API_ROUTES.JOB_DESCRIPTIONS}/import`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 180000,
     });
   },
-  update: (id: string, data: { title?: string; content?: string }) => api.put(`/job-descriptions/${id}`, data),
-  delete: (id: string) => api.delete(`/job-descriptions/${id}`),
-  getMatches: (id: string, params?: any) => api.get(`/job-descriptions/${id}/matches`, { params }),
+  update: (id: string, data: { title?: string; content?: string }) => api.put(`${API_ROUTES.JOB_DESCRIPTIONS}/${id}`, data),
+  delete: (id: string) => api.delete(`${API_ROUTES.JOB_DESCRIPTIONS}/${id}`),
+  getMatches: (id: string, params?: any) => api.get(`${API_ROUTES.JOB_DESCRIPTIONS}/${id}/matches`, { params }),
 };
 
 // ========== 活动日志 API ==========
 export const activityLogApi = {
-  getList: (params?: any) => api.get('/activity-logs', { params }),
+  getList: (params?: any) => api.get(API_ROUTES.ACTIVITY_LOGS, { params }),
 };
 
 // ========== 技能标签 API (F6) ==========
 export const skillTagApi = {
-  getAll: (params?: any) => api.get('/skill-tags', { params }),
-  create: (data: any) => api.post('/skill-tags', data),
-  batchCreate: (tags: any[]) => api.post('/skill-tags/batch', { tags }),
-  extract: () => api.post('/skill-tags/extract'),
-  update: (id: number, data: any) => api.put(`/skill-tags/${id}`, data),
-  delete: (id: number) => api.delete(`/skill-tags/${id}`),
+  getAll: (params?: any) => api.get(API_ROUTES.SKILL_TAGS, { params }),
+  create: (data: any) => api.post(API_ROUTES.SKILL_TAGS, data),
+  batchCreate: (tags: any[]) => api.post(`${API_ROUTES.SKILL_TAGS}/batch`, { tags }),
+  extract: () => api.post(`${API_ROUTES.SKILL_TAGS}/extract`),
+  update: (id: number, data: any) => api.put(`${API_ROUTES.SKILL_TAGS}/${id}`, data),
+  delete: (id: number) => api.delete(`${API_ROUTES.SKILL_TAGS}/${id}`),
 };
 
 // ========== 候选人评价 API (F7) ==========
 export const evaluationApi = {
-  getByResume: (resumeId: string) => api.get(`/evaluations/${resumeId}`),
-  getStats: () => api.get('/evaluations'),
-  add: (resumeId: string, data: any) => api.post(`/evaluations/${resumeId}`, data),
-  delete: (id: number) => api.delete(`/evaluations/item/${id}`),
+  getByResume: (resumeId: string) => api.get(`${API_ROUTES.EVALUATIONS}/${resumeId}`),
+  getStats: () => api.get(API_ROUTES.EVALUATIONS),
+  add: (resumeId: string, data: any) => api.post(`${API_ROUTES.EVALUATIONS}/${resumeId}`, data),
+  delete: (id: number) => api.delete(`${API_ROUTES.EVALUATIONS}/item/${id}`),
 };
 
 // ========== 邮件模板 API (F8) ==========
 export const emailTemplateApi = {
-  getList: (params?: any) => api.get('/email-templates', { params }),
-  create: (data: any) => api.post('/email-templates', data),
-  update: (id: number, data: any) => api.put(`/email-templates/${id}`, data),
-  import: (templates: any[]) => api.post('/email-templates/import', { templates }),
-  importMock: () => api.post('/email-templates/import-mock'),
+  getList: (params?: any) => api.get(API_ROUTES.EMAIL_TEMPLATES, { params }),
+  create: (data: any) => api.post(API_ROUTES.EMAIL_TEMPLATES, data),
+  update: (id: number, data: any) => api.put(`${API_ROUTES.EMAIL_TEMPLATES}/${id}`, data),
+  import: (templates: any[]) => api.post(`${API_ROUTES.EMAIL_TEMPLATES}/import`, { templates }),
+  importMock: () => api.post(`${API_ROUTES.EMAIL_TEMPLATES}/import-mock`),
 };
 
 export default api;

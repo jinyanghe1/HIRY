@@ -1,0 +1,171 @@
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 13:41:08"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 13:41:32"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"Too few parameter values were provided","level":"error","message":"处理文件失败: resume-a.pdf","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"Too few parameter values were provided","level":"error","message":"处理文件失败: resume-b.pdf","service":"hiry","timestamp":"2026-02-23 16:01:40"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:01:41"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume-a.pdf","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume-b.pdf","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:02:59"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"未配置 Whisper 转写服务，请在设置中配置","level":"error","message":"上传转写失败","service":"hiry","timestamp":"2026-02-23 16:15:12"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:16:46"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:17:00"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:17:00","transcriptionId":"76e4fce9-fd95-4f42-87c6-90ba6c4f461d"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:17:50"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:17:50","transcriptionId":"2bc1e80d-96de-4fee-97fe-3899bd838296"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:19:23"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:19:36"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:19:36","transcriptionId":"c010cc05-d2fe-4ce8-adcb-18f150aaf947"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:19:43"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:19:43","transcriptionId":"b270fd4a-f1fc-47b6-9374-2c47973a3e53"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:20:13"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:20:26"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:20:26","transcriptionId":"5b94862b-bea0-46ea-a768-17fb89c052df"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:20:39"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:20:39","transcriptionId":"90b9b0c2-fa06-4420-9a0d-c237f8896f0b"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:34:05"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:34:18"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:34:18","transcriptionId":"76e117f5-f6ae-4599-9d74-e9e935f5cb0f"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 16:34:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 16:34:31","transcriptionId":"236da32a-3cd9-4424-991b-4e0129ba34b8"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 20:10:35"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 20:10:48"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 20:10:48","transcriptionId":"4968c8c3-6b84-4b98-853f-5fbe75139e60"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 20:11:01","transcriptionId":"0c5f5e7b-bea4-4edb-96d2-5e359c6aebeb"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 20:11:01"}
+{"error":"datatype mismatch","level":"error","message":"批量发送邮件失败","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"error":"datatype mismatch","level":"error","message":"发送邮件失败","service":"hiry","timestamp":"2026-02-23 20:42:20"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:04:48"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:01"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:01","transcriptionId":"8d8b2824-e628-4aa6-bc51-2f4b7acaea38"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:13"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:13","transcriptionId":"683e28dc-c7b8-47cb-952a-e276e0a88070"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:05:14"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:05:27"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:40"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:40","transcriptionId":"2d7e8056-b398-4d0d-a527-7a603775520a"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:05:53"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:05:53","transcriptionId":"ef6b21be-ebc9-4dc5-9c62-f814dd7c60eb"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:05:54"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:06:10"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:06:22"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:06:22","transcriptionId":"ea5c2484-8ebd-423e-8719-371a3df67203"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:06:35"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:06:35","transcriptionId":"fa33fed0-96dc-4373-ab35-416992ff8008"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:06:36"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:06:54"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:06:55"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:07:07"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:07:07","transcriptionId":"88c608e4-1db5-4ab4-a693-82de53d644de"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:07:20"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:07:20","transcriptionId":"36de049a-217f-4d9b-8b3f-d68d82abb55f"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:07:21"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 21:08:18"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:08:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:08:31","transcriptionId":"9fe1c1a2-6c40-4311-985b-7f5455cccc64"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-23 21:08:44","transcriptionId":"dcdea73c-5d93-4c8f-baee-e95b29dbe289"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-23 21:08:44"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771906259705/pdfs/2622d855-3e76-4285-96db-921b404004f5_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771906259705/pdfs/db1c8228-d999-4546-88f3-9d0d56e80405_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 12:11:00"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 12:11:12"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 12:11:12","transcriptionId":"2134cfb2-1640-4854-94b8-58b17e1052e0"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 12:11:25"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 12:11:25","transcriptionId":"c30bc14c-a1db-4a9c-98c0-a31cf7badc9e"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771913600086/pdfs/726c2d1e-ea27-4b3f-a790-1a07b953425c_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771913600086/pdfs/39e405e4-c844-433d-9005-af333997c802_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:13:21"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:13:33"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:13:33","transcriptionId":"9dbc756d-d54a-4f00-a711-e7275979223b"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:13:46"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:13:46","transcriptionId":"c55c5b74-8436-4fe5-b66c-2c35be5f9c55"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771914977634/pdfs/79905d44-5d44-4f9e-9be8-1fff492a611e_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771914977634/pdfs/3b3ca28e-f205-48a7-a4b7-0565387753c6_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:36:18"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:36:31"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:36:31","transcriptionId":"9285bc9f-8d4f-4600-b9d7-ac2b55f217e3"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:36:44"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:36:44","transcriptionId":"31316c2e-3c07-43b4-b6e6-8400422e0749"}
+{"error":"Invalid client_id or client_secret","level":"error","message":"Zoom OAuth token 交换失败","service":"hiry","timestamp":"2026-02-24 14:38:19"}
+{"error":"Request failed with status code 401","level":"error","message":"[createZoomMeeting] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:38:30"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771915118061/pdfs/8e3a46b0-9d4f-42f3-a3ea-b6907bf1bdf7_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771915118061/pdfs/99e248d6-72d8-4c39-9e3c-e2a5289b4b7c_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 14:38:39"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:38:51"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:38:51","transcriptionId":"181a8dc5-9c2c-46bc-a6d9-448951b1f6b8"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:39:04"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:39:04","transcriptionId":"04bb1494-0d9a-4bc7-9bc9-ba2ccd715120"}

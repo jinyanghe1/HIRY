@@ -1,6 +1,6 @@
 {
   "name": "hiry-server",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "HIRY 后端服务",
   "main": "dist/index.js",
   "scripts": {
