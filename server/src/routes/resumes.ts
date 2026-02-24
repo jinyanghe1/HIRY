@@ -4,17 +4,141 @@
 
 import { Request, Response, Router } from 'express';
 import multer from 'multer';
+import path from 'path';
 import * as XLSX from 'xlsx';
 import db from '../database';
 import logger from '../logger';
 import { logActivity } from '../services/activityLog';
 import { batchSummarize, summarizeResume } from '../services/ai';
+import {
+  attachmentExists,
+  createBatchJob,
+  getAttachmentPath,
+  getBatchJobStatus,
+  processPdfFiles,
+  validateDepartment,
+} from '../services/batch-pdf-processor';
 import { fetchResumeEmails } from '../services/email';
+import { clearAggregateCache } from './aggregate';
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB for PDFs
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || file.originalname.endsWith('.pdf')) {
+      cb(null, true);
+    } else {
+      cb(new Error('只支持PDF文件'));
+    }
+  },
+});
 
-// 获取简历列表（分页 + 筛选 + 排序）
+// ========== F11: 批量PDF上传 - Task #2 ==========
+
+// POST /batch-upload-pdf - 批量上传PDF并创建简历
+router.post('/batch-upload-pdf', pdfUpload.array('files', 20), async (req: Request, res: Response) => {
+  try {
+    const files = (req.files || []) as Express.Multer.File[];
+    if (files.length === 0) {
+      return res.status(400).json({ success: false, message: '请上传至少一个PDF文件' });
+    }
+
+    const { department = '' } = req.body;
+    
+    // 验证部门参数
+    if (!validateDepartment(department)) {
+      return res.status(400).json({
+        success: false,
+        message: '无效的部门参数，允许值: "", "越南", "新加坡", "中国大陆"',
+      });
+    }
+
+    // 创建批处理任务
+    const jobId = createBatchJob(files.length, department);
+
+    // 准备文件数据
+    const fileBuffers = files.map(f => ({
+      filename: f.originalname,
+      buffer: f.buffer,
+    }));
+
+    // 异步处理PDF（不阻塞响应）
+    (async () => {
+      try {
+        await processPdfFiles(jobId, fileBuffers, department);
+      } catch (err: any) {
+        logger.error(`后台处理批处理任务失败: ${jobId}`, { error: err.message });
+      }
+    })().catch(() => {
+      // 忽略未捕获的异步错误
+    });
+
+    res.json({
+      success: true,
+      message: '批处理任务已创建，正在处理中...',
+      data: { jobId, totalFiles: files.length },
+    });
+  } catch (error: any) {
+    logger.error('批量上传PDF失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /job/:jobId/status - 获取批处理任务状态
+router.get('/job/:jobId/status', (req: Request, res: Response) => {
+  try {
+    const jobStatus = getBatchJobStatus(req.params.jobId);
+    if (!jobStatus) {
+      return res.status(404).json({ success: false, message: '批处理任务不存在' });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        jobId: jobStatus.jobId,
+        status: jobStatus.status,
+        progress: {
+          total: jobStatus.totalFiles,
+          completed: jobStatus.processedFiles,
+          percentage: jobStatus.totalFiles > 0 ? Math.round((jobStatus.processedFiles / jobStatus.totalFiles) * 100) : 0,
+        },
+        createdResumes: jobStatus.createdResumes,
+        errorMessage: jobStatus.errorMessage,
+      },
+    });
+  } catch (error: any) {
+    logger.error('获取批处理状态失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /:id/attachment - 下载简历附件
+router.get('/:id/attachment', (req: Request, res: Response) => {
+  try {
+    const attachmentPath = getAttachmentPath(req.params.id);
+    
+    if (!attachmentPath || !attachmentExists(attachmentPath)) {
+      return res.status(404).json({ success: false, message: '附件不存在' });
+    }
+
+    const filename = path.basename(attachmentPath);
+    res.download(attachmentPath, filename, (err) => {
+      if (err && res.headersSent === false) {
+        logger.error(`下载附件失败: ${req.params.id}`, { error: err.message });
+        res.status(500).json({ success: false, message: '下载失败' });
+      }
+    });
+  } catch (error: any) {
+    logger.error('获取附件失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ========== 结束 F11: 批量PDF上传 - Task #2 ==========
+
+
 router.get('/', (req: Request, res: Response) => {
   try {
     const {
@@ -198,6 +322,7 @@ router.patch('/:id/status', (req: Request, res: Response) => {
 
     const resume = db.prepare('SELECT candidate_name FROM resumes WHERE id = ?').get(req.params.id) as any;
     logActivity({ action: 'status_change', entity_type: 'resume', entity_id: req.params.id, entity_name: resume?.candidate_name, details: `状态变更为 ${status}` });
+    clearAggregateCache(); // 清除聚合缓存
     res.json({ success: true, message: '状态已更新' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -216,6 +341,7 @@ router.delete('/:id', (req: Request, res: Response) => {
     }
 
     logActivity({ action: 'delete', entity_type: 'resume', entity_id: req.params.id, entity_name: toDelete?.candidate_name, details: '删除简历' });
+    clearAggregateCache(); // 清除聚合缓存
     res.json({ success: true, message: '简历已删除' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

@@ -182,7 +182,22 @@ export function initializeDatabase(): void {
 
   // F12: 数据库迁移 - 为全文搜索创建FTS5虚拟表
   const ftsCheck = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resumes_fts'").all();
-  if (ftsCheck.length === 0) {
+  let shouldCreateFts = ftsCheck.length === 0;
+  if (!shouldCreateFts) {
+    const ftsColumns = db.prepare('PRAGMA table_info(resumes_fts)').all() as Array<{ name: string }>;
+    const hasResumeId = ftsColumns.some((col) => col.name === 'resume_id');
+    if (!hasResumeId) {
+      console.log('[DB Migration] 发现旧版FTS5表结构，正在重建...');
+      db.exec(`
+        DROP TRIGGER IF EXISTS resumes_ai;
+        DROP TRIGGER IF EXISTS resumes_ad;
+        DROP TRIGGER IF EXISTS resumes_au;
+        DROP TABLE IF EXISTS resumes_fts;
+      `);
+      shouldCreateFts = true;
+    }
+  }
+  if (shouldCreateFts) {
     console.log('[DB Migration] 正在创建FTS5虚拟表...');
     db.exec(`
       CREATE VIRTUAL TABLE resumes_fts USING fts5(
@@ -385,6 +400,29 @@ export function initializeDatabase(): void {
       );
     `);
     console.log('[DB Migration] email_drafts表创建成功');
+  }
+
+  // F12: 数据库迁移 - 创建简历聚合缓存表
+  const statsCheck = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='resume_stats_cache'").all();
+  if (statsCheck.length === 0) {
+    console.log('[DB Migration] 正在创建resume_stats_cache表...');
+    db.exec(`
+      CREATE TABLE resume_stats_cache (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_type TEXT NOT NULL,
+        group_value TEXT NOT NULL,
+        resume_count INTEGER DEFAULT 0,
+        avg_score REAL DEFAULT 0,
+        avg_experience REAL DEFAULT 0,
+        avg_salary REAL DEFAULT 0,
+        top_skills TEXT DEFAULT '[]',
+        cached_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(group_type, group_value)
+      );
+      CREATE INDEX idx_stats_type ON resume_stats_cache(group_type);
+      CREATE INDEX idx_stats_cached ON resume_stats_cache(cached_at);
+    `);
+    console.log('[DB Migration] resume_stats_cache表创建成功');
   }
 }
 

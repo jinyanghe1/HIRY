@@ -41,21 +41,130 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const multer_1 = __importDefault(require("multer"));
+const path_1 = __importDefault(require("path"));
 const XLSX = __importStar(require("xlsx"));
 const database_1 = __importDefault(require("../database"));
 const logger_1 = __importDefault(require("../logger"));
 const activityLog_1 = require("../services/activityLog");
 const ai_1 = require("../services/ai");
+const batch_pdf_processor_1 = require("../services/batch-pdf-processor");
 const email_1 = require("../services/email");
+const aggregate_1 = require("./aggregate");
 const router = (0, express_1.Router)();
 const upload = (0, multer_1.default)({ storage: multer_1.default.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
-// 获取简历列表（分页 + 筛选 + 排序）
+const pdfUpload = (0, multer_1.default)({
+    storage: multer_1.default.memoryStorage(),
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB for PDFs
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype === 'application/pdf' || file.originalname.endsWith('.pdf')) {
+            cb(null, true);
+        }
+        else {
+            cb(new Error('只支持PDF文件'));
+        }
+    },
+});
+// ========== F11: 批量PDF上传 - Task #2 ==========
+// POST /batch-upload-pdf - 批量上传PDF并创建简历
+router.post('/batch-upload-pdf', pdfUpload.array('files', 20), async (req, res) => {
+    try {
+        const files = (req.files || []);
+        if (files.length === 0) {
+            return res.status(400).json({ success: false, message: '请上传至少一个PDF文件' });
+        }
+        const { department = '' } = req.body;
+        // 验证部门参数
+        if (!(0, batch_pdf_processor_1.validateDepartment)(department)) {
+            return res.status(400).json({
+                success: false,
+                message: '无效的部门参数，允许值: "", "越南", "新加坡", "中国大陆"',
+            });
+        }
+        // 创建批处理任务
+        const jobId = (0, batch_pdf_processor_1.createBatchJob)(files.length, department);
+        // 准备文件数据
+        const fileBuffers = files.map(f => ({
+            filename: f.originalname,
+            buffer: f.buffer,
+        }));
+        // 异步处理PDF（不阻塞响应）
+        (async () => {
+            try {
+                await (0, batch_pdf_processor_1.processPdfFiles)(jobId, fileBuffers, department);
+            }
+            catch (err) {
+                logger_1.default.error(`后台处理批处理任务失败: ${jobId}`, { error: err.message });
+            }
+        })().catch(() => {
+            // 忽略未捕获的异步错误
+        });
+        res.json({
+            success: true,
+            message: '批处理任务已创建，正在处理中...',
+            data: { jobId, totalFiles: files.length },
+        });
+    }
+    catch (error) {
+        logger_1.default.error('批量上传PDF失败', { error: error.message });
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+// GET /job/:jobId/status - 获取批处理任务状态
+router.get('/job/:jobId/status', (req, res) => {
+    try {
+        const jobStatus = (0, batch_pdf_processor_1.getBatchJobStatus)(req.params.jobId);
+        if (!jobStatus) {
+            return res.status(404).json({ success: false, message: '批处理任务不存在' });
+        }
+        res.json({
+            success: true,
+            data: {
+                jobId: jobStatus.jobId,
+                status: jobStatus.status,
+                progress: {
+                    total: jobStatus.totalFiles,
+                    completed: jobStatus.processedFiles,
+                    percentage: jobStatus.totalFiles > 0 ? Math.round((jobStatus.processedFiles / jobStatus.totalFiles) * 100) : 0,
+                },
+                createdResumes: jobStatus.createdResumes,
+                errorMessage: jobStatus.errorMessage,
+            },
+        });
+    }
+    catch (error) {
+        logger_1.default.error('获取批处理状态失败', { error: error.message });
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+// GET /:id/attachment - 下载简历附件
+router.get('/:id/attachment', (req, res) => {
+    try {
+        const attachmentPath = (0, batch_pdf_processor_1.getAttachmentPath)(req.params.id);
+        if (!attachmentPath || !(0, batch_pdf_processor_1.attachmentExists)(attachmentPath)) {
+            return res.status(404).json({ success: false, message: '附件不存在' });
+        }
+        const filename = path_1.default.basename(attachmentPath);
+        res.download(attachmentPath, filename, (err) => {
+            if (err && res.headersSent === false) {
+                logger_1.default.error(`下载附件失败: ${req.params.id}`, { error: err.message });
+                res.status(500).json({ success: false, message: '下载失败' });
+            }
+        });
+    }
+    catch (error) {
+        logger_1.default.error('获取附件失败', { error: error.message });
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+// ========== 结束 F11: 批量PDF上传 - Task #2 ==========
 router.get('/', (req, res) => {
     try {
         const { page = '1', pageSize = '20', status, minExp, maxExp, minSalary, maxSalary, skills, search, sortBy = 'created_at', sortOrder = 'desc', } = req.query;
-        const pageNum = Math.max(1, parseInt(page));
-        const size = Math.min(100, Math.max(1, parseInt(pageSize)));
-        const offset = (pageNum - 1) * size;
+        const pageNum = parseInt(page);
+        const size = parseInt(pageSize);
+        const validPage = isNaN(pageNum) || pageNum < 1 ? 1 : pageNum;
+        const validSize = isNaN(size) || size < 1 ? 20 : Math.min(100, size);
+        const offset = (validPage - 1) * validSize;
         let whereConditions = [];
         let params = [];
         if (status) {
@@ -109,7 +218,7 @@ router.get('/', (req, res) => {
       ORDER BY ${safeSortBy} ${safeSortOrder}
       LIMIT ? OFFSET ?
     `);
-        const resumes = dataStmt.all(...params, size, offset);
+        const resumes = dataStmt.all(...params, validSize, offset);
         // 解析 JSON 字段
         const parsed = resumes.map(r => ({
             ...r,
@@ -125,10 +234,10 @@ router.get('/', (req, res) => {
             success: true,
             data: parsed,
             pagination: {
-                page: pageNum,
-                pageSize: size,
+                page: validPage,
+                pageSize: validSize,
                 total,
-                totalPages: Math.ceil(total / size),
+                totalPages: Math.ceil(total / validSize),
             },
         });
     }
@@ -211,6 +320,7 @@ router.patch('/:id/status', (req, res) => {
         }
         const resume = database_1.default.prepare('SELECT candidate_name FROM resumes WHERE id = ?').get(req.params.id);
         (0, activityLog_1.logActivity)({ action: 'status_change', entity_type: 'resume', entity_id: req.params.id, entity_name: resume?.candidate_name, details: `状态变更为 ${status}` });
+        (0, aggregate_1.clearAggregateCache)(); // 清除聚合缓存
         res.json({ success: true, message: '状态已更新' });
     }
     catch (error) {
@@ -227,6 +337,7 @@ router.delete('/:id', (req, res) => {
             return res.status(404).json({ success: false, message: '简历不存在' });
         }
         (0, activityLog_1.logActivity)({ action: 'delete', entity_type: 'resume', entity_id: req.params.id, entity_name: toDelete?.candidate_name, details: '删除简历' });
+        (0, aggregate_1.clearAggregateCache)(); // 清除聚合缓存
         res.json({ success: true, message: '简历已删除' });
     }
     catch (error) {

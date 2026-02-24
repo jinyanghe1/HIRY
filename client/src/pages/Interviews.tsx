@@ -22,7 +22,9 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { interviewApi, resumeApi, transcriptionApi } from '../api'
+import { APP_ROUTES } from '../routes'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -54,6 +56,7 @@ const statusMap: Record<string, { color: string; text: string }> = {
 }
 
 export default function Interviews() {
+  const navigate = useNavigate()
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [loading, setLoading] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
@@ -245,6 +248,28 @@ export default function Interviews() {
               完成
             </Button>
           )}
+          {record.status !== 'invite_sent' && (
+            <Button
+              size="small"
+              icon={<SendOutlined />}
+              onClick={() => {
+                navigate(APP_ROUTES.EMAIL_SEND, {
+                  state: {
+                    prefilledData: {
+                      recipient_name: record.candidate_name,
+                      recipient_email: record.candidate_email,
+                      candidate_position: record.position,
+                      interview_date: dayjs(record.scheduled_at).format('YYYY-MM-DD HH:mm'),
+                      interview_duration: record.duration_minutes,
+                      zoom_join_url: record.zoom_join_url,
+                    },
+                  },
+                });
+              }}
+            >
+              发送邮件
+            </Button>
+          )}
           {record.status === 'completed' && (
             <Button
               size="small"
@@ -369,6 +394,7 @@ export default function Interviews() {
           </Upload.Dragger>
         </div>
       </Modal>
+
     </div>
   )
 }

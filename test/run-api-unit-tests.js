@@ -94,12 +94,15 @@ async function run() {
     resumes: require(path.join(root, 'server', 'dist', 'routes', 'resumes.js')).default,
     interviews: require(path.join(root, 'server', 'dist', 'routes', 'interviews.js')).default,
     transcription: require(path.join(root, 'server', 'dist', 'routes', 'transcription.js')).default,
+    search: require(path.join(root, 'server', 'dist', 'routes', 'search.js')).default,
+    aggregate: require(path.join(root, 'server', 'dist', 'routes', 'aggregate.js')).default,
     dashboard: require(path.join(root, 'server', 'dist', 'routes', 'dashboard.js')).default,
     activityLog: require(path.join(root, 'server', 'dist', 'routes', 'activityLog.js')).default,
     system: require(path.join(root, 'server', 'dist', 'routes', 'system.js')).default,
     skillTags: require(path.join(root, 'server', 'dist', 'routes', 'skillTags.js')).default,
     evaluations: require(path.join(root, 'server', 'dist', 'routes', 'evaluations.js')).default,
     emailTemplates: require(path.join(root, 'server', 'dist', 'routes', 'emailTemplates.js')).default,
+    emails: require(path.join(root, 'server', 'dist', 'routes', 'emails.js')).default,
     jobDescriptions: require(path.join(root, 'server', 'dist', 'routes', 'jobDescriptions.js')).default,
   };
 
@@ -117,6 +120,7 @@ async function run() {
     batchJob1: '',
     jd1: '',
     jd2: '',
+    highLoadResumeIds: [],
   };
 
   // 准备基础数据
@@ -210,6 +214,11 @@ async function run() {
     }
   }
 
+  async function runConcurrent(times, worker) {
+    const tasks = Array.from({ length: times }, (_, index) => worker(index));
+    return Promise.all(tasks);
+  }
+
   // config
   await runCase('config.get', async () => {
     const res = await callRoute(routers.config, 'get', '/');
@@ -272,6 +281,15 @@ async function run() {
     return { statusCode: res.statusCode };
   });
 
+  await runCase('config.putDeepseek.missingKey', async () => {
+    const res = await callRoute(routers.config, 'put', '/deepseek', {
+      body: { model: 'deepseek-chat' },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('config.putWhisper', async () => {
     const res = await callRoute(routers.config, 'put', '/whisper', {
       body: { apiKey: 'sk-mock-openai', baseUrl: 'https://api.openai.com/v1' },
@@ -300,6 +318,50 @@ async function run() {
     return { statusCode: res.statusCode, success: res.body.success, message: res.body.message };
   });
 
+  // Zoom OAuth routes
+  await runCase('config.zoomOAuthUrl', async () => {
+    const res = await callRoute(routers.config, 'get', '/zoom/oauth-url', {
+      query: { clientId: 'test_cid', redirectUri: 'http://localhost:3000/callback' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.url.includes('zoom.us/oauth/authorize'));
+    return { statusCode: res.statusCode, url: res.body.data.url.substring(0, 50) + '...' };
+  });
+
+  await runCase('config.zoomOAuthUrl.missingParams', async () => {
+    const res = await callRoute(routers.config, 'get', '/zoom/oauth-url', { query: {} });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('config.zoomExchangeToken', async () => {
+    // 缺少 code 应返回 400
+    const res = await callRoute(routers.config, 'post', '/zoom/exchange-token', {
+      body: {},
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('config.zoomDisconnect', async () => {
+    const res = await callRoute(routers.config, 'post', '/zoom/disconnect');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('config.zoomStatus', async () => {
+    const res = await callRoute(routers.config, 'get', '/zoom/status');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok('mode' in res.body.data);
+    assert.ok('connected' in res.body.data);
+    return { statusCode: res.statusCode, data: res.body.data };
+  });
+
   // resumes
   await runCase('resumes.list', async () => {
     const res = await callRoute(routers.resumes, 'get', '/', { query: { page: '1', pageSize: '10' } });
@@ -307,6 +369,17 @@ async function run() {
     assert.equal(res.body.success, true);
     assert.ok(Array.isArray(res.body.data));
     return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('resumes.list.invalidPagination', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/', {
+      query: { page: '-9', pageSize: '999', sortBy: 'drop_table', sortOrder: 'invalid' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.pagination.page, 1);
+    assert.equal(res.body.pagination.pageSize, 100);
+    return { statusCode: res.statusCode, page: res.body.pagination.page, pageSize: res.body.pagination.pageSize };
   });
 
   await runCase('resumes.detail', async () => {
@@ -365,6 +438,32 @@ async function run() {
     return { statusCode: res.statusCode, jobId: ids.batchJob1, totalFiles: res.body.data.totalFiles };
   });
 
+  await runCase('resumes.batchUploadPdf.invalidDepartment', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '火星基地' },
+      files: [
+        {
+          originalname: 'resume-x.pdf',
+          buffer: Buffer.from('%PDF-1.4 fake-x'),
+          mimetype: 'application/pdf',
+        },
+      ],
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('resumes.batchUploadPdf.emptyFiles', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '越南' },
+      files: [],
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('resumes.jobStatus', async () => {
     const res = await callRoute(routers.resumes, 'get', '/job/:jobId/status', {
       params: { jobId: ids.batchJob1 },
@@ -373,6 +472,15 @@ async function run() {
     assert.equal(res.body.success, true);
     assert.equal(res.body.data.jobId, ids.batchJob1);
     return { statusCode: res.statusCode, status: res.body.data.status };
+  });
+
+  await runCase('resumes.jobStatus.notFound', async () => {
+    const res = await callRoute(routers.resumes, 'get', '/job/:jobId/status', {
+      params: { jobId: 'job-not-exists' },
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
   });
 
   await runCase('resumes.attachment', async () => {
@@ -419,6 +527,15 @@ async function run() {
     return { statusCode: res.statusCode, candidates: res.body.data.candidates.length };
   });
 
+  await runCase('resumes.compare.invalidCount', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/compare', {
+      body: { ids: [ids.resume1] },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('resumes.import', async () => {
     const fileData = Buffer.from(
       JSON.stringify([
@@ -440,6 +557,15 @@ async function run() {
     return { statusCode: res.statusCode, imported: res.body.data.imported };
   });
 
+  await runCase('resumes.import.unsupportedFormat', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/import', {
+      file: { originalname: 'mock.unsupported', buffer: Buffer.from('binary-data', 'utf-8') },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('resumes.delete', async () => {
     const res = await callRoute(routers.resumes, 'delete', '/:id', {
       params: { id: ids.resume2 },
@@ -453,6 +579,15 @@ async function run() {
     const res = await callRoute(routers.interviews, 'get', '/');
     assert.equal(res.statusCode, 200);
     return { statusCode: res.statusCode, total: res.body.pagination.total };
+  });
+
+  await runCase('interviews.create.missingRequired', async () => {
+    const res = await callRoute(routers.interviews, 'post', '/', {
+      body: { resumeId: ids.resume1 },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
   });
 
   await runCase('interviews.create', async () => {
@@ -491,12 +626,31 @@ async function run() {
     return { statusCode: res.statusCode };
   });
 
+  await runCase('interviews.update.emptyPayload', async () => {
+    const res = await callRoute(routers.interviews, 'put', '/:id', {
+      params: { id: ids.interview2 },
+      body: {},
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('interviews.delete', async () => {
     const res = await callRoute(routers.interviews, 'delete', '/:id', {
       params: { id: ids.interview1 },
     });
     assert.equal(res.statusCode, 200);
     return { statusCode: res.statusCode };
+  });
+
+  await runCase('interviews.delete.notFound', async () => {
+    const res = await callRoute(routers.interviews, 'delete', '/:id', {
+      params: { id: 'interview-not-found' },
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
   });
 
   // transcription
@@ -587,6 +741,69 @@ async function run() {
     });
     assert.equal(res.statusCode, 200);
     return { statusCode: res.statusCode };
+  });
+
+  // search (F12)
+  await runCase('search.query.missingQ', async () => {
+    const res = await callRoute(routers.search, 'get', '/', {
+      query: {},
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('search.suggestions.emptyPrefix', async () => {
+    const res = await callRoute(routers.search, 'get', '/suggestions', {
+      query: { prefix: '' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('search.rebuildIndex', async () => {
+    const res = await callRoute(routers.search, 'post', '/rebuild-index');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, success: true, message: res.body?.message || '' };
+  });
+
+  // aggregate (F12)
+  await runCase('aggregate.byPosition', async () => {
+    const res = await callRoute(routers.aggregate, 'get', '/by-position', {
+      query: { refresh: '1' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    assert.equal(res.body.cached, false);
+    return { statusCode: res.statusCode, count: res.body.data.length, cached: res.body.cached };
+  });
+
+  await runCase('aggregate.byPosition.cacheHit', async () => {
+    const res = await callRoute(routers.aggregate, 'get', '/by-position');
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    assert.equal(typeof res.body.cached, 'boolean');
+    return { statusCode: res.statusCode, count: res.body.data.length, cached: res.body.cached };
+  });
+
+  await runCase('aggregate.byLocation', async () => {
+    const res = await callRoute(routers.aggregate, 'get', '/by-location');
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length, cached: !!res.body.cached };
+  });
+
+  await runCase('aggregate.byAttributes.refresh', async () => {
+    const res = await callRoute(routers.aggregate, 'get', '/by-attributes', {
+      query: { refresh: '1' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.ok(Array.isArray(res.body.data));
+    assert.equal(res.body.cached, false);
+    return { statusCode: res.statusCode, count: res.body.data.length, cached: res.body.cached };
   });
 
   // dashboard / logs
@@ -692,6 +909,121 @@ async function run() {
     return { statusCode: res.statusCode };
   });
 
+  // emails (F13)
+  await runCase('emails.placeholders.list', async () => {
+    const res = await callRoute(routers.emails, 'get', '/placeholders');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('emails.placeholders.list.uniqueKeys', async () => {
+    const res = await callRoute(routers.emails, 'get', '/placeholders');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+
+    const keys = res.body.data.map((item) => item.variable_key);
+    const uniqueKeys = new Set(keys);
+    assert.equal(uniqueKeys.size, keys.length);
+    assert.ok(res.body.data.every((item) => String(item.display_name || '').trim().length > 0));
+
+    return { statusCode: res.statusCode, count: keys.length, unique: uniqueKeys.size };
+  });
+
+  await runCase('emails.placeholders.preview.missingTemplate', async () => {
+    const res = await callRoute(routers.emails, 'post', '/placeholders/preview', {
+      body: {},
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('emails.placeholders.preview', async () => {
+    const res = await callRoute(routers.emails, 'post', '/placeholders/preview', {
+      body: {
+        template_content: 'Hi {{candidate_name}}, 职位: {{position}}',
+        context: {
+          resume: { candidate_name: 'EdgeUser', position: 'Backend Engineer' },
+        },
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(String(res.body.data.rendered_content).includes('EdgeUser'));
+    return { statusCode: res.statusCode, rendered: res.body.data.rendered_content };
+  });
+
+  await runCase('emails.render.missingResumeId', async () => {
+    // resume_id 现在可选：无 resume_id 时返回 200（纯 HTML 预览模式）
+    const res = await callRoute(routers.emails, 'post', '/render', {
+      body: { content: 'Hello {{candidate_name}}' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.data.rendered_content);
+    return { statusCode: res.statusCode, rendered: res.body.data.rendered_content };
+  });
+
+  await runCase('emails.aiGenerate.unsupported', async () => {
+    // 现在支持任意 key，使用回退 prompt 生成内容
+    const res = await callRoute(routers.emails, 'post', '/ai-generate', {
+      body: { placeholder_key: 'ai:unknown' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('emails.send.missingRecipients', async () => {
+    const res = await callRoute(routers.emails, 'post', '/send', {
+      body: { subject: 'unit', content: 'unit' },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('emails.drafts.list', async () => {
+    const res = await callRoute(routers.emails, 'get', '/drafts', {
+      query: { page: '1', pageSize: '20' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data.drafts));
+    return { statusCode: res.statusCode, total: res.body.data.total };
+  });
+
+  await runCase('emails.draft.detail.invalidId', async () => {
+    const res = await callRoute(routers.emails, 'get', '/drafts/:draftId', {
+      params: { draftId: 'invalid-id' },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('emails.draft.send.notFound', async () => {
+    const res = await callRoute(routers.emails, 'post', '/drafts/:draftId/send', {
+      params: { draftId: '999999' },
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('emails.sent.list', async () => {
+    const res = await callRoute(routers.emails, 'get', '/sent', {
+      query: { page: '1', pageSize: '10' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data.logs));
+    return { statusCode: res.statusCode, total: res.body.data.total };
+  });
+
   // email templates
   await runCase('emailTemplates.list', async () => {
     const res = await callRoute(routers.emailTemplates, 'get', '/');
@@ -740,6 +1072,55 @@ async function run() {
     return { statusCode: res.statusCode, id: ids.template1 };
   });
 
+  await runCase('emailTemplates.create.withBuilderConfig', async () => {
+    const builderConfig = [
+      {
+        id: 'comp-1',
+        type: 'paragraph',
+        content: '您好，{{candidate_name}}',
+        properties: { fontSize: 14, color: '#333333' },
+      },
+    ];
+    const placeholdersRequired = ['candidate_name'];
+
+    const createRes = await callRoute(routers.emailTemplates, 'post', '/', {
+      body: {
+        templateType: 'interview_invite',
+        name: 'UnitBuilderConfig',
+        subject: '面试通知 - {{position}}',
+        htmlContent: '<p>fallback html</p>',
+        variables: ['candidate_name', 'position'],
+        builder_config: builderConfig,
+        placeholders_required: placeholdersRequired,
+        isActive: false,
+      },
+    });
+
+    assert.equal(createRes.statusCode, 200);
+    const createdId = Number(createRes.body.data.id);
+    assert.ok(createdId > 0);
+
+    const dbRow = db.prepare('SELECT builder_config, placeholders_required FROM email_templates WHERE id = ?').get(createdId);
+    assert.ok(dbRow);
+
+    const storedBuilderConfig = JSON.parse(dbRow.builder_config || '[]');
+    const storedPlaceholdersRequired = JSON.parse(dbRow.placeholders_required || '[]');
+    assert.ok(Array.isArray(storedBuilderConfig));
+    assert.equal(storedBuilderConfig.length, 1);
+    assert.equal(storedBuilderConfig[0].id, 'comp-1');
+    assert.deepEqual(storedPlaceholdersRequired, placeholdersRequired);
+
+    const listRes = await callRoute(routers.emailTemplates, 'get', '/');
+    assert.equal(listRes.statusCode, 200);
+    const created = (listRes.body.data || []).find((item) => item.id === createdId);
+    assert.ok(created);
+    assert.ok(Array.isArray(created.builder_config));
+    assert.equal(created.builder_config.length, 1);
+    assert.deepEqual(created.placeholders_required, placeholdersRequired);
+
+    return { statusCode: createRes.statusCode, id: createdId, builderConfigCount: created.builder_config.length };
+  });
+
   await runCase('emailTemplates.update', async () => {
     const res = await callRoute(routers.emailTemplates, 'put', '/:id', {
       params: { id: String(ids.template1) },
@@ -764,6 +1145,18 @@ async function run() {
     return { statusCode: res.statusCode, id: ids.jd1 };
   });
 
+  await runCase('jobDescriptions.create.emptyContent', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'post', '/', {
+      body: {
+        title: '空内容JD',
+        content: '   ',
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('jobDescriptions.import', async () => {
     const res = await callRoute(routers.jobDescriptions, 'post', '/import', {
       files: [
@@ -779,6 +1172,15 @@ async function run() {
     assert.ok(res.body.data.imported >= 1);
     ids.jd2 = (res.body.data.ids && res.body.data.ids[0]) || '';
     return { statusCode: res.statusCode, imported: res.body.data.imported };
+  });
+
+  await runCase('jobDescriptions.import.noFiles', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'post', '/import', {
+      files: [],
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
   });
 
   await runCase('jobDescriptions.list', async () => {
@@ -813,6 +1215,19 @@ async function run() {
     return { statusCode: res.statusCode };
   });
 
+  await runCase('jobDescriptions.update.emptyContent', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'put', '/:id', {
+      params: { id: ids.jd1 },
+      body: {
+        title: '高级前端工程师JD',
+        content: '   ',
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('jobDescriptions.matches', async () => {
     const res = await callRoute(routers.jobDescriptions, 'get', '/:id/matches', {
       params: { id: ids.jd1 },
@@ -824,6 +1239,16 @@ async function run() {
     return { statusCode: res.statusCode, count: res.body.data.length };
   });
 
+  await runCase('jobDescriptions.matches.notFound', async () => {
+    const res = await callRoute(routers.jobDescriptions, 'get', '/:id/matches', {
+      params: { id: 'jd-not-found' },
+      query: { limit: '10' },
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('jobDescriptions.delete', async () => {
     const res = await callRoute(routers.jobDescriptions, 'delete', '/:id', {
       params: { id: ids.jd1 },
@@ -831,6 +1256,105 @@ async function run() {
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.success, true);
     return { statusCode: res.statusCode };
+  });
+
+  // high access / concurrency
+  await runCase('load.resumes.list.concurrent50', async () => {
+    const startedAt = Date.now();
+    const responses = await runConcurrent(50, () =>
+      callRoute(routers.resumes, 'get', '/', {
+        query: { page: '1', pageSize: '20' },
+      })
+    );
+    assert.equal(responses.length, 50);
+    assert.ok(responses.every((res) => res.statusCode === 200 && res.body.success === true));
+    return { requests: responses.length, elapsedMs: Date.now() - startedAt };
+  });
+
+  await runCase('load.resumes.status.concurrent20', async () => {
+    const toCreate = Array.from({ length: 20 }, (_, index) => {
+      return {
+        id: `load-resume-${index + 1}-${Date.now()}`,
+        name: `并发候选人-${index + 1}`,
+        status: index % 2 === 0 ? 'reviewed' : 'shortlisted',
+      };
+    });
+
+    const insertStmt = db.prepare(`
+      INSERT INTO resumes (
+        id, candidate_name, email, phone, position, salary_min, salary_max, experience_years,
+        skills, education, raw_content, status, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    `);
+
+    const insertTx = db.transaction((rows) => {
+      for (const row of rows) {
+        insertStmt.run(
+          row.id,
+          row.name,
+          `${row.id}@example.com`,
+          '',
+          '并发测试工程师',
+          10000,
+          20000,
+          2,
+          JSON.stringify(['JS']),
+          '本科',
+          '并发测试数据'
+        );
+      }
+    });
+    insertTx(toCreate);
+    ids.highLoadResumeIds = toCreate.map((row) => row.id);
+
+    const responses = await Promise.all(
+      toCreate.map((row) =>
+        callRoute(routers.resumes, 'patch', '/:id/status', {
+          params: { id: row.id },
+          body: { status: row.status },
+        })
+      )
+    );
+
+    assert.equal(responses.length, 20);
+    assert.ok(responses.every((res) => res.statusCode === 200));
+
+    const rows = db.prepare(`
+      SELECT id, status FROM resumes
+      WHERE id IN (${ids.highLoadResumeIds.map(() => '?').join(',')})
+    `).all(...ids.highLoadResumeIds);
+
+    const statusMap = new Map(rows.map((row) => [row.id, row.status]));
+    assert.equal(rows.length, 20);
+    for (const row of toCreate) {
+      assert.equal(statusMap.get(row.id), row.status);
+    }
+
+    return { requests: responses.length, updated: rows.length };
+  });
+
+  await runCase('load.jobDescriptions.list.concurrent30', async () => {
+    const startedAt = Date.now();
+    const responses = await runConcurrent(30, () =>
+      callRoute(routers.jobDescriptions, 'get', '/', {
+        query: { page: '1', pageSize: '20' },
+      })
+    );
+    assert.equal(responses.length, 30);
+    assert.ok(responses.every((res) => res.statusCode === 200 && res.body.success === true));
+    return { requests: responses.length, elapsedMs: Date.now() - startedAt };
+  });
+
+  await runCase('load.activity.logs.concurrent30', async () => {
+    const startedAt = Date.now();
+    const responses = await runConcurrent(30, () =>
+      callRoute(routers.activityLog, 'get', '/', {
+        query: { page: '1', pageSize: '10' },
+      })
+    );
+    assert.equal(responses.length, 30);
+    assert.ok(responses.every((res) => res.statusCode === 200));
+    return { requests: responses.length, elapsedMs: Date.now() - startedAt };
   });
 
   // 覆盖检查

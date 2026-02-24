@@ -2,3 +2,148 @@
 {"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:07:21"}
 {"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:28"}
 {"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-21 23:24:30"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量摘要失败","service":"hiry","timestamp":"2026-02-23 14:06:30"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:33"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:42"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:43"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:44"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:53"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:54"}
+{"error":"datatype mismatch","level":"error","message":"创建面试失败","service":"hiry","timestamp":"2026-02-23 15:27:57"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:06:44"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 16:06:45"}
+{"error":"Unexpected token '张', \"张三是一位...\" is not valid JSON","level":"error","message":"获取占位符失败","service":"hiry","timestamp":"2026-02-23 16:29:04"}
+{"error":"Unexpected token '张', \"张三是一位...\" is not valid JSON","level":"error","message":"获取占位符列表失败","service":"hiry","timestamp":"2026-02-23 16:29:04"}
+{"error":"Unexpected token '张', \"张三是一位...\" is not valid JSON","level":"error","message":"获取占位符失败","service":"hiry","timestamp":"2026-02-23 16:32:26"}
+{"error":"Unexpected token '张', \"张三是一位...\" is not valid JSON","level":"error","message":"获取占位符列表失败","service":"hiry","timestamp":"2026-02-23 16:32:26"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 19:08:10"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 19:08:11"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 19:11:26"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-23 20:55:22"}
+{"error":"datatype mismatch","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-23 22:32:49"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_001.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_002.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_003.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_004.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_005.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_006.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_007.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_008.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_009.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_010.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_011.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_012.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_013.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_014.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_015.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_016.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_017.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_018.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_019.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_020.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_021.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_022.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_023.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_024.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_025.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_026.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_027.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_028.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_029.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_030.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_031.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_032.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_033.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_034.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_035.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_036.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_037.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_038.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_039.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_040.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_041.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_042.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_043.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_044.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_045.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_046.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_047.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_048.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_049.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_050.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_051.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_052.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_053.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_054.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_055.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_056.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_057.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_058.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_059.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_060.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_061.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_062.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_063.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_064.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_065.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_066.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_067.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_068.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_069.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_070.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_071.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_072.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_073.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_074.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_075.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_076.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_077.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_078.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_079.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_080.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_081.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_082.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_083.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_084.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_085.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_086.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_087.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_088.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_089.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_090.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_091.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_092.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_093.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_094.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_095.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_096.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_097.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_098.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_099.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"处理文件失败: resume_100.pdf","service":"hiry","timestamp":"2026-02-24 11:42:29"}
+{"error":"datatype mismatch","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-24 11:44:37"}
+{"error":"datatype mismatch","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-24 11:44:37"}
+{"error":"table resumes_fts has no column named resume_id","level":"error","message":"FTS5索引重建失败","service":"hiry","timestamp":"2026-02-24 11:46:35"}
+{"error":"table resumes_fts has no column named resume_id","level":"error","message":"重建FTS索引失败","service":"hiry","timestamp":"2026-02-24 11:46:35"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量AI摘要失败","service":"hiry","timestamp":"2026-02-24 11:57:57"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量AI摘要失败","service":"hiry","timestamp":"2026-02-24 11:57:57"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量AI摘要失败","service":"hiry","timestamp":"2026-02-24 11:57:58"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量AI摘要失败","service":"hiry","timestamp":"2026-02-24 11:57:58"}
+{"error":"Unexpected token '`', \"```json\n{\n\"... is not valid JSON","level":"error","message":"批量AI摘要失败","service":"hiry","timestamp":"2026-02-24 11:57:59"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 13:49:52"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 13:49:52"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 13:49:53"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 13:49:53"}
+{"error":"Request failed with status code 404","level":"error","message":"[createZoomMeeting] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 13:50:26"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:33:14"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:33:14"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:33:15"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:33:15"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:33:17"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 14:33:17"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:35:17"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"邮件发送失败: chenxl@example.com","service":"hiry","timestamp":"2026-02-24 14:35:17"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:35:24"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"邮件发送失败: michael.chen@example.com","service":"hiry","timestamp":"2026-02-24 14:35:24"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"[sendEmail] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:35:32"}
+{"error":"C04CFBF001000000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:85:\n","level":"error","message":"邮件发送失败: huanglh@example.com","service":"hiry","timestamp":"2026-02-24 14:35:32"}

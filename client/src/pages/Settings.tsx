@@ -1,31 +1,36 @@
 import {
-    AudioOutlined,
-    CheckCircleOutlined, CloseCircleOutlined,
-    EditOutlined,
-    MailOutlined,
-    RobotOutlined,
-    ThunderboltOutlined,
-    UploadOutlined,
-    VideoCameraOutlined,
+  AudioOutlined,
+  CheckCircleOutlined, CloseCircleOutlined,
+  DisconnectOutlined,
+  EditOutlined,
+  LinkOutlined,
+  MailOutlined,
+  RobotOutlined,
+  ThunderboltOutlined,
+  UploadOutlined,
+  VideoCameraOutlined,
 } from '@ant-design/icons'
 import {
-    Alert,
-    Button,
-    Card,
-    Col,
-    Form, Input, InputNumber,
-    Modal,
-    Row,
-    Space,
-    Switch,
-    Table,
-    Tag,
-    Upload,
-    Typography, message
+  Alert,
+  Button,
+  Card,
+  Col,
+  Form, Input, InputNumber,
+  Modal,
+  Radio,
+  Row,
+  Space,
+  Switch,
+  Table,
+  Tag,
+  Typography,
+  Upload,
+  message
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { useEffect, useState } from 'react'
 import { configApi, emailTemplateApi } from '../api'
+import { APP_ROUTES } from '../routes'
 import { useAppStore } from '../store'
 
 const { Title, Text, Paragraph } = Typography
@@ -55,6 +60,14 @@ export default function Settings() {
   const [anythingllmTesting, setAnythingLLMTesting] = useState(false)
   const [emailStatus, setEmailStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [zoomStatus, setZoomStatus] = useState<'idle' | 'success' | 'error'>('idle')
+  const [zoomMode, setZoomMode] = useState<'s2s' | 'oauth'>('s2s')
+  const [zoomOAuthStatus, setZoomOAuthStatus] = useState<{
+    mode: 's2s' | 'oauth' | null
+    connected: boolean
+    email?: string
+    expiresAt?: number
+  }>({ mode: null, connected: false })
+  const [zoomDisconnecting, setZoomDisconnecting] = useState(false)
   const [templates, setTemplates] = useState<EmailTemplateItem[]>([])
   const [templateLoading, setTemplateLoading] = useState(false)
   const [templateModalOpen, setTemplateModalOpen] = useState(false)
@@ -79,6 +92,20 @@ export default function Settings() {
 
       if (data.email) emailForm.setFieldsValue(data.email)
       if (data.zoom) zoomForm.setFieldsValue(data.zoom)
+      if (data.zoom_oauth_status) {
+        setZoomOAuthStatus(data.zoom_oauth_status)
+        if (data.zoom_oauth_status.mode) {
+          setZoomMode(data.zoom_oauth_status.mode)
+        }
+      }
+      if (data.zoom_oauth) {
+        // OAuth 模式下填充表单
+        zoomForm.setFieldsValue({
+          clientId: data.zoom_oauth.clientId,
+          clientSecret: data.zoom_oauth.clientSecret,
+          redirectUri: data.zoom_oauth.redirectUri,
+        })
+      }
       if (data.deepseek) deepseekForm.setFieldsValue(data.deepseek)
       if (data.whisper) whisperForm.setFieldsValue(data.whisper)
       if (data.anythingllm) anythingllmForm.setFieldsValue(data.anythingllm)
@@ -182,7 +209,7 @@ export default function Settings() {
   const saveZoom = async () => {
     try {
       const values = await zoomForm.validateFields()
-      await configApi.updateZoom(values)
+      await configApi.updateZoom({ ...values, mode: zoomMode })
       message.success('Zoom 配置已保存')
       const s = useAppStore.getState()
       setConfigStatus(s.hasEmailConfig, true, s.hasDeepSeekConfig, s.hasWhisperConfig, s.hasAnythingLLMConfig)
@@ -199,6 +226,43 @@ export default function Settings() {
       else { setZoomStatus('error'); message.error(res.message) }
     } catch (err: any) { setZoomStatus('error'); message.error(err.message) }
     finally { setZoomTesting(false) }
+  }
+
+  const connectZoomOAuth = async () => {
+    try {
+      const values = await zoomForm.validateFields(['clientId', 'clientSecret'])
+      const redirectUri = "https://zoom.us//oauth/authorize?response_type=code&client_id=zKYwk6VYSYOS8eAiZkwkNg&redirect_uri=http://localhost:5173/settings/zoom/callback"
+
+      // 先保存配置到后端（含 clientId/clientSecret/redirectUri）
+      // 回调时服务端直接从 DB 读取，不经过前端传递
+      
+
+      // 获取授权 URL 并跳转
+      
+      window.location.href = redirectUri
+      await configApi.updateZoom({
+        mode: 'oauth',
+        clientId: values.clientId,
+        clientSecret: values.clientSecret,
+        redirectUri,
+      })
+    } catch (err: any) {
+      if (err.message) message.error(err.message)
+    }
+  }
+
+  const disconnectZoom = async () => {
+    setZoomDisconnecting(true)
+    try {
+      await configApi.disconnectZoom()
+      message.success('Zoom 连接已断开')
+      setZoomOAuthStatus({ mode: null, connected: false })
+      setZoomStatus('idle')
+    } catch (err: any) {
+      message.error(err.message || '断开失败')
+    } finally {
+      setZoomDisconnecting(false)
+    }
   }
 
   const saveDeepSeek = async () => {
@@ -394,41 +458,113 @@ export default function Settings() {
           <Space>
             <VideoCameraOutlined style={{ color: '#2D8CFF' }} />
             <span>Zoom 配置 (面试会议)</span>
-            {zoomStatus === 'success' && <Tag color="success" icon={<CheckCircleOutlined />}>已连接</Tag>}
+            {zoomOAuthStatus.connected && <Tag color="success" icon={<CheckCircleOutlined />}>已连接</Tag>}
+            {zoomStatus === 'success' && !zoomOAuthStatus.connected && <Tag color="success" icon={<CheckCircleOutlined />}>已连接</Tag>}
             {zoomStatus === 'error' && <Tag color="error" icon={<CloseCircleOutlined />}>连接失败</Tag>}
           </Space>
         }
       >
         <Paragraph type="secondary" className="mb-4">
-          配置 Zoom Server-to-Server OAuth 应用，HIRY 将自动为每场面试创建带时间戳的 Zoom 会议邀请。
+          配置 Zoom 应用以自动创建面试会议。支持两种模式：
+          <strong>OAuth 授权</strong>（推荐，一键授权）或 <strong>Server-to-Server</strong>（手动填写凭据）。
           <a href="https://marketplace.zoom.us/" target="_blank" rel="noopener noreferrer" className="ml-1">
             前往 Zoom Marketplace →
           </a>
         </Paragraph>
-        <Form form={zoomForm} layout="vertical">
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="accountId" label="Account ID" rules={[{ required: true }]}>
-                <Input placeholder="Zoom Account ID" />
-              </Form.Item>
-              <Form.Item name="clientId" label="Client ID" rules={[{ required: true }]}>
-                <Input placeholder="OAuth Client ID" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="clientSecret" label="Client Secret" rules={[{ required: true }]}>
-                <Input.Password placeholder="OAuth Client Secret" />
-              </Form.Item>
-              <Form.Item name="userId" label="User ID" initialValue="me">
-                <Input placeholder="邮箱或 'me'" />
-              </Form.Item>
-            </Col>
-          </Row>
-          <div className="flex justify-end gap-2 mt-2">
-            <Button onClick={testZoom} loading={zoomTesting}>测试连接</Button>
-            <Button type="primary" onClick={saveZoom}>保存配置</Button>
-          </div>
-        </Form>
+
+        <div className="mb-4">
+          <Text strong className="mr-3">连接模式：</Text>
+          <Radio.Group value={zoomMode} onChange={(e) => setZoomMode(e.target.value)}>
+            <Radio.Button value="oauth">OAuth 授权（推荐）</Radio.Button>
+            <Radio.Button value="s2s">Server-to-Server</Radio.Button>
+          </Radio.Group>
+        </div>
+
+        {zoomMode === 'oauth' ? (
+          <>
+            {/* OAuth 模式 */}
+            {zoomOAuthStatus.mode === 'oauth' && zoomOAuthStatus.connected ? (
+              <div className="p-4 bg-green-50 rounded-lg mb-4">
+                <Space direction="vertical">
+                  <Space>
+                    <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 18 }} />
+                    <Text strong>Zoom 已连接</Text>
+                  </Space>
+                  {zoomOAuthStatus.email && <Text>账号: {zoomOAuthStatus.email}</Text>}
+                  {zoomOAuthStatus.expiresAt && (
+                    <Text type="secondary">
+                      Token 过期时间: {new Date(zoomOAuthStatus.expiresAt).toLocaleString('zh-CN')}
+                      （系统将自动刷新）
+                    </Text>
+                  )}
+                  <Space className="mt-2">
+                    <Button onClick={testZoom} loading={zoomTesting}>测试连接</Button>
+                    <Button danger icon={<DisconnectOutlined />} onClick={disconnectZoom} loading={zoomDisconnecting}>
+                      断开连接
+                    </Button>
+                  </Space>
+                </Space>
+              </div>
+            ) : (
+              <Form form={zoomForm} layout="vertical">
+                <Row gutter={16}>
+                  <Col span={12}>
+                    <Form.Item name="clientId" label="Client ID" rules={[{ required: true, message: '请输入 Client ID' }]}>
+                      <Input placeholder="Zoom OAuth App Client ID" />
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item name="clientSecret" label="Client Secret" rules={[{ required: true, message: '请输入 Client Secret' }]}>
+                      <Input.Password placeholder="Zoom OAuth App Client Secret" />
+                    </Form.Item>
+                  </Col>
+                </Row>
+                <Alert
+                  type="info"
+                  showIcon
+                  className="mb-4"
+                  message="OAuth 重定向 URI"
+                  description={
+                    <Text copyable>{`${window.location.origin}${APP_ROUTES.ZOOM_CALLBACK}`}</Text>
+                  }
+                />
+                <div className="flex justify-end">
+                  <Button type="primary" icon={<LinkOutlined />} onClick={connectZoomOAuth}>
+                    Connect Zoom
+                  </Button>
+                </div>
+              </Form>
+            )}
+          </>
+        ) : (
+          <>
+            {/* S2S 模式 */}
+            <Form form={zoomForm} layout="vertical">
+              <Row gutter={16}>
+                <Col span={12}>
+                  <Form.Item name="accountId" label="Account ID" rules={[{ required: true }]}>
+                    <Input placeholder="Zoom Account ID" />
+                  </Form.Item>
+                  <Form.Item name="clientId" label="Client ID" rules={[{ required: true }]}>
+                    <Input placeholder="OAuth Client ID" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="clientSecret" label="Client Secret" rules={[{ required: true }]}>
+                    <Input.Password placeholder="OAuth Client Secret" />
+                  </Form.Item>
+                  <Form.Item name="userId" label="Host Email (User ID)" initialValue="me">
+                    <Input placeholder="建议填写主持人邮箱 (如 hr@company.com)" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <div className="flex justify-end gap-2 mt-2">
+                <Button onClick={testZoom} loading={zoomTesting}>测试连接</Button>
+                <Button type="primary" onClick={saveZoom}>保存配置</Button>
+              </div>
+            </Form>
+          </>
+        )}
       </Card>
 
       {/* DeepSeek 配置 */}

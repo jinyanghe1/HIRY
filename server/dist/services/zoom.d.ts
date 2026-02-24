@@ -1,6 +1,7 @@
 /**
  * Zoom 服务 - 自动创建会议
- * 使用 Server-to-Server OAuth
+ * 支持 Server-to-Server OAuth 和 标准 OAuth 两种模式
+ * Token 管理统一由 zoom-oauth.ts 负责
  */
 /**
  * 测试 Zoom 连接

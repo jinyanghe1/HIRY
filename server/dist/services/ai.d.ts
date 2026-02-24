@@ -2,6 +2,13 @@
  * AI 服务 - DeepSeek 简历摘要 & 面试纪要
  * 支持批量并发、熔断降级和指数退避重试
  */
+export interface DeepSeekRuntimeConfig {
+    apiKey: string;
+    model: string;
+    baseUrl: string;
+    source: 'db' | 'env';
+}
+export declare function resolveDeepSeekRuntimeConfig(): DeepSeekRuntimeConfig | null;
 /**
  * AI 生成简历摘要
  */
@@ -24,4 +31,17 @@ export declare function batchSummarize(resumeIds: string[], concurrency?: number
  * AI 生成面试纪要
  */
 export declare function generateInterviewSummary(transcript: string): Promise<string>;
+export interface JdAiResult {
+    ai_description: string;
+    keywords: string[];
+    required_skills: string[];
+    preferred_skills: string[];
+    min_experience_years: number;
+    max_experience_years: number;
+    salary_min: number;
+    salary_max: number;
+    location: string;
+    department: string;
+}
+export declare function generateJobDescriptionFromContent(content: string, title?: string): Promise<JdAiResult>;
 //# sourceMappingURL=ai.d.ts.map

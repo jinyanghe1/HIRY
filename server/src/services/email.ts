@@ -185,7 +185,7 @@ async function _fetchEmails(config: EmailConfig): Promise<number> {
 /**
  * 处理单封邮件
  */
-async function processEmail(parsed: ParsedMail): Promise<number> {
+export async function processEmail(parsed: ParsedMail): Promise<number> {
   let count = 0;
 
   // 确保上传目录存在
@@ -383,4 +383,41 @@ export async function sendInterviewInvite(
   );
 
   logger.info(`面试邀请已发送`, { to, position });
+}
+
+/**
+ * 发送通用邮件
+ */
+export async function sendEmail(options: {
+  to: string;
+  subject: string;
+  html: string;
+  from?: string;
+}): Promise<void> {
+  const config = getEmailConfig();
+  if (!config) {
+    throw new Error('未配置邮箱信息');
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.smtpHost,
+    port: config.smtpPort,
+    secure: config.smtpTls,
+    auth: {
+      user: config.smtpUser,
+      pass: config.smtpPassword,
+    },
+  });
+
+  await withRetry(
+    () => transporter.sendMail({
+      from: options.from || config.smtpUser,
+      to: options.to,
+      subject: options.subject,
+      html: options.html,
+    }),
+    'sendEmail'
+  );
+
+  logger.info(`邮件已发送`, { to: options.to });
 }

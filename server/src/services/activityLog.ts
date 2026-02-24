@@ -3,7 +3,7 @@
  */
 import db from '../database';
 
-export type EntityType = 'resume' | 'interview' | 'transcription' | 'config' | 'system';
+export type EntityType = 'resume' | 'interview' | 'transcription' | 'config' | 'system' | 'batch_job' | 'job_description' | 'email_draft' | 'email';
 
 export interface LogEntry {
   action: string;

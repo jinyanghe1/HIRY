@@ -1,0 +1,64 @@
+appId: com.jinyanghe.hiry
+productName: HIRY
+artifactName: HIRY-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: release
+
+files:
+  - desktop/dist/**/*
+  - package.json
+
+asarUnpack:
+  - server/node_modules/**/*
+
+extraResources:
+  - from: server/dist
+    to: server/dist
+  - from: server/node_modules
+    to: server/node_modules
+  - from: client/dist
+    to: client/dist
+  - from: README.md
+    to: README.md
+  - from: TODO.md
+    to: TODO.md
+  - from: UPDATE.md
+    to: UPDATE.md
+  - from: REVIEW.md
+    to: REVIEW.md
+  - from: TESTLOG.md
+    to: TESTLOG.md
+  - from: FEATURE.md
+    to: FEATURE.md
+  - from: package-lock.json
+    to: package-lock.json
+  - from: server/package-lock.json
+    to: server/package-lock.json
+  - from: client/package-lock.json
+    to: client/package-lock.json
+  - from: DEPENDENCIES.txt
+    to: DEPENDENCIES.txt
+  - from: .env.example.desktop
+    to: .env.example.desktop
+
+publish:
+  provider: github
+  owner: jinyanghe1
+  repo: HIRY
+  releaseType: release
+  channel: latest
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.business
+
+win:
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

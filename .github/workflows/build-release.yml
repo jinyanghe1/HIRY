@@ -1,0 +1,120 @@
+name: Build & Release Desktop
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:  # 允许手动触发
+    inputs:
+      platform:
+        description: 'Platform to build'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - windows
+          - macos
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    
+    # 条件判断：仅当是 release 事件或指定构建 Windows 时执行
+    if: |
+      github.event_name == 'release' || 
+      (github.event_name == 'workflow_dispatch' && (inputs.platform == 'all' || inputs.platform == 'windows'))
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Python (Required for node-gyp)
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Visual C++ Build Tools
+        if: runner.os == 'Windows'
+        run: |
+          choco install visualstudio2019buildtools -y --params "--add Microsoft.VisualStudio.Workload.NativeDesktop"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Source Code
+        run: npm run build:desktop
+
+      - name: Generate Dependencies Report
+        run: npm run gen:deps-report
+
+      - name: Rebuild Native Modules (Windows)
+        run: npm run rebuild:native:electron
+
+      - name: Build Electron App (Windows)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --publish always
+
+      - name: Upload Build Logs on Failure
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: windows-build-logs
+          path: |
+            logs/
+            npm-debug.log
+          retention-days: 7
+
+  build-mac:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+
+    if: |
+      github.event_name == 'release' || 
+      (github.event_name == 'workflow_dispatch' && (inputs.platform == 'all' || inputs.platform == 'macos'))
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Source Code
+        run: npm run build:desktop
+
+      - name: Generate Dependencies Report
+        run: npm run gen:deps-report
+
+      - name: Rebuild Native Modules (macOS)
+        run: npm run rebuild:native:electron
+
+      - name: Build Electron App (macOS)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --mac --publish always
+
+      - name: Upload Build Logs on Failure
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: macos-build-logs
+          path: |
+            logs/
+            npm-debug.log
+          retention-days: 7
