@@ -4,6 +4,7 @@ import http from 'http';
 import path from 'path';
 
 import { app, BrowserWindow, shell } from 'electron';
+import * as dataManager from './dataManager';
 
 import { initializeUpdater } from './updater';
 
@@ -110,6 +111,7 @@ function startServer(paths: RuntimePaths, envFilePath: string): void {
     NODE_ENV: 'production',
     PORT: String(DESKTOP_SERVER_PORT),
     ENV_FILE_PATH: envFilePath,
+      DB_PATH: dataManager.getDatabasePath(),
     APP_VERSION: app.getVersion(),
     SERVER_VERSION: app.getVersion(),
     UPDATE_CHANNEL: 'latest',
@@ -178,6 +180,13 @@ function createMainWindow(): BrowserWindow {
 }
 
 async function bootstrapDesktop(): Promise<void> {
+    // 初始化数据目录结构
+    if (process.env.NODE_ENV !== 'test') {
+      dataManager.initializeDataDirectories();
+      dataManager.migrateOldDataIfNeeded();
+      console.log('[HIRY desktop] 数据目录初始化完成');
+    }
+
   const paths = resolveRuntimePaths();
   const envFilePath = ensureUserEnvFile(paths);
 

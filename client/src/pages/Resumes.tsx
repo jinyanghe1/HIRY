@@ -1,5 +1,5 @@
 import {
-    DeleteOutlined, DownloadOutlined, EyeOutlined,
+    DeleteOutlined, DownloadOutlined, EditOutlined, EyeOutlined,
     FilterOutlined,
     InboxOutlined,
     RobotOutlined,
@@ -10,6 +10,7 @@ import {
     Card,
     Col,
     Drawer,
+    Form,
     Input,
     InputNumber,
     message,
@@ -32,7 +33,7 @@ import type { ColumnsType } from 'antd/es/table'
 import type { UploadFile } from 'antd/es/upload/interface'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { resumeApi } from '../api'
+import { resumeApi, jobDescriptionApi } from '../api'
 import { APP_ROUTES } from '../routes'
 
 const { Option } = Select
@@ -51,7 +52,9 @@ interface Resume {
   education: string
   ai_summary: any
   ai_score: number
+  match_score?: number
   status: string
+  department: string
   attachment_filename: string
   created_at: string
 }
@@ -68,6 +71,7 @@ export default function Resumes() {
   const navigate = useNavigate()
   const location = useLocation()
   const [resumes, setResumes] = useState<Resume[]>([])
+  const [jds, setJds] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [fetchLoading, setFetchLoading] = useState(false)
   const [summarizeLoading, setSummarizeLoading] = useState(false)
@@ -80,6 +84,7 @@ export default function Resumes() {
     const params = new URLSearchParams(location.search)
     return {
       search: params.get('search') || '',
+      jdId: params.get('jdId') || undefined,
       status: params.get('status') || undefined,
       minExp: params.get('minExp') ? parseInt(params.get('minExp')!) : undefined,
       maxExp: params.get('maxExp') ? parseInt(params.get('maxExp')!) : undefined,
@@ -90,6 +95,13 @@ export default function Resumes() {
   const [searchInput, setSearchInput] = useState(filters.search)
   const [sorter, setSorter] = useState<any>({})
   const debounceRef = useRef<ReturnType<typeof setTimeout>>()
+
+  // 加载 JDs
+  useEffect(() => {
+    jobDescriptionApi.getList({ pageSize: 100 }).then((res: any) => {
+      setJds(res.data || [])
+    }).catch(console.error)
+  }, [])
 
   // 高级筛选抽屉
   const [advancedFilterOpen, setAdvancedFilterOpen] = useState(false)
@@ -116,11 +128,59 @@ export default function Resumes() {
   const [importFileList, setImportFileList] = useState<UploadFile[]>([])
   const [pdfDepartment, setPdfDepartment] = useState('')
 
+  // F23: 编辑基本信息
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [editLoading, setEditLoading] = useState(false)
+  const [editingResume, setEditingResume] = useState<Resume | null>(null)
+  const [editForm] = Form.useForm()
+
+  const handleEditOpen = (record: Resume) => {
+    setEditingResume(record)
+    editForm.setFieldsValue({
+      candidate_name: record.candidate_name,
+      email: record.email,
+      phone: record.phone,
+      position: record.position,
+      department: record.department,
+      education: record.education,
+      experience_years: record.experience_years,
+      salary_min: record.salary_min,
+      salary_max: record.salary_max,
+    })
+    setEditModalOpen(true)
+  }
+
+  const handleEditSave = async () => {
+    try {
+      const values = await editForm.validateFields()
+      setEditLoading(true)
+      const res: any = await resumeApi.updateBasicInfo(editingResume!.id, values)
+      const synced = res?.data?.syncedInterviews || 0
+      message.success(
+        synced > 0
+          ? `基本信息已更新，已同步 ${synced} 条面试记录`
+          : '基本信息已更新'
+      )
+      setEditModalOpen(false)
+      setEditingResume(null)
+      // 局部更新 state，避免丢失分页/筛选
+      setResumes(prev =>
+        prev.map(r => r.id === editingResume!.id ? { ...r, ...values } : r)
+      )
+    } catch (err: any) {
+      if (err?.errorFields) return // 表单校验失败，antd 已提示
+      message.error(err.message || '更新失败')
+    } finally {
+      setEditLoading(false)
+    }
+  }
+
   // 监听 URL 变化同步 filters
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const newFilters = {
       search: params.get('search') || '',
+      jdId: params.get('jdId') || undefined,
       status: params.get('status') || undefined,
       minExp: params.get('minExp') ? parseInt(params.get('minExp')!) : undefined,
       maxExp: params.get('maxExp') ? parseInt(params.get('maxExp')!) : undefined,
@@ -249,6 +309,28 @@ export default function Resumes() {
     }
   }
 
+  const handleBatchDelete = () => {
+    if (selectedRowKeys.length === 0) return
+
+    Modal.confirm({
+      title: '确认批量删除？',
+      content: `此操作将永久删除选中的 ${selectedRowKeys.length} 份简历，无法恢复。`,
+      okText: '确认删除',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await resumeApi.batchDelete(selectedRowKeys)
+          message.success('批量删除成功')
+          setSelectedRowKeys([])
+          loadResumes()
+        } catch (err: any) {
+          message.error(err.message)
+        }
+      },
+    })
+  }
+
   const handleExportExcel = async () => {
     setExportLoading(true)
     try {
@@ -324,6 +406,13 @@ export default function Resumes() {
     setImportLoading(true)
     try {
       if (importFormat === 'pdf') {
+        if (import.meta.env.DEV) {
+          console.log('[Batch PDF Debug] Uploading files:', {
+            count: files.length,
+            names: files.map(f => f.name),
+            department: pdfDepartment,
+          })
+        }
         const res: any = await resumeApi.batchUploadPdf(files, pdfDepartment)
         const jobId = res?.data?.jobId ? `，任务ID: ${res.data.jobId}` : ''
         message.success(`${res.message || 'PDF 批处理任务已创建'}${jobId}`)
@@ -394,6 +483,12 @@ export default function Resumes() {
       render: (text) => text || '-',
     },
     {
+      title: '地区',
+      dataIndex: 'department',
+      width: 100,
+      render: (text) => text || '-',
+    },
+    {
       title: '工作经验',
       dataIndex: 'experience_years',
       width: 100,
@@ -445,6 +540,26 @@ export default function Resumes() {
         )
       },
     },
+    ...(filters.jdId ? [{
+      title: 'JD 匹配度',
+      dataIndex: 'match_score',
+      width: 110,
+      sorter: true,
+      render: (score: number) => {
+        if (score === undefined || score === null) return '-'
+        const color = score >= 70 ? '#10B981' : score >= 40 ? '#F59E0B' : '#EF4444'
+        return (
+          <Tooltip title={`JD 匹配分数: ${Number(score).toFixed(1)}`}>
+            <Progress
+              percent={Math.round(score)}
+              size="small"
+              strokeColor={color}
+              format={(p) => `${p}`}
+            />
+          </Tooltip>
+        )
+      },
+    }] : []),
     {
       title: '状态',
       dataIndex: 'status',
@@ -466,6 +581,14 @@ export default function Resumes() {
               size="small"
               icon={<EyeOutlined />}
               onClick={() => navigate(APP_ROUTES.RESUME_DETAIL(record.id))}
+            />
+          </Tooltip>
+          <Tooltip title="编辑信息">
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => handleEditOpen(record)}
             />
           </Tooltip>
           <Select
@@ -508,6 +631,25 @@ export default function Resumes() {
               }}
             />
             <Select
+              placeholder="按 JD 筛选匹配"
+              value={filters.jdId}
+              onChange={(v) => {
+                updateFiltersAndUrl({ ...filters, jdId: v })
+                setPagination(p => ({ ...p, current: 1 }))
+              }}
+              style={{ width: 200 }}
+              allowClear
+              optionFilterProp="children"
+              showSearch
+              filterOption={(input, option) =>
+                (option?.children as unknown as string).toLowerCase().includes(input.toLowerCase())
+              }
+            >
+              {jds.map((jd: any) => (
+                <Option key={jd.id} value={jd.id}>{jd.title}</Option>
+              ))}
+            </Select>
+            <Select
               placeholder="状态筛选"
               value={filters.status}
               onChange={(v) => {
@@ -531,6 +673,14 @@ export default function Resumes() {
             </Tooltip>
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              onClick={handleBatchDelete}
+              disabled={selectedRowKeys.length === 0}
+            >
+              删除 {selectedRowKeys.length > 0 ? `(${selectedRowKeys.length})` : ''}
+            </Button>
             <Button
               icon={<DownloadOutlined />}
               onClick={handleExportExcel}
@@ -714,11 +864,25 @@ export default function Resumes() {
                       value={pdfDepartment}
                       onChange={setPdfDepartment}
                       style={{ width: '100%', marginTop: 8 }}
+                      showSearch
+                      placeholder="选择或搜索地区"
+                      optionFilterProp="children"
+                      filterOption={(input, option) =>
+                        (option?.children as unknown as string).toLowerCase().includes(input.toLowerCase())
+                      }
                     >
                       <Option value="">未指定</Option>
                       <Option value="中国大陆">中国大陆</Option>
+                      <Option value="香港">香港</Option>
+                      <Option value="台湾">台湾</Option>
                       <Option value="新加坡">新加坡</Option>
                       <Option value="越南">越南</Option>
+                      <Option value="马来西亚">马来西亚</Option>
+                      <Option value="泰国">泰国</Option>
+                      <Option value="印度尼西亚">印度尼西亚</Option>
+                      <Option value="菲律宾">菲律宾</Option>
+                      <Option value="日本">日本</Option>
+                      <Option value="韩国">韩国</Option>
                     </Select>
                   </div>
                   <Upload.Dragger
@@ -812,7 +976,7 @@ export default function Resumes() {
                 <Statistic title="分析失败" value={batchResults.failed.length} valueStyle={{ color: '#EF4444' }} />
               </Card>
             </div>
-            
+
             {batchResults.succeeded.length > 0 && (
               <div className="space-y-2">
                 <Title level={5}>成功列表</Title>
@@ -832,7 +996,7 @@ export default function Resumes() {
                 })}
               </div>
             )}
-            
+
             {batchResults.failed.length > 0 && (
               <div className="space-y-2">
                 <Title level={5} type="danger">失败列表</Title>
@@ -846,6 +1010,114 @@ export default function Resumes() {
             )}
           </div>
         )}
+      </Modal>
+
+      {/* F23: 编辑基本信息弹窗 */}
+      <Modal
+        title={<><EditOutlined className="mr-2" />编辑基本信息</>}
+        open={editModalOpen}
+        onCancel={() => { setEditModalOpen(false); setEditingResume(null) }}
+        onOk={handleEditSave}
+        okText="保存"
+        confirmLoading={editLoading}
+        width={640}
+        destroyOnClose
+      >
+        <Form form={editForm} layout="vertical" className="mt-4">
+          <Title level={5} style={{ marginBottom: 16 }}>基础信息</Title>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="candidate_name"
+                label="姓名"
+                rules={[
+                  { required: true, message: '请输入姓名' },
+                  { whitespace: true, message: '姓名不能为纯空格' },
+                ]}
+              >
+                <Input placeholder="候选人姓名" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="email"
+                label="邮箱"
+                rules={[
+                  { type: 'email', message: '请输入合法的邮箱地址' },
+                ]}
+              >
+                <Input placeholder="邮箱地址" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="phone" label="电话">
+                <Input placeholder="联系电话" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="education" label="学历">
+                <Input placeholder="最高学历" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Title level={5} style={{ marginBottom: 16 }}>岗位与薪资</Title>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="position" label="应聘职位">
+                <Input placeholder="应聘职位" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="department" label="地区/部门">
+                <Input placeholder="地区或部门" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item
+                name="experience_years"
+                label="工作年限"
+                rules={[{ type: 'number', min: 0, message: '不能为负数' }]}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={0.5} placeholder="年" />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item
+                name="salary_min"
+                label="最低薪资"
+                rules={[{ type: 'number', min: 0, message: '不能为负数' }]}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={1000} placeholder="元/月" />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item
+                name="salary_max"
+                label="最高薪资"
+                dependencies={['salary_min']}
+                rules={[
+                  { type: 'number', min: 0, message: '不能为负数' },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      const min = getFieldValue('salary_min')
+                      if (value != null && min != null && value < min) {
+                        return Promise.reject(new Error('不能小于最低薪资'))
+                      }
+                      return Promise.resolve()
+                    },
+                  }),
+                ]}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={1000} placeholder="元/月" />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       </Modal>
     </div>
   )

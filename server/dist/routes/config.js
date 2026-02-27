@@ -242,26 +242,50 @@ router.post('/zoom/exchange-token', async (req, res) => {
     try {
         const { code } = req.body;
         if (!code) {
+            logger_1.default.warn('❌ [API] Missing authorization code in /zoom/exchange-token request');
             return res.status(400).json({ success: false, message: '缺少授权码 (code)' });
         }
         // 从 DB 读取已保存的 OAuth 配置
         const config = (0, zoom_oauth_1.getOAuthConfig)();
         if (!config || !config.clientId || !config.clientSecret) {
+            logger_1.default.warn('❌ [API] Zoom OAuth config incomplete - missing clientId or clientSecret');
             return res.status(400).json({ success: false, message: 'Zoom OAuth 配置不完整，请先在设置页保存 Client ID 和 Client Secret' });
         }
         if (!config.redirectUri) {
+            logger_1.default.warn('❌ [API] Zoom OAuth config incomplete - missing redirectUri');
             return res.status(400).json({ success: false, message: 'Redirect URI 未配置，请重新保存 Zoom OAuth 设置' });
         }
+        // ✅ 验证 redirectUri 格式
+        try {
+            new URL(config.redirectUri);
+        }
+        catch (e) {
+            logger_1.default.error('❌ [API] Invalid Redirect URI format', { redirectUri: config.redirectUri, error: e.message });
+            return res.status(400).json({
+                success: false,
+                message: `无效的 Redirect URI 格式: ${config.redirectUri}`,
+            });
+        }
+        // 📝 记录请求配置用于调试
+        logger_1.default.info('🔐 [API] Zoom OAuth token exchange request received', {
+            clientId: config.clientId.substring(0, 5) + '***',
+            redirectUri: config.redirectUri,
+            codeLength: code.length,
+            timestamp: new Date().toISOString(),
+        });
         const tokenData = await (0, zoom_oauth_1.exchangeCodeForToken)(code, config.clientId, config.clientSecret, config.redirectUri);
         // 获取用户信息
         let userEmail = '';
         try {
+            logger_1.default.debug('👤 [API] Fetching Zoom user info');
             const userRes = await axios_1.default.get('https://api.zoom.us/v2/users/me', {
                 headers: { Authorization: `Bearer ${tokenData.access_token}` },
             });
             userEmail = userRes.data.email || '';
+            logger_1.default.info('✅ [API] Zoom user info retrieved', { email: userEmail });
         }
-        catch {
+        catch (err) {
+            logger_1.default.warn('⚠️ [API] Failed to retrieve Zoom user info', { error: err.message });
             // 获取用户信息失败不阻断流程
         }
         // 保存到 DB（保留已有配置字段，更新 token）
@@ -273,6 +297,7 @@ router.post('/zoom/exchange-token', async (req, res) => {
             expiresAt: Date.now() + (tokenData.expires_in * 1000),
             userEmail,
         });
+        logger_1.default.info('💾 [API] Zoom OAuth config saved to database', { email: userEmail });
         res.json({
             success: true,
             message: 'Zoom OAuth 授权成功',
@@ -283,8 +308,11 @@ router.post('/zoom/exchange-token', async (req, res) => {
         });
     }
     catch (error) {
-        const msg = error.response?.data?.reason || error.response?.data?.message || error.message;
-        logger_1.default.error('Zoom OAuth token 交换失败', { error: msg });
+        const msg = error.message || error.response?.data?.reason || error.response?.data?.message;
+        logger_1.default.error('❌ [API] Zoom OAuth token exchange failed', {
+            error: msg,
+            details: error.response?.data,
+        });
         res.status(500).json({ success: false, message: `授权失败: ${msg}` });
     }
 });

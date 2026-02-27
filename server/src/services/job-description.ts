@@ -6,6 +6,8 @@ import { v4 as uuidv4 } from 'uuid';
 import db from '../database';
 import logger from '../logger';
 import { logActivity } from './activityLog';
+import { calculateCosineSimilarity } from './cosine-similarity';
+import { matchSkillSets } from './skill-norm';
 
 export interface JobDescription {
   id: string;
@@ -35,7 +37,52 @@ export interface MatchingScore {
     matched_skills: string[];
     missing_skills: string[];
     fit_reason: string;
+    scoring_mode?: 'rule' | 'hybrid';
+    rule_overall_score?: number;
+    cosine_score?: number;
+    cosine_weight?: number;
+    blended_overall_score?: number;
+    cosine_overlap_terms?: string[];
   };
+}
+
+export interface MatchingCalculationOptions {
+  enableCosine?: boolean;
+  cosineWeight?: number;
+}
+
+function parseStringArray(input: any): string[] {
+  try {
+    const parsed = JSON.parse(input || '[]');
+    return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildJdSemanticText(jd: any, requiredSkills: string[], preferredSkills: string[]): string {
+  const keywords = parseStringArray(jd.keywords);
+  const parts = [
+    jd.title,
+    jd.description,
+    jd.ai_description,
+    ...requiredSkills,
+    ...preferredSkills,
+    ...keywords,
+  ];
+  return parts.map((item) => String(item || '').trim()).filter(Boolean).join('\n');
+}
+
+function buildResumeSemanticText(resume: any, resumeSkills: string[]): string {
+  const parts = [
+    resume.candidate_name,
+    resume.position,
+    resume.department,
+    resume.education,
+    resume.raw_content,
+    ...resumeSkills,
+  ];
+  return parts.map((item) => String(item || '').trim()).filter(Boolean).join('\n');
 }
 
 /**
@@ -229,7 +276,11 @@ export function deleteJobDescription(jdId: string): void {
 /**
  * 计算匹配度
  */
-export function calculateMatchingScore(resumeId: string, jdId: string): MatchingScore {
+export function calculateMatchingScore(
+  resumeId: string,
+  jdId: string,
+  options?: MatchingCalculationOptions
+): MatchingScore {
   try {
     const resume = db.prepare('SELECT * FROM resumes WHERE id = ?').get(resumeId) as any;
     const jd = db.prepare('SELECT * FROM job_descriptions WHERE id = ?').get(jdId) as any;
@@ -242,20 +293,27 @@ export function calculateMatchingScore(resumeId: string, jdId: string): Matching
     const requiredSkills = JSON.parse(jd.required_skills || '[]') as string[];
     const preferredSkills = JSON.parse(jd.preferred_skills || '[]') as string[];
 
-    // 技能匹配度 (40%)
-    const matchedSkills = resumeSkills.filter(s => 
-      requiredSkills.some(rs => rs.toLowerCase().includes(s.toLowerCase()) || s.toLowerCase().includes(rs.toLowerCase()))
-    );
-    const skillMatchScore = requiredSkills.length > 0
-      ? (matchedSkills.length / requiredSkills.length) * 100
+    // 技能匹配度 (40%) - 使用 F24 归一化匹配
+    // 逻辑：Required 权重 80%, Preferred 权重 20%
+    const requiredMatch = matchSkillSets(requiredSkills, resumeSkills);
+    const preferredMatch = matchSkillSets(preferredSkills, resumeSkills);
+
+    const requiredScore = requiredSkills.length > 0
+      ? (requiredMatch.matched.length / requiredSkills.length) * 100
       : 100;
+    
+    const preferredScore = preferredSkills.length > 0
+      ? (preferredMatch.matched.length / preferredSkills.length) * 100
+      : 100;
+
+    const skillMatchScore = Math.min(100, (requiredScore * 0.8) + (preferredScore * 0.2));
 
     // 经验匹配度 (30%)
     const experienceYears = resume.experience_years || 0;
     const jdMinExp = jd.min_experience_years || 0;
     const jdMaxExp = jd.max_experience_years || 999;
     const midExp = (jdMinExp + jdMaxExp) / 2;
-    const experienceMatchScore = Math.max(0, 100 - Math.abs(experienceYears - midExp) * 10);
+    const experienceMatchScore = Math.max(0, Math.min(100, 100 - Math.abs(experienceYears - midExp) * 10));
 
     // 薪资匹配度 (20%)
     const resumeSalaryMid = (resume.salary_min + resume.salary_max) / 2;
@@ -265,25 +323,59 @@ export function calculateMatchingScore(resumeId: string, jdId: string): Matching
     // 地点匹配度 (10%)
     const locationMatchScore = resume.location === jd.location ? 100 : 0;
 
-    // 综合评分
-    const overallScore =
+    const ruleOverallScore =
       skillMatchScore * 0.4 +
       experienceMatchScore * 0.3 +
       salaryMatchScore * 0.2 +
       locationMatchScore * 0.1;
 
-    // 生成匹配原因
-    const missingSkills = requiredSkills.filter(s =>
-      !resumeSkills.some(rs => rs.toLowerCase().includes(s.toLowerCase()) || s.toLowerCase().includes(rs.toLowerCase()))
-    );
+    const useCosine = options?.enableCosine === true;
+    const rawCosineWeight = Number(options?.cosineWeight);
+    const cosineWeight = useCosine
+      ? (Number.isFinite(rawCosineWeight) ? Math.max(0, Math.min(0.8, rawCosineWeight)) : 0.25)
+      : 0;
 
-    const matchingDetails = {
+    const cosineResult = useCosine
+      ? calculateCosineSimilarity(
+          buildJdSemanticText(jd, requiredSkills, preferredSkills),
+          buildResumeSemanticText(resume, resumeSkills)
+        )
+      : null;
+
+    const overallScore = useCosine && cosineResult
+      ? ruleOverallScore * (1 - cosineWeight) + cosineResult.score * cosineWeight
+      : ruleOverallScore;
+
+    // 生成匹配原因
+    const matchedSkills = [...requiredMatch.matched, ...preferredMatch.matched];
+    const missingSkills = requiredMatch.missing;
+
+    const fitReasons = [
+      `技能分${Math.round(skillMatchScore)} (必选命中${requiredMatch.matched.length}/${requiredSkills.length})`,
+      `经验分${Math.round(experienceMatchScore)} (候选人${experienceYears}年 vs JD要求${jdMinExp}-${jdMaxExp}年)`,
+      missingSkills.length > 0 ? `缺少关键技能: ${missingSkills.slice(0, 3).join(', ')}${missingSkills.length > 3 ? '...' : ''}` : '技能完整覆盖'
+    ];
+    if (useCosine && cosineResult) {
+      fitReasons.push(`余弦分${Math.round(cosineResult.score)} (权重${Math.round(cosineWeight * 100)}%)`);
+    }
+    const fit_reason = fitReasons.join('; ');
+
+    const matchingDetails: MatchingScore['matching_details'] = {
       matched_skills: matchedSkills,
       missing_skills: missingSkills,
-      fit_reason: `技能匹配度${Math.round(skillMatchScore)}%，经验匹配度${Math.round(experienceMatchScore)}%${
-        missingSkills.length > 0 ? `，缺少以下技能：${missingSkills.join(', ')}` : ''
-      }`,
+      fit_reason: fit_reason,
     };
+    if (useCosine && cosineResult) {
+      matchingDetails.scoring_mode = 'hybrid';
+      matchingDetails.rule_overall_score = ruleOverallScore;
+      matchingDetails.cosine_score = cosineResult.score;
+      matchingDetails.cosine_weight = cosineWeight;
+      matchingDetails.blended_overall_score = overallScore;
+      matchingDetails.cosine_overlap_terms = cosineResult.overlapTerms;
+    } else {
+      matchingDetails.scoring_mode = 'rule';
+      matchingDetails.rule_overall_score = ruleOverallScore;
+    }
 
     // 保存或更新匹配度记录
     const existing = db

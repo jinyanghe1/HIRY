@@ -1,33 +1,33 @@
 import {
-    AudioOutlined, CheckCircleOutlined,
-    DeleteOutlined,
-    PlusOutlined, SendOutlined, VideoCameraOutlined
+  CalendarOutlined,
+  MailOutlined,
+  PlusOutlined, UnorderedListOutlined
 } from '@ant-design/icons'
 import {
-    Button,
-    Card,
-    DatePicker,
-    Form,
-    Input,
-    InputNumber,
-    message,
-    Modal,
-    Popconfirm,
-    Select,
-    Space,
-    Table, Tag,
-    Tooltip,
-    Upload
+  Button,
+  Card,
+  DatePicker,
+  Form,
+  Input,
+  InputNumber,
+  message,
+  Modal,
+  Segmented,
+  Select,
+  Space,
+  Upload
 } from 'antd'
-import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { interviewApi, resumeApi, transcriptionApi } from '../api'
+import EvaluationForm from '../components/interviews/EvaluationForm'
+import InterviewCalendar from '../components/interviews/InterviewCalendar'
+import InterviewCCEmail from '../components/interviews/InterviewCCEmail'
+import InterviewList from '../components/interviews/InterviewList'
 import { APP_ROUTES } from '../routes'
 
 const { TextArea } = Input
-const { Option } = Select
 
 interface Interview {
   id: string
@@ -41,18 +41,12 @@ interface Interview {
   zoom_start_url: string
   zoom_passcode: string
   status: string
+  email_sent: number
   notes: string
   position: string
   ai_score: number
   created_at: string
-}
-
-const statusMap: Record<string, { color: string; text: string }> = {
-  scheduled: { color: 'blue', text: '已安排' },
-  invite_sent: { color: 'cyan', text: '已发邀请' },
-  confirmed: { color: 'green', text: '已确认' },
-  completed: { color: 'purple', text: '已完成' },
-  cancelled: { color: 'red', text: '已取消' },
+  entered_second_round?: number | boolean
 }
 
 export default function Interviews() {
@@ -64,8 +58,15 @@ export default function Interviews() {
   const [selectedInterview, setSelectedInterview] = useState<string>('')
   const [creating, setCreating] = useState(false)
   const [resumes, setResumes] = useState<any[]>([])
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [form] = Form.useForm()
   const [pagination, setPagination] = useState({ current: 1, pageSize: 20, total: 0 })
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar')
+  const [showEvaluationForm, setShowEvaluationForm] = useState(false)
+  const [evaluationInterviewId, setEvaluationInterviewId] = useState<string>('')
+  const [showCCEmailModal, setShowCCEmailModal] = useState(false)
+  const [batchEnterSecondRoundLoading, setBatchEnterSecondRoundLoading] = useState(false)
+  const [batchDeleteNonSecondRoundLoading, setBatchDeleteNonSecondRoundLoading] = useState(false)
 
   useEffect(() => {
     loadInterviews()
@@ -113,6 +114,9 @@ export default function Interviews() {
 
       const res: any = await interviewApi.create(data)
       message.success(res.message)
+      if (res.data?.zoomError) {
+        message.error(`Zoom 创建失败: ${res.data.zoomError}`)
+      }
       setModalVisible(false)
       form.resetFields()
       loadInterviews()
@@ -164,164 +168,259 @@ export default function Interviews() {
     }
   }
 
-  const columns: ColumnsType<Interview> = [
-    {
-      title: '候选人',
-      dataIndex: 'candidate_name',
-      width: 130,
-      render: (name, record) => (
-        <div>
-          <div className="font-semibold">{name}</div>
-          <div className="text-xs text-gray-400">{record.candidate_email}</div>
-        </div>
-      ),
-    },
-    {
-      title: '职位',
-      dataIndex: 'position',
-      width: 140,
-      ellipsis: true,
-      render: (text) => text || '-',
-    },
-    {
-      title: '面试时间',
-      dataIndex: 'scheduled_at',
-      width: 170,
-      render: (time) => dayjs(time).format('YYYY-MM-DD HH:mm'),
-    },
-    {
-      title: '时长',
-      dataIndex: 'duration_minutes',
-      width: 80,
-      render: (min) => `${min} 分钟`,
-    },
-    {
-      title: 'Zoom',
-      width: 100,
-      render: (_, record) => record.zoom_join_url ? (
-        <Tooltip title="点击打开 Zoom">
-          <Button
-            type="link"
-            size="small"
-            icon={<VideoCameraOutlined />}
-            href={record.zoom_start_url || record.zoom_join_url}
-            target="_blank"
-          >
-            进入
-          </Button>
-        </Tooltip>
-      ) : (
-        <span className="text-gray-400">未创建</span>
-      ),
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      width: 100,
-      render: (status) => {
-        const s = statusMap[status] || { color: 'default', text: status }
-        return <Tag color={s.color}>{s.text}</Tag>
+  const handleBatchEmail = () => {
+    const selected = interviews.filter(i => selectedRowKeys.includes(i.id))
+    if (selected.length === 0) {
+      message.warning('请先勾选要发送邮件的候选人')
+      return
+    }
+
+    const recipients = selected.map(i => ({
+      email: i.candidate_email,
+      name: i.candidate_name,
+      resume_id: i.resume_id,
+    }))
+
+    navigate(APP_ROUTES.EMAIL_SEND, {
+      state: { recipients },
+    })
+  }
+
+  const handleSendEmail = (record: Interview) => {
+    navigate(APP_ROUTES.EMAIL_SEND, {
+      state: {
+        prefilledData: {
+          recipient_name: record.candidate_name,
+          recipient_email: record.candidate_email,
+          candidate_position: record.position,
+          interview_date: dayjs(record.scheduled_at).format('YYYY-MM-DD HH:mm'),
+          interview_duration: record.duration_minutes,
+          zoom_join_url: record.zoom_join_url,
+          resume_id: record.resume_id,
+          interview_id: record.id,
+        },
       },
-    },
-    {
-      title: '操作',
-      width: 220,
-      fixed: 'right',
-      render: (_, record) => (
-        <Space size="small" wrap>
-          {record.status === 'scheduled' && (
-            <Button
-              type="primary"
-              size="small"
-              icon={<SendOutlined />}
-              onClick={() => handleSendInvite(record.id)}
-            >
-              发送邀请
-            </Button>
-          )}
-          {['scheduled', 'invite_sent', 'confirmed'].includes(record.status) && (
-            <Button
-              size="small"
-              icon={<CheckCircleOutlined />}
-              onClick={() => handleComplete(record.id)}
-            >
-              完成
-            </Button>
-          )}
-          {record.status !== 'invite_sent' && (
-            <Button
-              size="small"
-              icon={<SendOutlined />}
-              onClick={() => {
-                navigate(APP_ROUTES.EMAIL_SEND, {
-                  state: {
-                    prefilledData: {
-                      recipient_name: record.candidate_name,
-                      recipient_email: record.candidate_email,
-                      candidate_position: record.position,
-                      interview_date: dayjs(record.scheduled_at).format('YYYY-MM-DD HH:mm'),
-                      interview_duration: record.duration_minutes,
-                      zoom_join_url: record.zoom_join_url,
-                    },
-                  },
-                });
-              }}
-            >
-              发送邮件
-            </Button>
-          )}
-          {record.status === 'completed' && (
-            <Button
-              size="small"
-              icon={<AudioOutlined />}
-              onClick={() => {
-                setSelectedInterview(record.id)
-                setUploadModalVisible(true)
-              }}
-            >
-              上传录音
-            </Button>
-          )}
-          <Popconfirm title="确定取消此面试？" onConfirm={() => handleDelete(record.id)}>
-            <Button type="link" size="small" danger icon={<DeleteOutlined />} />
-          </Popconfirm>
-        </Space>
-      ),
-    },
-  ]
+    })
+  }
+
+  const handleOpenEvaluation = (id: string) => {
+    setEvaluationInterviewId(id)
+    setShowEvaluationForm(true)
+  }
+
+  const handleBatchEnterSecondRound = async () => {
+    const completedInterviews = interviews.filter(i => selectedRowKeys.includes(i.id) && i.status === 'completed')
+    if (completedInterviews.length === 0) {
+      message.warning('请先勾选状态为"已完成"的面试')
+      return
+    }
+
+    Modal.confirm({
+      title: '确认进入二轮',
+      content: `确定要将选中的 ${completedInterviews.length} 个面试候选人标记为二轮入选吗？`,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          setBatchEnterSecondRoundLoading(true)
+          const res: any = await interviewApi.batchEnterSecondRound(
+            completedInterviews.map(i => i.id)
+          )
+          message.success(res.message)
+          setSelectedRowKeys([])
+          loadInterviews()
+        } catch (err: any) {
+          message.error(err.message)
+        } finally {
+          setBatchEnterSecondRoundLoading(false)
+        }
+      },
+    })
+  }
+
+  const handleBatchDeleteNonSecondRound = async () => {
+    Modal.confirm({
+      title: '删除未进入二轮的候选人',
+      content: '此操作将删除所有状态为"已完成"且未进入二轮的面试记录，关联的简历状态将变更为"已拒绝"。此操作不可撤销，确定继续吗？',
+      okText: '确定删除',
+      cancelText: '取消',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          setBatchDeleteNonSecondRoundLoading(true)
+          const res: any = await interviewApi.batchDeleteNonSecondRound()
+          message.success(`已删除 ${res.deleted_count} 条记录，${res.affected_resumes} 份简历已标记为"已拒绝"`)
+          setSelectedRowKeys([])
+          loadInterviews()
+        } catch (err: any) {
+          message.error(err.message)
+        } finally {
+          setBatchDeleteNonSecondRoundLoading(false)
+        }
+      },
+    })
+  }
+
+  const handleOpenCCEmailModal = async () => {
+    const selectedInterviews = interviews.filter(i => selectedRowKeys.includes(i.id));
+    const secondRoundInterviews = selectedInterviews.filter(i => i.entered_second_round === 1 || i.entered_second_round === true);
+    
+    if (selectedInterviews.length === 0) {
+      message.warning('请先勾选候选人');
+      return;
+    }
+
+    if (secondRoundInterviews.length === 0) {
+      message.warning('所选候选人中没有已进入二轮面试的记录，请先点击"进入二轮"标记');
+      return;
+    }
+
+    if (secondRoundInterviews.length < selectedInterviews.length) {
+      message.info(`已自动过滤 ${selectedInterviews.length - secondRoundInterviews.length} 条未进入二轮的记录`);
+    }
+
+    try {
+      // 获取候选人详细信息（包含评价）
+      const res: any = await interviewApi.getBatchCCInfo(secondRoundInterviews.map(i => i.id))
+      const ccInfoList = res.data || []
+
+      // 生成邮件内容
+      const candidatesList = ccInfoList.map((c: any) => `
+- 姓名：${c.candidate_name}
+  邮箱：${c.candidate_email}
+  岗位：${c.position}
+  部门：${c.department}
+  面试时间：${dayjs(c.scheduled_at).format('YYYY-MM-DD HH:mm')}
+  评价意见：${c.evaluation_comment || '（暂无评价）'}
+  评分：${c.rating > 0 ? c.rating + ' / 5' : '（暂无评分）'}
+`).join('\n')
+
+      const emailContent = `以下求职者已进入二轮面试：
+
+${candidatesList}
+
+---
+此邮件由HIRY系统自动生成。`
+
+      const recipients = ccInfoList
+        .filter((info: any) => info.candidate_email)
+        .map((info: any) => ({
+          email: info.candidate_email,
+          name: info.candidate_name,
+        }))
+
+      // 跳转到邮件中心，预填邮件内容
+      navigate(APP_ROUTES.EMAIL_SEND, {
+        state: {
+          initialTemplate: {
+            subject: '以下求职者已进入二轮面试',
+            html_content: emailContent,
+            template_type: 'general',
+            name: 'CC邮件草稿',
+          },
+          recipients,
+        },
+      })
+    } catch (err: any) {
+      message.error(err.message || '获取候选人信息失败')
+    }
+  };
 
   return (
     <div>
       <Card className="rounded-xl shadow-sm mb-4">
         <div className="flex items-center justify-between">
-          <div className="text-lg font-semibold">🎥 面试管理</div>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              loadResumes()
-              setModalVisible(true)
-            }}
-          >
-            安排面试
-          </Button>
+          <div className="flex items-center gap-3">
+            <div className="text-lg font-semibold">面试管理</div>
+            <Segmented
+              value={viewMode}
+              onChange={(val) => setViewMode(val as 'calendar' | 'list')}
+              options={[
+                { label: 'Calendar', value: 'calendar', icon: <CalendarOutlined /> },
+                { label: 'List', value: 'list', icon: <UnorderedListOutlined /> },
+              ]}
+            />
+            {selectedRowKeys.length > 0 && (
+              <span className="text-sm text-gray-400">
+                已选 {selectedRowKeys.length} 人
+              </span>
+            )}
+          </div>
+          <Space>
+            {viewMode === 'list' && selectedRowKeys.length > 0 && (
+              <>
+                <Button
+                  onClick={handleBatchEnterSecondRound}
+                  loading={batchEnterSecondRoundLoading}
+                >
+                  进入二轮
+                </Button>
+                <Button
+                  onClick={handleOpenCCEmailModal}
+                >
+                  CC邮件
+                </Button>
+              </>
+            )}
+            {viewMode === 'list' && (
+              <Button
+                danger
+                onClick={handleBatchDeleteNonSecondRound}
+                loading={batchDeleteNonSecondRoundLoading}
+              >
+                删除未进入二轮
+              </Button>
+            )}
+            {selectedRowKeys.length > 0 && (
+              <Button
+                icon={<MailOutlined />}
+                onClick={handleBatchEmail}
+              >
+                群发邮件 ({selectedRowKeys.length})
+              </Button>
+            )}
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                loadResumes()
+                setModalVisible(true)
+              }}
+            >
+              安排面试
+            </Button>
+          </Space>
         </div>
       </Card>
 
-      <Card className="rounded-xl shadow-sm">
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={interviews}
-          loading={loading}
-          scroll={{ x: 1100 }}
-          pagination={{
-            ...pagination,
-            showTotal: (total) => `共 ${total} 场面试`,
-            onChange: (page) => setPagination(p => ({ ...p, current: page })),
-          }}
-        />
-      </Card>
+      {viewMode === 'calendar' ? (
+        <Card className="rounded-xl shadow-sm">
+          <InterviewCalendar
+            interviews={interviews}
+            loading={loading}
+            onSendInvite={handleSendInvite}
+            onComplete={handleComplete}
+            onDelete={handleDelete}
+          />
+        </Card>
+      ) : (
+        <Card className="rounded-xl shadow-sm">
+          <InterviewList
+            interviews={interviews}
+            loading={loading}
+            selectedRowKeys={selectedRowKeys}
+            onSelectedRowKeysChange={setSelectedRowKeys}
+            pagination={pagination}
+            onPaginationChange={(page) => setPagination(p => ({ ...p, current: page }))}
+            onSendInvite={handleSendInvite}
+            onComplete={handleComplete}
+            onDelete={handleDelete}
+            onUploadAudio={(id) => { setSelectedInterview(id); setUploadModalVisible(true) }}
+            onSendEmail={handleSendEmail}
+            onOpenEvaluation={handleOpenEvaluation}
+          />
+        </Card>
+      )}
 
       {/* 创建面试弹窗 */}
       <Modal
@@ -394,6 +493,43 @@ export default function Interviews() {
           </Upload.Dragger>
         </div>
       </Modal>
+
+      {/* 评价表单 */}
+      {showEvaluationForm && evaluationInterviewId && (() => {
+        const interview = interviews.find(i => i.id === evaluationInterviewId)
+        return interview ? (
+          <EvaluationForm
+            interview_id={interview.id}
+            candidate_name={interview.candidate_name}
+            candidate_email={interview.candidate_email}
+            position={interview.position}
+            onClose={() => {
+              setShowEvaluationForm(false)
+              setEvaluationInterviewId('')
+            }}
+            onSaveSuccess={() => {
+              setShowEvaluationForm(false)
+              setEvaluationInterviewId('')
+              loadInterviews()
+            }}
+          />
+        ) : null
+      })()}
+
+      {/* CC邮件弹窗 */}
+      {showCCEmailModal && (
+        <InterviewCCEmail
+          interview_ids={interviews
+            .filter(i => selectedRowKeys.includes(i.id) && (i.entered_second_round === 1 || i.entered_second_round === true))
+            .map(i => i.id)}
+          onClose={() => setShowCCEmailModal(false)}
+          onSendSuccess={() => {
+            setShowCCEmailModal(false)
+            setSelectedRowKeys([])
+            loadInterviews()
+          }}
+        />
+      )}
 
     </div>
   )

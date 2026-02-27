@@ -71,8 +71,21 @@ app.get('*', (req, res) => {
 });
 
 // 全局错误处理
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  logger.error('未捕获的错误', { error: err.message, stack: err.stack });
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  logger.error('未捕获的错误', { 
+    error: err.message, 
+    stack: err.stack,
+    method: req.method,
+    url: req.originalUrl,
+    contentType: req.headers['content-type'],
+    ip: req.headers['x-forwarded-for'] || req.ip
+  });
+  
+  // 如果是 MulterError，透传更详细的信息
+  if (err.name === 'MulterError') {
+    return res.status(400).json({ success: false, message: `上传错误: ${err.message} (${err.code})` });
+  }
+
   res.status(500).json({ success: false, message: '服务器内部错误' });
 });
 

@@ -169,3 +169,31 @@
 {"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:38:51","transcriptionId":"181a8dc5-9c2c-46bc-a6d9-448951b1f6b8"}
 {"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 14:39:04"}
 {"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 14:39:04","transcriptionId":"04bb1494-0d9a-4bc7-9bc9-ba2ccd715120"}
+{"error":"connect EPERM 127.0.0.1:1 - Local (0.0.0.0:0)","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-24 21:22:08"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-24 21:22:08"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-24 21:22:08"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-24 21:22:08"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771939327931/pdfs/062dd3d6-6dd9-4688-a85c-f3f4424a15b8_resume-a.pdf","service":"hiry","timestamp":"2026-02-24 21:22:09"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-24 21:22:09"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771939327931/pdfs/518cdde7-00de-4ae4-bb49-6d95732718e7_resume-b.pdf","service":"hiry","timestamp":"2026-02-24 21:22:09"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-24 21:22:09"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 21:22:21"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 21:22:21","transcriptionId":"0a6fb5cc-6780-4a7a-bb20-5576ee5e243c"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-24 21:22:34"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-24 21:22:34","transcriptionId":"05c64301-f03f-4c58-af41-1c2a2eee9bce"}
+{"error":"Request failed with status code 502","level":"error","message":"测试 AnythingLLM 连接失败","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"未配置邮箱信息","level":"error","message":"抓取简历失败","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"未配置 DeepSeek API Key，请在设置中配置","level":"error","message":"生成简历摘要失败","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"未配置邮箱信息","level":"error","message":"发送邀请失败","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771995621896/pdfs/8cf5b45c-d7ef-4ae5-b85f-c4f352572901_resume-a.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771995621896/pdfs/b62317da-26a4-4b71-988b-00e99093f2c8_resume-c.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771995621896/pdfs/8b213d4d-1178-49c2-983c-53d4b80f5c89_resume-d.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-a.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-c.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-d.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"解析文件失败: /tmp/hiry-api-unit-1771995621896/pdfs/183c9e39-3906-4eea-ba6e-a8731d9167a5_resume-b.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Invalid PDF structure","level":"error","message":"PDF解析失败，使用降级内容: resume-b.pdf","service":"hiry","timestamp":"2026-02-25 13:00:23"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-25 13:00:35"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-25 13:00:35","transcriptionId":"5fab6883-ff6d-46f3-b871-f450af7bbf32"}
+{"error":"Connection error.","level":"error","message":"[whisperTranscribe] 所有重试均失败 (4次)","service":"hiry","timestamp":"2026-02-25 13:00:48"}
+{"error":"Connection error.","level":"error","message":"[Transcription] 后台任务失败","service":"hiry","timestamp":"2026-02-25 13:00:48","transcriptionId":"93481604-75af-44ba-8cd6-edc24d91fda1"}

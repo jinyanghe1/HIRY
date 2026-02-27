@@ -14,6 +14,7 @@
 
 | Entry ID | CST 时间 | UTC 时间 | App 版本 | 分支@提交 | 摘要 |
 | --- | --- | --- | --- | --- | --- |
+| ENTRY-20260225-131500 | 2026-02-25 13:15:00 CST | 2026-02-25T05:15:00Z | 1.2.0 | main (uncommitted) | F20 Batch PDF 修复：解决 Unexpected field 错误，支持多字段名，增强日志与单测 |
 | ENTRY-20260224-121500 | 2026-02-24 12:15:00 CST | 2026-02-24T04:15:00Z | 1.0.0 | main (uncommitted) | F17 路由基线：新增路由常量与前后端 mount smoke test，记录 canonical/deprecated 路径 |
 | ENTRY-20260223-210900 | 2026-02-23 21:09:00 CST | 2026-02-23T13:09:00Z | 1.0.0 | main (uncommitted) | F16 邮件编辑器完善：修复 7 个前后端 API 不匹配 Bug，新增收件人编辑/发送/草稿功能，统一邮件入口 |
 | ENTRY-20260223-164159 | 2026-02-23 16:41:59 CST | 2026-02-23T08:41:59Z | 1.0.0 | main@5a11b5d | 引入 Electron 桌面打包与手动更新链路，新增 `/api/system/version`，补齐桌面单测与动态文档追踪 |
@@ -21,6 +22,44 @@
 | ENTRY-20260223-154214 | 2026-02-23 15:42:14 CST | 2026-02-23T07:42:14Z | 1.0.0 | main@981b106 | 仪表盘新增 JD 上传/管理/匹配模块，支持批量文档导入与低资源匹配链路 |
 | ENTRY-20260223-141435 | 2026-02-23 14:14:35 CST | 2026-02-23T06:14:35Z | 1.0.0 | main@981b106 | 简历管理导入区支持 PDF 多选与格式分流调用 |
 | ENTRY-20260223-135409 | 2026-02-23 13:54:09 CST | 2026-02-23T05:54:12Z | 1.0.0 | main@981b106 | 全量代码快照；补全 API 格式、功能矩阵、测试基线 |
+
+
+---
+
+## ENTRY-20260225-131500
+
+### 元信息
+
+- 追踪时间：`2026-02-25 13:15:00 CST` (`2026-02-25T05:15:00Z`)
+- 仓库：`main` (uncommitted)
+- 版本号：`hiry-web 1.2.0`
+
+### 版本内容
+
+完成 F20 Batch PDF 功能修复：解决 `MulterError: Unexpected field` 错误，支持多种字段名上传，增加请求上下文日志，完善单元测试与文档。
+
+### API 格式变更
+
+| 类型 | 路径 | 备注 |
+| --- | --- | --- |
+| Updated | `POST /api/resumes/batch-upload-pdf` | 支持 `files`, `file`, `files[]` 字段名；增加 `LIMIT_UNEXPECTED_FILE` 友好报错 |
+
+### 实现功能
+
+1.  **后端路由增强**: `/api/resumes/batch-upload-pdf` 支持多字段名 (`files`, `file`, `files[]`)，自动归一化文件数组。
+2.  **错误处理优化**: 增加中间件捕获 `MulterError`，返回 400 状态码及详细错误信息。
+3.  **全局日志增强**: `server/src/index.ts` 错误日志包含 `method`, `url`, `content-type`, `ip` 等上下文信息。
+4.  **前端调试支持**: `client/src/pages/Resumes.tsx` 在开发模式下输出上传调试日志。
+5.  **文档更新**: `README.md` 新增 API 文档说明。
+
+### 测试与风险
+
+- **单元测试**:
+  - 新增 `resumes.batchUploadPdf.fileFieldAlias`: 验证 `file` 字段上传成功。
+  - 新增 `resumes.batchUploadPdf.fileFieldBracketAlias`: 验证 `files[]` 字段上传成功。
+  - 新增 `resumes.batchUploadPdf.unexpectedField`: 验证错误字段名返回 400。
+  - 覆盖率: API Unit Test `102/102` Pass.
+- **风险**: 无。向后兼容原 `files` 字段，不影响现有前端功能。
 
 ---
 

@@ -8,6 +8,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolveDeepSeekRuntimeConfig = resolveDeepSeekRuntimeConfig;
+exports.classifyEmail = classifyEmail;
 exports.summarizeResume = summarizeResume;
 exports.batchSummarize = batchSummarize;
 exports.generateInterviewSummary = generateInterviewSummary;
@@ -82,6 +83,56 @@ function normalizeJsonPayload(input) {
         return trimmed.slice(firstBrace, lastBrace + 1);
     }
     return trimmed;
+}
+/**
+ * AI 判定邮件是否为简历/求职相关
+ * 返回 { isResume: boolean, reason: string }
+ */
+async function classifyEmail(subject, bodySnippet, hasResumeAttachment) {
+    // 快速路径：有简历类附件(.pdf/.docx/.doc)直接判定为简历邮件
+    if (hasResumeAttachment) {
+        return { isResume: true, reason: '包含简历类附件' };
+    }
+    const client = getDeepSeekClient();
+    if (!client) {
+        // 无 API Key 时保守处理：放行
+        logger_1.default.warn('classifyEmail: 未配置 DeepSeek，跳过分类，默认放行');
+        return { isResume: true, reason: 'DeepSeek 未配置，默认放行' };
+    }
+    const prompt = `你是一位 HR 邮件分类助手。请判断以下邮件是否为 求职/简历投递 相关邮件。
+
+判断标准：
+- 求职简历：候选人发来的求职信、简历、自我介绍、应聘申请 → 是
+- 招聘平台通知：来自 LinkedIn、Boss直聘、猎聘、拉勾 等平台的候选人推送 → 是
+- 其他所有邮件：会议通知、广告、内部沟通、订阅邮件、系统通知 → 否
+
+请只返回 JSON（不要 markdown 包裹）：
+{"is_resume": true或false, "reason": "一句话理由"}
+
+邮件主题：${subject || '(无主题)'}
+邮件正文前500字：
+${(bodySnippet || '(无正文)').substring(0, 500)}`;
+    try {
+        const result = await aiCircuitBreaker.execute(() => (0, retry_1.withRetry)(async () => {
+            const completion = await client.chat.completions.create({
+                model: getDeepSeekModel(),
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.1,
+                max_tokens: 100,
+            });
+            return completion.choices[0]?.message?.content || '';
+        }, 'classifyEmail'));
+        const parsed = JSON.parse(normalizeJsonPayload(result));
+        return {
+            isResume: !!parsed.is_resume,
+            reason: parsed.reason || '',
+        };
+    }
+    catch (e) {
+        // 分类失败时保守处理：放行
+        logger_1.default.warn('classifyEmail 失败，默认放行', { error: e.message });
+        return { isResume: true, reason: '分类失败，默认放行' };
+    }
 }
 /**
  * AI 生成简历摘要
@@ -252,7 +303,10 @@ async function generateJobDescriptionFromContent(content, title) {
     const client = getDeepSeekClient();
     if (!client)
         return fallbackGenerateJobDescription(safeContent, title);
-    const prompt = `你是招聘专家。请根据以下JD文本，提取结构化职位信息并输出JSON（不要markdown代码块）：
+    const prompt = `你是招聘专家。请根据以下JD文本，提取结构化职位信息并输出JSON（不要markdown代码块）。
+注意：为了更好的简历匹配，技能词(required_skills/preferred_skills)请尽量使用英文标准术语或“中文(英文)”双语形式。
+
+JSON 结构：
 {
   "ai_description": "200字以内的职位概述",
   "keywords": ["关键词1", "关键词2"],

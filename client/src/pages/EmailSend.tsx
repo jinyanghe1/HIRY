@@ -12,7 +12,10 @@ export default function EmailSend() {
   const location = useLocation();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<Template | undefined>(undefined);
+
+  // 从路由状态获取初始数据
+  const initialTemplateFromState = location.state?.initialTemplate;
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | undefined>(initialTemplateFromState);
 
   // 从路由状态获取收件人信息
   const recipients = location.state?.recipients || [];

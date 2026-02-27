@@ -28,6 +28,7 @@ export declare function testEmailConnection(): Promise<{
 export declare function fetchResumeEmails(): Promise<number>;
 /**
  * 处理单封邮件
+ * 流程：AI 分类 → 判重（email） → 解析 → 入库
  */
 export declare function processEmail(parsed: ParsedMail): Promise<number>;
 /**

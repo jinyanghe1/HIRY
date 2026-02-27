@@ -31,3 +31,8 @@ server/data/
 # Test reports (if generated in test/)
 test/*.json
 test/*.log
+
+*.dmg
+./release
+
+testdata/

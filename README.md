@@ -12,6 +12,16 @@ Hiry Dashboard 概览：清晰地展示关键招聘指标，如简历数量、�
 
 ---
 
+## 🆕 近期更新（2026-02-27）
+
+*   面试管理 F22 已完成：支持“填写评价、二轮入选、CC 邮件生成”全流程。
+*   CC 邮件发送体验已补丁：支持复制候选人信息到剪贴板并跳转邮件中心，HR 手动填写收件人。
+*   F24 已落地：新增纯 TypeScript 的 TF-IDF + Cosine 轻量服务，可选开启 `scoringMode=hybrid` 进行 JD/CV 混合评分。
+*   F24 默认行为兼容：不传开关时继续使用原规则评分，启用后返回规则分/余弦分/权重解释字段。
+*   F23 实施清单已补齐：覆盖“员工基本属性编辑联动更新（简历表 + 面试冗余字段同步）”。
+
+---
+
 ## ✨ 核心功能亮点
 
 ### 1. 自动化简历管理
@@ -90,6 +100,54 @@ Hiry 提供清晰的仪表盘和活动日志，让您的招聘过程透明化，
 *   `AnythingLLM (可选)`: 本地化纪要生成（替代 DeepSeek）
 *   `IMAP/SMTP`: 邮件抓取与发送
 *   `Zoom S2S OAuth`: 自动创建会议
+
+---
+
+## 📚 API 文档 (API Documentation)
+
+### 批量上传 PDF (Batch PDF Upload)
+
+**接口**: `POST /api/resumes/batch-upload-pdf`
+
+**功能**: 批量上传 PDF 简历文件，自动创建批处理任务进行解析和摘要生成。
+
+**请求参数 (Multipart/Form-Data)**:
+
+*   **files** / **file** / **files[]**: PDF 文件列表。支持多种字段名以兼容不同客户端。
+    *   限制: 单个文件最大 50MB。
+    *   限制: 每次请求最多 20 个文件。
+*   **department** (可选): 候选人所属部门 (例如: "中国大陆", "新加坡", "越南")。
+
+**示例请求 (cURL)**:
+
+```bash
+# 使用 'files' 字段 (标准)
+curl -X POST http://localhost:3001/api/resumes/batch-upload-pdf \
+  -F "files=@resume1.pdf" \
+  -F "files=@resume2.pdf" \
+  -F "department=新加坡"
+
+# 使用 'file' 字段 (兼容)
+curl -X POST http://localhost:3001/api/resumes/batch-upload-pdf \
+  -F "file=@resume1.pdf"
+
+# 使用 'files[]' 字段 (兼容)
+curl -X POST http://localhost:3001/api/resumes/batch-upload-pdf \
+  -F "files[]=@resume1.pdf"
+```
+
+**响应**:
+
+```json
+{
+  "success": true,
+  "message": "批处理任务已创建，正在处理中...",
+  "data": {
+    "jobId": "uuid-string",
+    "totalFiles": 2
+  }
+}
+```
 
 ---
 

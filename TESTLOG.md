@@ -311,4 +311,83 @@ node test/email-placeholder-complex-test.js
 ## 修复记录
 
 - 发现 `server/src/services/email-advanced.ts` 中 `interview_time` 和 `interview_duration` 字段映射与 DB schema 不一致，已修复。
-- 重新编译后端代码（`npm run build:server`）后测试通过。
+
+# F20 Batch PDF 功能修复测试记录
+
+## 测试时间
+
+- 2026-02-25 13:00 CST
+
+## 测试目标
+
+1. 验证 `POST /api/resumes/batch-upload-pdf` 修复 `Unexpected field` 错误。
+2. 验证支持多种字段名 (`files`, `file`, `files[]`)。
+3. 验证非法字段名返回 400 及友好提示。
+4. 验证全局错误日志包含请求上下文。
+
+## 执行命令
+
+```bash
+npm run test:api
+```
+
+## 测试结果
+
+1. 总用例数：`102`
+2. 通过：`102`
+3. 失败：`0`
+4. 状态：通过
+
+## 关键用例详情
+
+1. `resumes.batchUploadPdf` (标准 `files` 字段)
+   - 结果：✅ 通过
+   - 验证点：成功创建批处理任务，返回 `jobId`。
+
+2. `resumes.batchUploadPdf.fileFieldAlias` (兼容 `file` 字段)
+   - 结果：✅ 通过
+   - 验证点：兼容单文件上传字段名，成功处理。
+
+3. `resumes.batchUploadPdf.fileFieldBracketAlias` (兼容 `files[]` 字段)
+   - 结果：✅ 通过
+   - 验证点：兼容数组字段名，成功处理。
+
+4. `resumes.batchUploadPdf.unexpectedField` (非法字段名)
+   - 结果：✅ 通过 (400 Bad Request)
+   - 验证点：正确拦截非法字段名 `upload`，返回明确错误提示。
+
+5. `resumes.batchUploadPdf.emptyFiles`
+   - 结果：✅ 通过 (400 Bad Request)
+
+# 行为测试：面试链接与邮件模板渲染
+
+## 测试时间
+
+- 2026-02-25 13:20 CST
+
+## 测试目标
+
+1. 验证创建面试时（MOCK模式），`meeting_link` 正确写入 `resumes` 表。
+2. 验证邮件模板渲染服务能正确解析 `{{interview_link}}` 占位符。
+
+## 执行命令
+
+```bash
+npm run build:server && node test/behavior-interview-link-rendering.js
+```
+
+## 测试结果
+
+1. **面试创建**:
+   - MOCK Zoom 链接生成成功 (`https://zoom.us/j/mock-meeting-...`).
+   - `resumes` 表中 `meeting_link` 字段正确更新。
+   - `resumes` 表中 `status` 更新为 `interview`。
+
+2. **模板渲染**:
+   - 输入模板: `你好 {{candidate_name}}，面试链接是: {{interview_link}}`
+   - 渲染结果包含正确的 Mock Zoom 链接。
+   - 渲染结果包含正确的候选人姓名。
+
+3. **结论**:
+   - ✅ 面试链接生成与存储逻辑正常。
+   - ✅ 邮件模板占位符解析逻辑正常。

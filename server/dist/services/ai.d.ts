@@ -10,6 +10,14 @@ export interface DeepSeekRuntimeConfig {
 }
 export declare function resolveDeepSeekRuntimeConfig(): DeepSeekRuntimeConfig | null;
 /**
+ * AI 判定邮件是否为简历/求职相关
+ * 返回 { isResume: boolean, reason: string }
+ */
+export declare function classifyEmail(subject: string, bodySnippet: string, hasResumeAttachment: boolean): Promise<{
+    isResume: boolean;
+    reason: string;
+}>;
+/**
  * AI 生成简历摘要
  */
 export declare function summarizeResume(resumeId: string): Promise<string>;

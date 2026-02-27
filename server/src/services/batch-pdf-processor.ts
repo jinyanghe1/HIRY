@@ -12,8 +12,23 @@ import { logActivity } from './activityLog';
 import { batchSummarize } from './ai';
 import { parseResume } from './resume-parser';
 
-const ALLOWED_DEPARTMENTS = ['', '越南', '新加坡', '中国大陆'];
-const DATA_DIR = path.resolve(process.env.DB_PATH || './data');
+const ALLOWED_DEPARTMENTS = [
+  '',
+  '中国大陆',
+  '香港',
+  '台湾',
+  '新加坡',
+  '越南',
+  '马来西亚',
+  '泰国',
+  '印度尼西亚',
+  '菲律宾',
+  '日本',
+  '韩国',
+];
+const DATA_DIR = process.env.DB_PATH 
+  ? path.dirname(path.resolve(process.env.DB_PATH)) 
+  : path.resolve('./data');
 const PDF_DIR = path.join(DATA_DIR, 'pdfs');
 
 // 确保PDF目录存在
