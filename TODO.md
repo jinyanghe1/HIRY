@@ -1,5 +1,35 @@
 # HIRY Web - 技术栈与API接口清单
 
+---
+
+## 📊 F19 Zoom OAuth 实施评估（2026-02-25）
+
+### 核心完成度：✅ 80% 
+
+**已完成的关键功能：**
+- ✅ 后端 OAuth 服务完整实现（zoom-oauth.ts）
+- ✅ 5个 API 路由全部实现并通过测试  
+- ✅ 前端 Settings 和 Callback 页面完成
+- ✅ Token 自动刷新逻辑实现
+- ✅ S2S 和 OAuth 双模式支持
+
+**验收标准完成情况：**
+1. ✅ OAuth 授权流程 - 已完成
+2. ✅ Token 获取和刷新 - 已完成  
+3. ✅ 创建会议链接 - 已完成
+4. ✅ 连接状态显示 - 已完成
+5. ⚠️ 会议-简历关联 - **缺失**（需添加 interview.zoom_meeting_link 字段）
+6. ⚠️ 邮件占位符 - **缺失**（需实现 \{\{meeting_link\}\} 占位符）
+
+**缺失部分（可选功能 20%）：**
+- [ ] Token 加密存储（P2 安全任务）
+- [ ] Interview-Meeting 数据库关联
+- [ ] 邮件模板动态占位符
+
+**详见：** [F19 详细进度](TODO.md#f19-zoom-oauth-integration-plan)
+
+---
+
 ## 重要：TODO完成的情况应该动态写入！完成TODO之后，应该：1）修改TODO文件，追加完成情况和新增TODO；2）追加UPDATE.md文件，记录完成情况和新增的api接口功能；3）进行单元测试，将结果动态写入TESTLOG中；4）在FEATURE.md 文件中动态更新程序支持的所有功能，要求细粒度且全面，包括实现进度
 
 ## 技术栈 ... (以下保持不变)
@@ -8,8 +38,8 @@
 ## API 接口单元测试动态展示（自动生成）
 
 - 数据来源：`test/api-cases.js` + `test/report.json`
-- 最近执行时间：2026-02-24T07:37:34.142Z
-- 用例总数：99，已执行：99，通过：99，失败：0
+- 最近执行时间：2026-02-27T06:20:44.642Z
+- 用例总数：107，已执行：107，通过：107，失败：0
 
 | 用例ID | 方法 | 路径 | 最近结果 |
 |------|------|------|------|
@@ -37,6 +67,9 @@
 | resumes.batchUploadPdf | POST | /api/resumes/batch-upload-pdf | 通过 |
 | resumes.batchUploadPdf.invalidDepartment | POST | /api/resumes/batch-upload-pdf | 通过 |
 | resumes.batchUploadPdf.emptyFiles | POST | /api/resumes/batch-upload-pdf | 通过 |
+| resumes.batchUploadPdf.fileFieldAlias | POST | /api/resumes/batch-upload-pdf | 通过 |
+| resumes.batchUploadPdf.fileFieldBracketAlias | POST | /api/resumes/batch-upload-pdf | 通过 |
+| resumes.batchUploadPdf.unexpectedField | POST | /api/resumes/batch-upload-pdf | 通过 |
 | resumes.jobStatus | GET | /api/resumes/job/:jobId/status | 通过 |
 | resumes.jobStatus.notFound | GET | /api/resumes/job/:jobId/status | 通过 |
 | resumes.attachment | GET | /api/resumes/:id/attachment | 通过 |
@@ -55,6 +88,11 @@
 | interviews.update.emptyPayload | PUT | /api/interviews/:id | 通过 |
 | interviews.delete | DELETE | /api/interviews/:id | 通过 |
 | interviews.delete.notFound | DELETE | /api/interviews/:id | 通过 |
+| interviews.batchEnterSecondRound | PATCH | /api/interviews/batch-enter-second-round | 通过 |
+| interviews.batchDeleteNonSecondRound | POST | /api/interviews/batch-delete-non-second-round | 通过 |
+| interviews.evaluation.get | GET | /api/interviews/:id/evaluation | 通过 |
+| interviews.evaluation.post | POST | /api/interviews/:id/evaluation | 通过 |
+| interviews.batchInfoForCC | GET | /api/interviews/batch-info-for-cc | 通过 |
 | transcription.upload | POST | /api/transcription/upload | 通过 |
 | transcription.get | GET | /api/transcription/:id | 通过 |
 | transcription.byInterview | GET | /api/transcription/interview/:interviewId | 通过 |
@@ -1037,30 +1075,30 @@ AI动态生成占位符:
 
 #### 1.1 视图切换导航
 
-- [ ] 在 `client/src/pages/Interviews.tsx` 顶部增加 Tabs/Segmented 控件
-- [ ] 状态：`viewMode = 'calendar' | 'list'`
-- [ ] 默认视图：`calendar`
+- [x] 在 `client/src/pages/Interviews.tsx` 顶部增加 Tabs/Segmented 控件
+- [x] 状态：`viewMode = 'calendar' | 'list'`
+- [x] 默认视图：`calendar`
 
 #### 1.2 Calendar View 结构
 
-- [ ] 新增组件：`client/src/components/interviews/InterviewCalendar.tsx`
-- [ ] 基础布局：7 列（周一-周日），行按时间段（可简化为上午/下午）
-- [ ] 数据过滤：仅展示 `now ~ now+7days`
-- [ ] 单元格内容：候选人姓名 + 时间 + 状态
-- [ ] 点击条目：跳转面试详情或打开详情抽屉
+- [x] 新增组件：`client/src/components/interviews/InterviewCalendar.tsx`
+- [x] 基础布局：7 列（周一-周日），行按时间段（可简化为上午/下午）
+- [x] 数据过滤：仅展示 `now ~ now+7days`
+- [x] 单元格内容：候选人姓名 + 时间 + 状态
+- [x] 点击条目：跳转面试详情或打开详情抽屉
 
 #### 1.3 List View 结构
 
-- [ ] 新增组件：`client/src/components/interviews/InterviewList.tsx`
-- [ ] 支持排序：`scheduled_at asc/desc`
-- [ ] 支持筛选：
+- [x] 新增组件：`client/src/components/interviews/InterviewList.tsx`
+- [x] 支持排序：`scheduled_at asc/desc`
+- [x] 支持筛选：
   - 时间范围（近7天 / 本月 / 自定义）
   - 状态（scheduled / completed / cancelled）
 
 #### 1.4 数据层
 
-- [ ] 复用现有 `interviewApi.getList()`
-- [ ] 若后端缺少筛选参数：
+- [x] 复用现有 `interviewApi.getList()`
+- [x] 若后端缺少筛选参数：
   - 前端本地过滤
   - 后续可补后端 query 支持（可选增强）
 
@@ -2024,25 +2062,25 @@ API 调用链:
 
 #### 1. 后端实现 (Backend)
 
-- [ ] **Config Structure Update**
-  - 更新 `config` 表结构或 JSON schema，支持存储 `zoom_oauth` 配置：
-    - `{ clientId, clientSecret, redirectUri, accountId?, mode: 'oauth' | 's2s', accessToken, refreshToken, expiresAt }`
+- [x] **Config Structure Update**
+  - ✅ `config` 表支持存储 `zoom_oauth` 配置：`{ clientId, clientSecret, redirectUri, mode: 'oauth'|'s2s', accessToken, refreshToken, expiresAt, userEmail }`
   
-- [ ] **OAuth Routes**
-  - `GET /api/config/zoom/oauth-url`: 生成并返回 Zoom 授权 URL (包含 `client_id`, `redirect_uri`, `response_type=code`).
-  - `GET /api/config/zoom/oauth-callback`: 处理 Zoom 回调，接收 `code`。
-  - `POST /api/config/zoom/exchange-token`: (可选) 前端获取 code 后调用此接口换取 token (PKCE 模式或后端代换).
+- [x] **OAuth Routes - 已完成**
+  - ✅ `GET /api/config/zoom/oauth-url`: 生成 Zoom 授权 URL（已测试通过）
+  - ✅ `POST /api/config/zoom/exchange-token`: 交换 code 为 token（已测试通过）
+  - ✅ `POST /api/config/zoom/disconnect`: 清除授权信息
   
-- [ ] **Token Management Service (`services/zoom-oauth.ts`)**
-  - `exchangeCodeForToken(code)`: 使用 `authorization_code` grant type 换取 access_token 和 refresh_token.
-  - `refreshAccessToken()`: 使用 `refresh_token` grant type 获取新的 access_token，并更新 DB.
-  - `getValidAccessToken()`: 统一获取 token 方法，检查过期时间，自动触发刷新逻辑.
+- [x] **Token Management Service (`services/zoom-oauth.ts`)**
+  - ✅ `exchangeCodeForToken(code)`: 使用 `authorization_code` grant type 获取 token
+  - ✅ `refreshAccessToken()`: 使用 `refresh_token` grant type 刷新 token
+  - ✅ `getValidAccessToken()`: 统一入口，自动检查过期并刷新，支持 OAuth/S2S 双模式
+  - ✅ 详细的日志记录用于调试
   
 - [ ] **Secure Storage**
-  - 确保 access_token 和 refresh_token 在数据库中加密存储 (与 P2 凭据加密任务协同).
+  - ❗ 对 access_token/refresh_token 使用密钥加密（与 P2 凭据加密协同）- 当前明文存储
 
-- [ ] **Meeting Creation Integration**
-  - 更新 `createZoomMeeting` 逻辑，使用 `getValidAccessToken()` 获取的 token 调用 Zoom API.
+- [x] **Meeting Creation Integration**
+  - ✅ `createZoomMeeting()` 已集成 `getValidAccessToken()`
 
 #### 2. 前端实现 (Frontend)
 
@@ -2071,3 +2109,711 @@ API 调用链:
 5. 系统设置页面能准确反映 Zoom 的连接状态.
 6. 创建会议链接之后，会议链接和简历一一对应。
 7. 生成的会议链接会动态显示在”面试管理“的列表中，选择”发送邮件“，会议链接和邮箱一一对应，可以用占位符动态生成。
+
+---
+
+## F20：Batch PDF `Unexpected field` 定位与修复清单（2026-02-24）
+
+### 已定位（Root Cause）
+
+- [x] 复现日志已确认：`server/logs/combined.log:1499` ~ `1502` 连续出现 `MulterError: Unexpected field`。
+- [x] 抛错入口已确认：`server/src/routes/resumes.ts:41`，路由为 `POST /api/resumes/batch-upload-pdf`，中间件是 `pdfUpload.array('files', 20)`。
+- [x] 触发机制已确认：`multer.array('files', 20)` 仅允许文件字段名为 `files`，任何 `file`/`files[]`/其他字段名都会在进入 handler 前直接抛错。
+- [x] 前端当前实现已核对：`client/src/api.ts:63-67` 使用 `formData.append('files', file)`，与后端约定一致。
+- [x] 日志可观测性缺口已确认：`server/src/index.ts:74-76` 全局错误日志仅记录 `error + stack`，未记录 `req.path`、`req.method`、`req.headers`，导致现场排查慢。
+
+### 修复方案（细粒度 TODO）
+
+- [x] 在 `server/src/routes/resumes.ts` 将 `batch-upload-pdf` 的 multer 配置由 `array('files', 20)` 改为 `fields([{ name: 'files', maxCount: 20 }, { name: 'file', maxCount: 20 }, { name: 'files[]', maxCount: 20 }])` 以兼容不同客户端字段名。
+- [x] 在同一路由增加文件归一化逻辑：统一从 `req.files.files | req.files.file | req.files['files[]']` 聚合出 `files` 数组，避免后续逻辑分叉。
+- [x] 在 `batch-upload-pdf` 路由前或同路由链路增加 MulterError 专用处理中间件：`LIMIT_UNEXPECTED_FILE` 返回 400，错误信息包含“收到字段名 + 允许字段名”。
+- [x] 保持非 PDF 文件仍走 400（当前 `fileFilter` 逻辑保留），避免兼容字段名时放宽文件类型限制。
+- [x] 在 `server/src/index.ts` 全局错误日志中补充请求上下文：`method`、`originalUrl`、`content-type`、`ip`，用于快速定位问题来源接口。
+- [x] 在 `test/run-api-unit-tests.js` 新增用例：`resumes.batchUploadPdf.fileFieldAlias`（`file` 字段）应返回 200。
+- [x] 在 `test/run-api-unit-tests.js` 新增用例：`resumes.batchUploadPdf.fileFieldBracketAlias`（`files[]` 字段）应返回 200。
+- [x] 在 `test/run-api-unit-tests.js` 新增用例：`resumes.batchUploadPdf.unexpectedField`（如 `upload` 字段）应返回 400 且错误提示明确。
+- [x] 在 `client/src/pages/Resumes.tsx` 提交前增加调试日志开关（仅开发环境）：输出即将上传的字段名和文件数，便于前端自检。
+- [x] 在 `README.md` 或接口文档中明确 `POST /api/resumes/batch-upload-pdf` 支持字段名、大小限制与示例请求，减少外部调用误用概率。
+
+### 验收清单
+
+- [x] 使用当前前端页面上传 1~20 个 PDF，接口返回 200，批处理任务创建成功。
+- [x] 使用 `curl` 以 `file` 字段上传 PDF，接口返回 200（兼容成功）。
+- [x] 使用 `curl` 以 `files[]` 字段上传 PDF，接口返回 200（兼容成功）。
+- [x] 使用错误字段名（如 `upload`）上传时返回 400，错误信息明确指出字段名不匹配。
+- [x] 复测后 `server/logs/error.log` 不再出现新的 `MulterError: Unexpected field`（针对 batch pdf 场景）。
+
+### PDF 解析端到端测试验证（2026-02-25）
+
+**测试数据源**: `testdata/Vietnam talent/` - 越南人才简历样本
+
+#### 已完成的集成测试
+
+- [x] **批量上传集成测试** (`test/test-pdf-batch-integration.js`)
+  - ✅ 6/6 测试通过
+  - ✅ 验证 files/file/files[] 字段兼容性
+  - ✅ 验证错误处理（非法字段、空文件、无效部门）
+  - ✅ 执行时间: ~1秒
+
+- [x] **PDF 解析功能测试** (`test/test-pdf-parsing.js`)
+  - ✅ 2/2 测试通过
+  - ✅ PDF 文本提取功能验证
+  - ✅ DeepSeek API 结构化分析验证
+  - ✅ 必需字段验证（name, email, location, skills）
+  - ✅ 地区信息完整性验证
+  - ✅ 数据库保存验证
+  - ✅ 执行时间: ~8-10秒（含API调用）
+
+- [x] **测试数据验证**
+  - ✅ 候选人数据成功导入数据库
+  - ✅ 所有必需字段包含有效数据
+  - ✅ 地区信息完整（TP Hồ Chí Minh, Việt Nam）
+  - ✅ 技能列表正确解析
+  - ✅
+### PDF 解析端到端测试验证（2026-0###
+**测试数据源**: `testdata/Vietnam talent/` --re
+#### 已完成的集成测试
+
+- [x] **批量上传集成测试** (`testjso
+- [x] **批量上传集成? ? - ✅ 6/6 测试通过
+  - ✅ 验证 files/file/files[] 字段兼容?t  - ✅ 验证 files/fiN_  - ✅ 验证错误处理（非法字段、空?  - ✅ 执行时间: ~1秒
+
+- [x] **PDF 解析功能测试** (`test/tt-
+- [x] **PDF 解析功能? P  - ✅ 2/2 测试通过
+  - ✅ PDF 文本提取功能验?0  - ✅ PDF 文本提??  - ✅ DeepSeek API 结构化分枇，生产就绪
+
+---
+
+## F21：桌面版升级数据迁移增强（自动 `migrate.js` + 手动导出/导入数据库）（2026-02-26）
+
+### 目标（Why）
+
+- [ ] 用户在安装新版本 `.dmg` 后，能低成本迁移旧版本数据，避免“重装后数据库丢失/配置丢失”。
+- [ ] 提供两条路径：
+  - [ ] **方案 A（默认）**：自动迁移（`migrate.js` 模块，零/低干预）
+  - [ ] **方案 B（兜底）**：手动 `Export / Import`（直接导出数据库文件，适合跨机器/自动迁移失败场景）
+- [ ] 降低升级失败风险：迁移前备份、迁移后校验、可回滚、日志可追踪。
+
+### 范围与边界（Scope / Non-Goals）
+
+- [ ] **V1 重点保证**：SQLite 数据库（`hiry.db`）与核心配置迁移（`.env` / config 表中的配置）。
+- [ ] **V1 手动导出/导入范围**：以数据库为主（直接导出 `.db` 文件），UI 必须明确提示“附件/PDF原件/音频文件不包含在该导出中”（如当前仍未统一到同一数据包）。
+- [ ] **自动迁移路径**应尽量覆盖数据库相关伴随文件（`-wal` / `-shm`）及已迁移到数据目录的资源（如 `attachments` / `audio` / `jd_uploads`，视最终路径统一结果）。
+- [ ] 非目标（本 Feature 不强制完成）：云同步、多设备实时同步、增量同步。
+
+### 前置依赖（必须先做，否则迁移不稳定）
+
+- [ ] **统一桌面运行时数据根目录到 userData**
+  - [ ] 在 `desktop/main.ts` 启动后端前注入 `DB_PATH`（建议指向 `app.getPath('userData')/HIRY` 或其 `data` 子目录）。
+  - [ ] 确保后端子进程使用该 `DB_PATH`，避免继续写入应用包/工作目录下的 `./data`。
+- [ ] **梳理并替换后端硬编码 `./data/...` 路径**（否则 DB 迁走了，附件/音频仍写在旧位置）
+  - [ ] `server/src/services/email.ts`（`./data/attachments`）改为基于 `DB_PATH` 派生目录。
+  - [ ] `server/src/routes/transcription.ts`（`./data/audio`）改为基于 `DB_PATH` 派生目录。
+  - [ ] 全局检索 `./data` 使用点，统一通过一个 helper（例如 `server/src/utils/data-paths.ts`）集中管理。
+- [ ] **接入现有 dataManager 链路到桌面启动流程**
+  - [ ] 在 `desktop/main.ts` 中调用 `initializeDataDirectories()`。
+  - [ ] 在 `desktop/main.ts` 中注册 `registerDataManagerIPC()`（当前文件存在但未接入）。
+
+### 方案 A：自动迁移（新增 `migrate.js` 模块）
+
+#### A1. 模块设计与职责
+
+- [ ] 新增迁移模块（推荐源码 `desktop/migrate.ts`，构建产物为 `migrate.js`；若你希望纯 JS，可直接建 `desktop/migrate.js`）
+  - [ ] 暴露统一入口：`runDesktopDataMigrationIfNeeded()`
+  - [ ] 返回结构化结果：`{ migrated, sourcePath, targetPath, copiedFiles, warnings }`
+- [ ] 将 `desktop/dataManager.ts` 中现有 `migrateOldDataIfNeeded()` 的逻辑抽取/复用到新模块，避免迁移逻辑分散。
+- [ ] 迁移模块只负责“文件级迁移与校验”，不直接负责 UI 渲染（UI 提示由主进程/renderer 决定）。
+
+#### A2. 启动时机（必须在后端启动前）
+
+- [ ] 在 `desktop/main.ts` 的 `bootstrapDesktop()` 中，`startServer()` 前执行：
+  1. [ ] `initializeDataDirectories()`
+  2. [ ] `runDesktopDataMigrationIfNeeded()`
+  3. [ ] 启动 server（新路径）
+- [ ] 这样可避免“后端已打开数据库文件，迁移时文件被占用/导入不一致”。
+
+#### A3. 旧数据发现策略（可配置 + 可观测）
+
+- [ ] 明确迁移源路径优先级（按顺序检测）
+  - [ ] 用户数据旧路径（历史版本 userData 路径）
+  - [ ] 旧版本应用相邻目录 `data/`
+  - [ ] `OLD_DB_PATH`（手动指定，便于紧急恢复）
+  - [ ] 其他历史打包路径（如曾经的 `resources/.../data`，按实际验证补充）
+- [ ] 日志中记录每个候选路径是否存在、是否包含 `hiry.db`，方便排查迁移失败原因。
+
+#### A4. 迁移执行流程（文件级）
+
+- [ ] 仅当“目标路径无数据库、源路径存在数据库”时触发自动迁移（避免覆盖已有数据）。
+- [ ] 迁移前创建一次目标路径备份（`pre-migration-*`），即使目标路径为空也记录元信息。
+- [ ] 复制数据库相关文件：
+  - [ ] `hiry.db`
+  - [ ] `hiry.db-wal`
+  - [ ] `hiry.db-shm`
+- [ ] 复制配置文件（如存在）：
+  - [ ] `.env`
+- [ ] 复制数据子目录（在前置路径统一完成后）
+  - [ ] `attachments/`
+  - [ ] `audio/`
+  - [ ] `jd_uploads/`
+  - [ ] 其他用户生成文件目录（按实际代码检索结果补充）
+- [ ] 为每次迁移写入元数据（例如 `migration-report.json`）
+  - [ ] 源路径 / 目标路径
+  - [ ] 时间戳
+  - [ ] 应用版本
+  - [ ] 复制文件清单与大小
+  - [ ] 警告信息（如缺失附件目录）
+
+#### A5. 迁移后校验与幂等性
+
+- [ ] 基础校验：目标 `hiry.db` 存在且文件大小 > 0。
+- [ ] 启动后端后执行轻量校验（建议通过本地接口或启动日志）
+  - [ ] `PRAGMA quick_check` / 至少能正常查询核心表（`config`, `resumes`, `interviews`）
+- [ ] 幂等性：重复启动新版本不会重复迁移或覆盖用户当前数据。
+- [ ] 失败降级：自动迁移失败时给出明确提示，引导用户使用“手动导出/导入”方案。
+
+### 方案 B：手动 Export / Import（直接导出数据库）
+
+#### B1. 功能目标与交互原则
+
+- [ ] 在桌面版设置页提供可见入口，用户无需命令行即可导出/导入数据库。
+- [ ] **导出**：生成单文件数据库快照（`.db`）。
+- [ ] **导入**：选择 `.db` 文件替换当前数据库，并在导入前自动创建备份。
+- [ ] 所有高风险操作必须二次确认（尤其是 Import 覆盖现有数据）。
+
+#### B2. SQLite 一致性策略（重点）
+
+- [ ] 不能简单“裸拷贝 `hiry.db`”而忽略 WAL；必须保证导出文件一致性。
+- [ ] 推荐实现路径（V1）：
+  - [ ] 导出前触发数据库 checkpoint（`wal_checkpoint(TRUNCATE)`）
+  - [ ] checkpoint 成功后复制 `hiry.db` 到用户指定路径
+- [ ] 若 checkpoint 失败：
+  - [ ] 明确报错并阻止导出（不要 silently 导出可能不完整的数据）
+  - [ ] 日志记录失败原因（数据库忙、权限问题等）
+- [ ] 导入后首次启动依赖 `server/src/database.ts` 的现有 schema/migration 逻辑自动补迁移。
+
+#### B3. 桌面主进程 / IPC 设计
+
+- [ ] 在 `desktop/dataManagerIPC.ts` 新增 IPC（或在 `desktop/main.ts` 注册专用 IPC，核心要求是可协调 server 生命周期）
+  - [ ] `data-manager:export-db`
+  - [ ] `data-manager:import-db`
+  - [ ] `data-manager:select-export-db-path`（可选，如果路径选择与执行分离）
+  - [ ] `data-manager:select-import-db-file`（可选）
+- [ ] 导出/导入执行时需要与 `desktop/main.ts` 的 `serverProcess` 协调（避免并发写库）
+  - [ ] 推荐提供 `withServerPaused(...)` 或等效机制
+  - [ ] 导入完成后自动重启后端（必要时重启应用）
+- [ ] 所有 IPC 返回统一结果结构：`{ success, message, details? }`
+
+#### B4. `preload` 与前端桥接（安全暴露）
+
+- [ ] 扩展 `desktop/preload.ts`，通过 `contextBridge` 暴露最小化 API（不要直接暴露 Node fs）
+  - [ ] `window.hiryDesktop.dataManager.exportDatabase()`
+  - [ ] `window.hiryDesktop.dataManager.importDatabase()`
+  - [ ] `window.hiryDesktop.dataManager.getPaths()`（可复用现有 IPC）
+- [ ] 为 renderer 增加 TS 类型声明（例如 `client/src/types/hiryDesktop.d.ts`），避免 `window` 上的 API 无类型。
+- [ ] 在 Web 模式（非 Electron）下优雅降级：隐藏按钮或显示“仅桌面版可用”。
+
+#### B5. 前端设置页（手动操作入口）
+
+- [ ] 在 `client/src/pages/Settings.tsx` 增加“数据迁移与恢复 / Data Transfer”卡片（或并入现有设置页的数据管理区域）
+  - [ ] 显示当前数据库路径（只读）
+  - [ ] `导出数据库` 按钮
+  - [ ] `导入数据库` 按钮（危险操作样式 + 二次确认）
+  - [ ] 导入前警告文案（将覆盖当前数据）
+  - [ ] 导入成功后提示“将重启应用/后端以生效”
+- [ ] 文案明确写出 V1 范围：仅数据库，附件/音频原件不随该导出文件一起导出。
+
+#### B6. 导出/导入的细节校验与保护
+
+- [ ] 导入文件校验
+  - [ ] 扩展名检查（`.db`，仅作弱校验）
+  - [ ] SQLite 文件头检查（`SQLite format 3`）
+  - [ ] 基础表存在性检查（`config`, `resumes` 等）
+- [ ] 导入前自动创建 `pre-import-*` 备份（复用 `dataManager.createBackup()`）
+- [ ] 导入时清理旧 `hiry.db-wal` / `hiry.db-shm`，防止与新主库不匹配
+- [ ] 导入失败时保留 pre-import 备份并给出恢复路径提示
+
+### 代码改动清单（计划级别，便于实施时对照）
+
+- [ ] `desktop/main.ts`
+  - [ ] 接入 `initializeDataDirectories()` / `registerDataManagerIPC()`
+  - [ ] 接入自动迁移入口（`migrate.js`）
+  - [ ] 注入 `DB_PATH` 到后端子进程环境变量
+  - [ ] 提供导入/导出期间暂停/重启 server 的协同能力
+- [ ] `desktop/dataManager.ts`
+  - [ ] 提炼通用文件复制/校验/备份能力
+  - [ ] 增加导出/导入数据库 helper（若 IPC 逻辑选择放在此处）
+- [ ] `desktop/dataManagerIPC.ts`
+  - [ ] 新增 export/import IPC handlers
+  - [ ] 错误码/错误文案规范化
+- [ ] `desktop/preload.ts`
+  - [ ] 暴露 `dataManager` API 到 renderer
+- [ ] `client/src/pages/Settings.tsx`
+  - [ ] 新增“数据迁移与恢复”UI + 状态处理 + 确认弹窗
+- [ ] `server/src/database.ts`
+  - [ ] （如需要）补充 checkpoint / quick_check 辅助导出能力
+- [ ] `server/src/services/email.ts` / `server/src/routes/transcription.ts` / 其他 `./data` 使用点
+  - [ ] 统一路径到 `DB_PATH` 派生目录
+- [ ] 文档
+  - [ ] `README.md` / `docs/QUICK_DATA_PERSISTENCE_SETUP.md` 补充升级迁移说明与手动导出/导入步骤
+
+### 测试计划（必须覆盖）
+
+#### 1. 自动迁移（A 方案）
+
+- [ ] **首次安装**：目标路径无数据、无旧数据 -> 应正常启动，不报迁移错误。
+- [ ] **升级迁移成功**：目标路径无数据、旧路径有数据 -> 自动迁移成功，数据可读。
+- [ ] **目标已有数据**：不得覆盖现有用户数据。
+- [ ] **旧路径仅有 `hiry.db` 无 `-wal/-shm`**：迁移仍成功。
+- [ ] **旧路径权限不足/文件损坏**：迁移失败有日志与提示，可继续走手动方案。
+- [ ] **重复启动幂等**：不重复迁移、不重复复制。
+
+#### 2. 手动导出/导入（B 方案）
+
+- [ ] **导出成功**：生成 `.db` 文件，文件可在 SQLite 中打开。
+- [ ] **导出一致性**：高频写入后导出的数据不缺最近记录（验证 checkpoint 流程有效）。
+- [ ] **导入成功（旧版 DB -> 新版 App）**：导入后应用可启动，自动 schema migration 正常。
+- [ ] **导入非法文件**：明确拒绝（非 SQLite 文件）。
+- [ ] **导入过程中异常**：保留 `pre-import-*` 备份，可恢复。
+- [ ] **导入后重启流程**：后端/应用重启成功，页面状态正确刷新。
+
+#### 3. macOS `.dmg` 手工验收（发布前）
+
+- [ ] 用旧版本 `.dmg` 产生真实数据（简历、面试、配置）。
+- [ ] 安装新版本 `.dmg`，验证自动迁移路径。
+- [ ] 手动执行“导出数据库”，卸载/清空数据目录后，再“导入数据库”，验证恢复结果。
+- [ ] 验证关键功能仍可用：简历列表、面试管理、Zoom 配置状态、邮件模板。
+
+### 验收标准（Definition of Done）
+
+1. 新版本桌面应用在常见升级场景下可自动发现并迁移旧数据（无需用户手动找路径）。
+2. 自动迁移失败时，用户可在设置页通过手动 `导出/导入数据库` 完成数据迁移（或跨机器恢复）。
+3. 导出得到的数据库文件为一致性快照（不因 WAL 导致丢最近数据）。
+4. 导入操作会在覆盖前自动备份，失败时可回滚。
+5. 升级后核心数据（配置、简历、面试、评价、模板等表）可正常读取并通过现有迁移逻辑补齐新字段。
+6. 日志能定位迁移来源路径、失败步骤与错误原因。
+
+### 实施顺序建议（减少返工）
+
+- [ ] 第 1 步：统一 `DB_PATH` 与 `./data` 路径（先打基础）
+- [ ] 第 2 步：接入 `dataManagerIPC` + `preload` 基础桥接
+- [ ] 第 3 步：实现自动迁移 `migrate.js`（启动前执行）
+- [ ] 第 4 步：实现手动导出/导入数据库（设置页入口）
+- [ ] 第 5 步：补测试、文档、发布前 `.dmg` 验收脚本/清单
+
+---
+
+## F22 面试管理增强：评价、二轮入选与CC邮件（2026-02-27)
+
+### 功能概述与目标
+
+在"面试管理"模块中增加三大功能:
+1. **填写评价** - 对已完成的面试添加简要意见与评分，存储到新建的 `Interview_Evaluations` 表
+2. **进入二轮** - 支持多选操作，将已完成的面试标记为"进入二轮"（布尔字段）
+3. **CC邮件** - 多选进入二轮的求职者，生成结构化邮件模板，包含求职者信息与评价意见
+
+### 核心设计决策
+
+| 决策项 | 选择 | 原因 |
+|--------|------|------|
+| 评价数据存储 | 独立表 `Interview_Evaluations` | 便于扩展（评分、评价人、多次评价等） |
+| 二轮状态存储 | `interviews.entered_second_round INTEGER` | 简化查询与状态管理 |
+| 删除范围 | 仅删除 `interviews` 记录，标记 `resumes.status='rejected'` | 保证数据可追溯 |
+| CC邮件信息 | 姓名、邮箱、岗位、部门、面试时间、评价意见 | 完整上下文支持管理决策 |
+
+### 细粒度实施清单
+
+#### 第 1 组：数据库表扩展 [server/src/database.ts]
+
+- [x] **1.1** 在 `CREATE TABLE interviews` 语句中添加字段 `entered_second_round INTEGER DEFAULT 0`
+- [x] **1.2** 新建 `interview_evaluations` 表（id, interview_id, evaluator_name, evaluation_comment, rating, created_at, updated_at）
+- [x] **1.3** 创建索引 `idx_evaluations_interview_id` 并更新迁移逻辑
+
+#### 第 2 组：后端 API 路由 [server/src/routes/interviews.ts]
+
+- [x] **2.1** 新增 `PATCH /api/interviews/batch-enter-second-round`（批量标记进入二轮）
+- [x] **2.2** 新增 `POST /api/interviews/batch-delete-non-second-round`（删除未进入二轮的面试）
+- [x] **2.3** 新增 `POST /api/interviews/:id/evaluation`（创建/更新评价）
+- [x] **2.4** 新增 `GET /api/interviews/:id/evaluation`（获取评价）
+- [x] **2.5** 新增 `GET /api/interviews/batch-info-for-cc`（获取CC邮件所需的结构化信息）
+
+#### 第 3 组：前端 API 与路由常量 [client/src/api.ts] [client/src/api-routes.ts]
+
+- [x] **3.1** 在 `api-routes.ts` 中添加新路由常量
+- [x] **3.2** 在 `api.ts` 中扩展 `interviewApi` 对象，新增 5 个方法
+
+#### 第 4 组：前端组件 - 评价表单 [client/src/components/interviews/EvaluationForm.tsx]（新建）
+
+- [x] **4.1** 创建 EvaluationForm 组件（模态框，包含候选人信息、评价文本域、评分输入）
+- [x] **4.2** 实现保存逻辑与错误处理
+
+#### 第 5 组：前端组件 - 面试列表增强 [client/src/components/interviews/InterviewList.tsx]
+
+- [x] **5.1** 表格新增两列：evaluation（评价按钮）、second_round（是/否）
+- [x] **5.2** 单行操作："填写评价"按钮打开弹窗
+- [x] **5.3** 右上角新增按钮："进入二轮"、"删除未进入二轮"
+
+#### 第 6 组：前端组件 - CC邮件预览 [client/src/components/interviews/InterviewCCEmail.tsx]（新建）
+
+- [x] **6.1** 创建 InterviewCCEmail 组件（显示求职者列表、邮件编辑、发送）
+- [x] **6.2** 实现邮件发送逻辑
+
+#### 第 7 组：前端页面改动 [client/src/pages/Interviews.tsx]
+
+- [x] **7.1** 新增状态变量管理（selectedRowKeys, showEvaluationForm, showCCEmailModal）
+- [x] **7.2** 传入 props 到 InterviewList 组件
+- [x] **7.3** 实现按钮回调与确认弹窗
+
+#### 第 8 组：邮件模板与占位符 [server/src/services/email-advanced.ts]
+
+- [x] **8.1** 新增邮件占位符：{{evaluation_comment}}, {{interview_time}}, {{department}}
+- [x] **8.2** 扩展占位符替换逻辑
+
+#### 第 9 组：数据库查询助手 [server/src/database.ts]
+
+- [x] **9.1** 新增查询函数：getInterviewsNotEnteredSecondRound(), getInterviewWithEvaluation(), getBatchInterviewCCInfo()
+
+#### 第 10 组：单元与集成测试 [test/interview-second-round-test.js]（新建）
+
+- [x] **10.1** 测试 batch-enter-second-round 路由
+- [x] **10.2** 测试 batch-delete-non-second-round 路由
+- [x] **10.3** 测试 evaluation 创建/获取
+- [x] **10.4** 测试 batch-info-for-cc 路由
+- [x] **10.5** 运行测试验证通过率≥95%
+
+#### 第 11 组：文档与类型定义
+
+- [x] **11.1** 扩展 TypeScript 类型定义（InterviewEvaluation, InterviewCCInfo）
+- [x] **11.2** 更新 FEATURE.md 文档
+
+#### 第 12 组：错误处理与日志
+
+- [x] **12.1** 后端错误捕获与日志记录
+- [x] **12.2** 前端 toast 通知与错误显示
+
+### 验收标准
+
+- [x] ✅ V1：创建面试→标记完成→"填写评价"按钮可见
+- [x] ✅ V2：点击"填写评价"→保存评价→成功提示
+- [x] ✅ V3：多选面试→"进入二轮"→状态更新为"是"
+- [x] ✅ V4："删除未进入二轮"→仅删除未进入二轮的记录→简历标记为rejected
+- [x] ✅ V5：CC邮件→显示求职者列表→发送成功
+- [x] ✅ 所有新 API 测试通过（≥95%）
+
+### F22 补丁：CC 邮件发送行为修复（剪贴板 + 跳转 + HR 手动收件）（2026-02-27）
+
+#### 目标（行为约束）
+
+- [x] 点击“发送邮件”时，先将候选人信息（含主题/正文）复制到剪贴板。
+- [x] 复制后自动跳转到邮件系统页面（`/email/send`）。
+- [x] 邮件系统不自动带入收件人列表（由二轮面试 HR 手动填写收件人）。
+
+#### 细粒度修复清单
+
+#### 第 A 组：CC 组件发送流程 [client/src/components/interviews/InterviewCCEmail.tsx]
+
+- [x] **A.1** 在 `handleSendEmail` 中保留主题与正文非空校验。
+- [x] **A.2** 统一生成剪贴板文本（包含主题、正文、候选人结构化信息）。
+- [x] **A.3** 执行 `navigator.clipboard.writeText(...)` 复制候选人信息。
+- [x] **A.4** 复制成功后提示成功消息，并执行页面跳转到 `APP_ROUTES.EMAIL_SEND`。
+- [x] **A.5** 复制失败时提示 warning，但仍继续跳转（不能阻断主流程）。
+- [x] **A.6** 预览弹窗中的“发送邮件”按钮复用同一发送逻辑，避免行为分叉。
+
+#### 第 B 组：路由跳转与状态载荷 [client/src/components/interviews/InterviewCCEmail.tsx] [client/src/pages/EmailSend.tsx]
+
+- [x] **B.1** 跳转时通过 `navigate(..., { state })` 传入 `ccDraft`（仅主题/正文/候选人信息文本）。
+- [x] **B.2** 明确不传 `recipients`，也不传 `prefilledData.recipient_email`（避免自动收件人）。
+- [x] **B.3** 在 `EmailSend` 页面读取 `location.state.ccDraft`。
+
+#### 第 C 组：邮件页预填与收件人策略 [client/src/pages/EmailSend.tsx] [client/src/components/EmailTemplateBuilder.tsx]
+
+- [x] **C.1** 在邮件页将 `ccDraft` 作为初始草稿传给编辑器（主题/正文预填）。
+- [x] **C.2** 编辑器仅做“一次性初始化”，避免用户二次编辑时被覆盖。
+- [x] **C.3** CC 场景下保持收件人列表为空（需 HR 手动输入）。
+- [x] **C.4** 可选文案提示：“请填写二轮面试 HR 收件人”。
+
+#### 第 D 组：现有数据读取修正 [client/src/components/interviews/InterviewCCEmail.tsx]
+
+- [x] **D.1** 修正 `getBatchCCInfo` 响应读取层级（避免 `ccInfoList` 为空）。
+- [x] **D.2** 若无可用候选人数据，禁用发送并提示“暂无可复制的候选人信息”。
+
+#### 第 E 组：回归测试与验收 [test/*]
+
+- [x] **E.1** 点击 CC“发送邮件”后，验证已触发剪贴板写入。
+- [x] **E.2** 验证成功路径：复制成功 -> 跳转 `/email/send` -> 主题正文已预填。
+- [x] **E.3** 验证失败路径：复制失败 -> 仍跳转 `/email/send` -> 主题正文已预填。
+- [x] **E.4** 验证收件人列表默认为空（未自动带入候选人邮箱）。
+- [x] **E.5** 验证不影响既有“群发邮件（候选人）”逻辑。
+
+#### 验收标准（补丁 DoD）
+
+- [x] 点击 CC“发送邮件”后，候选人信息可在剪贴板中粘贴出来。
+- [x] 页面自动跳转至邮件系统，且主题/正文已预填为 CC 草稿内容。
+- [x] 收件人输入区为空，由 HR 手动填写，不自动带入候选人邮箱。
+- [x] 剪贴板权限异常时，流程仍可继续完成跳转与草稿预填。
+
+---
+
+## F23：编辑员工基本属性功能（简历管理）（2026-02-27）
+
+### 目标（Why）
+
+- [ ] 在“简历管理”列表中，为员工信息提供“编辑”入口，可修改姓名等基本属性。
+- [ ] 点击“保存”后，数据库立即更新，当前简历管理视图同步刷新。
+- [ ] 若该员工已进入面试安排，相关面试记录中的冗余员工字段（如姓名/邮箱）也同步更新，避免数据不一致。
+
+### 范围与边界（Scope / Non-Goals）
+
+- [ ] **本期范围（F23）**
+  - [ ] 编辑字段：`candidate_name`、`email`、`phone`、`position`、`location`、`department`、`education`、`experience_years`、`salary_min`、`salary_max`。
+  - [ ] 编辑入口位于“简历管理”列表（`client/src/pages/Resumes.tsx`）。
+  - [ ] 后端新增“基本属性编辑”接口（`server/src/routes/resumes.ts`）。
+  - [ ] 更新 `resumes` 表，并在同一事务内同步更新 `interviews` 表中的冗余员工字段。
+- [ ] **非目标（本期不做）**
+  - [ ] 不改动 AI 摘要、技能抽取、附件/PDF 重新解析流程。
+  - [ ] 不做批量编辑（仅单条编辑）。
+  - [ ] 不引入 WebSocket；跨页面实时同步以“重新拉取数据”为主。
+
+### 现状差距（Gap）
+
+- [ ] 当前 `resumeApi` 仅有 `updateStatus`，无“基本属性更新”API（`client/src/api.ts`）。
+- [ ] 当前简历列表“操作”栏无“编辑基本信息”交互（`client/src/pages/Resumes.tsx`）。
+- [ ] 当前 `interviews` 表保存了 `candidate_name` / `candidate_email`，但简历编辑后不会自动回写，存在数据漂移风险（`server/src/routes/interviews.ts` 读 `i.*`）。
+
+### 详细实施方案（Implementation Plan）
+
+#### 1. API 契约设计（先定接口再开发）
+
+- [ ] 新增接口：`PATCH /api/resumes/:id/basic-info`
+- [ ] Request Body（仅白名单字段可更新）：
+  - [ ] `candidate_name`（必填，去空格后非空）
+  - [ ] `email`（可空字符串或合法邮箱格式，按当前业务策略二选一并固定）
+  - [ ] `phone`（可空）
+  - [ ] `position`（可空）
+  - [ ] `location`（可空）
+  - [ ] `department`（可空）
+  - [ ] `education`（可空）
+  - [ ] `experience_years`（>= 0）
+  - [ ] `salary_min`（>= 0）
+  - [ ] `salary_max`（>= 0 且不小于 `salary_min`）
+- [ ] Response 建议：
+  - [ ] `{ success: true, message, data: { resume, syncedInterviews } }`
+  - [ ] `syncedInterviews` 返回受影响面试记录数，便于前端提示“已同步 X 条面试记录”。
+- [ ] 错误码规范：
+  - [ ] 400：参数不合法
+  - [ ] 404：简历不存在
+  - [ ] 500：数据库更新失败
+
+#### 2. 后端实现（`server/src/routes/resumes.ts`）
+
+- [ ] 在路由中新增 `PATCH /:id/basic-info` handler（建议放在 `PATCH /:id/status` 附近，便于维护）。
+- [ ] 参数清洗与校验：
+  - [ ] 仅接收白名单字段，忽略未知字段。
+  - [ ] 字符串统一 `trim`，防止保存前后空格导致脏数据。
+  - [ ] 数值字段做类型转换与边界判断。
+- [ ] 数据库事务（关键）：
+  - [ ] 事务步骤 1：更新 `resumes` 对应记录（含 `updated_at = CURRENT_TIMESTAMP`）。
+  - [ ] 事务步骤 2：若 `candidate_name` 或 `email` 发生变化，同步更新 `interviews`：
+    - [ ] `UPDATE interviews SET candidate_name = ?, candidate_email = ?, updated_at = CURRENT_TIMESTAMP WHERE resume_id = ?`
+  - [ ] 任一步失败则回滚，保证“简历 + 面试冗余字段”强一致。
+- [ ] 成功后附加动作：
+  - [ ] 记录活动日志 `logActivity`（action 建议 `update`，entity_type `resume`）。
+  - [ ] 调用 `clearAggregateCache()`，避免聚合统计读取旧缓存。
+  - [ ] 查询并返回最新简历数据给前端。
+
+#### 3. 前端 API 层（`client/src/api.ts`）
+
+- [ ] 在 `resumeApi` 新增方法：
+  - [ ] `updateBasicInfo: (id: string, data: ResumeBasicInfoPayload) => api.patch(\`${API_ROUTES.RESUMES}/${id}/basic-info\`, data)`
+- [ ] 为 payload 增加 TS 类型（可放 `client/src/pages/Resumes.tsx` 内部或提取到共享类型文件）。
+
+#### 4. 简历管理页交互（`client/src/pages/Resumes.tsx`）
+
+- [ ] 新增“编辑”按钮（建议在“操作”列，靠近查看按钮）。
+- [ ] 新增编辑弹窗（`Modal + Form`）：
+  - [ ] 打开时用当前行数据回填表单。
+  - [ ] 字段布局分组（基础信息 / 岗位薪资信息），减少误填。
+  - [ ] 表单规则与后端校验保持一致（前后端双校验）。
+- [ ] 保存流程：
+  - [ ] 点击“保存” -> 调用 `resumeApi.updateBasicInfo`。
+  - [ ] 保存中禁用重复提交，显示 loading。
+  - [ ] 成功后关闭弹窗并提示成功消息（带 `syncedInterviews` 数量）。
+- [ ] 视图同步策略：
+  - [ ] 优先局部更新 `resumes` state（仅替换被编辑行，保留当前分页/筛选/排序）。
+  - [ ] 兜底执行一次 `loadResumes()`，确保与服务端最终状态一致。
+
+#### 5. 面试安排联动策略（数据库与页面）
+
+- [ ] 数据库层：由 F23 接口事务同步更新 `interviews.candidate_name/candidate_email`，确保持久化一致。
+- [ ] 页面层：
+  - [ ] `Interviews` / `MeetingNotes` 页面继续使用现有 `interviewApi.getList()` 拉取数据即可读取到新值。
+  - [ ] 若要求“同会话跨页面即时感知”，可选加轻量事件通知（保存成功后触发刷新）；默认先不引入全局状态库。
+
+#### 6. 兼容性与风险控制
+
+- [ ] **无 Schema 变更**：本功能复用现有字段，不新增 migration。
+- [ ] 风险点：
+  - [ ] 姓名/邮箱为空或非法导致历史数据污染。
+  - [ ] 仅更新 `resumes` 未同步 `interviews` 导致面试列表显示旧姓名。
+  - [ ] 未清缓存导致聚合视图短时间显示旧统计。
+- [ ] 对策：
+  - [ ] 严格参数校验 + 事务回滚 + 成功后清缓存。
+
+### 代码改动清单（计划级别）
+
+- [ ] `server/src/routes/resumes.ts`
+  - [ ] 新增 `PATCH /:id/basic-info`
+  - [ ] 新增参数校验与事务同步逻辑
+  - [ ] 新增活动日志与聚合缓存清理
+- [ ] `client/src/api.ts`
+  - [ ] 新增 `resumeApi.updateBasicInfo`
+- [ ] `client/src/pages/Resumes.tsx`
+  - [ ] 新增编辑按钮
+  - [ ] 新增编辑弹窗与表单校验
+  - [ ] 新增保存逻辑与列表局部刷新
+- [ ] （可选）`client/src/pages/Interviews.tsx` / `client/src/pages/MeetingNotes.tsx`
+  - [ ] 增加轻量刷新钩子（仅在需要“跨页面即时刷新”时实施）
+
+### 测试计划（必须覆盖）
+
+#### 1. 后端接口测试
+
+- [ ] 正常编辑：更新姓名/邮箱/职位后，`resumes` 对应字段正确更新。
+- [ ] 面试联动：存在 `interviews` 记录时，`candidate_name/candidate_email` 同步更新。
+- [ ] 无面试记录：接口仍返回成功，`syncedInterviews = 0`。
+- [ ] 非法参数：空姓名、负薪资、`salary_max < salary_min` 返回 400。
+- [ ] 不存在 ID：返回 404。
+
+#### 2. 前端交互测试
+
+- [ ] 简历管理页可见“编辑”按钮，点击后弹窗回填正确。
+- [ ] 保存成功后，当前表格行即时更新，无需手动刷新页面。
+- [ ] 保存失败时保留弹窗输入并提示错误信息。
+- [ ] 连续点击保存不会重复提交（按钮 loading/禁用生效）。
+
+#### 3. 端到端回归
+
+- [ ] 创建一个已安排面试的候选人，修改其姓名/邮箱。
+- [ ] 返回面试管理页面，确认同一候选人显示新姓名/邮箱。
+- [ ] 验证既有功能未回归：状态更新、删除、导出、发送邮件。
+
+### 验收标准（Definition of Done）
+
+1. “简历管理”中可对员工基本属性进行编辑并成功保存。
+2. 保存后 `resumes` 表数据正确更新，当前简历列表立即反映最新值。
+3. 若候选人已在面试安排中，`interviews` 对应冗余字段同步更新，不再显示旧姓名/邮箱。
+4. 参数校验与错误提示完整，异常场景可预期。
+5. 相关回归测试通过，无明显功能回退。
+
+### 实施顺序建议（减少返工）
+
+- [ ] 第 1 步：定义 `PATCH /:id/basic-info` 契约与字段校验规则
+- [ ] 第 2 步：实现后端事务更新（`resumes` + `interviews`）与日志/缓存处理
+- [ ] 第 3 步：接入前端 API 方法与类型
+- [ ] 第 4 步：完成简历管理页编辑弹窗与“保存后局部刷新”
+- [ ] 第 5 步：补接口测试 + 页面交互回归 + 面试联动验收
+
+---
+
+## F24：JD 中英跨语言匹配优化（轻量级）（2026-02-27）
+
+### 目标（Why）
+
+- [x] 修复“JD 为中文、简历为英文”时匹配度明显偏低或失效的问题。
+- [x] 在不引入向量库/重型检索组件的前提下，提升跨语言技能匹配召回与得分稳定性。
+- [x] 保持当前系统架构（SQLite + 规则匹配）不变，优先低风险、低改造成本方案。
+
+### 问题定位（Current Gaps）
+
+- [ ] `calculateMatchingScore()` 当前技能匹配依赖字符串包含，中文技能词与英文技能词无法命中（`server/src/services/job-description.ts`）。
+- [ ] `/matches` 候选人预筛依赖 JD 关键词 `LIKE`，中文关键词会先把英文简历过滤掉（`server/src/routes/jobDescriptions.ts`）。
+- [ ] JD 结构化提取为中文语境，`required_skills/keywords` 更容易产出中文词，而简历 `skills` 常为英文词，跨语言天然失配（`server/src/services/ai.ts`）。
+
+### 范围与边界（Scope / Non-Goals）
+
+- [ ] **本期范围（F24）**
+  - [x] 新增轻量中英技能同义词归一化层（词典 + 规范化函数）。
+  - [x] 改造技能匹配公式，支持“中英别名命中”。
+  - [x] 改造候选人预筛，避免跨语言场景“先筛没”。
+  - [x] 增加跨语言回归测试与对照用例。
+- [ ] **非目标（本期不做）**
+  - [ ] 不引入向量数据库、Embedding 服务、RAG 系统。
+  - [ ] 不改造成全文语义检索引擎。
+  - [ ] 不大规模重写 JD/简历解析流程。
+
+### 细粒度实施方案（Plan Mode）
+
+#### 第 1 组：中英技能归一化基础层 [server/src/services]
+
+- [x] **1.1** 新增轻量词典（全面涵盖货代/跨境物流 skillset，如 `customs clearance -> 报关`、`nvocc`、`bonded warehouse`、`3pl/4pl` 等）。
+- [x] **1.2** 新增标准化函数：小写、去首尾空格、符号归一。
+- [x] **1.3** 新增别名展开函数：支持中英双向别名扩展。
+- [x] **1.4** 设计未知词兜底：保证兼容性。
+
+#### 第 2 组：匹配公式修正 [server/src/services/job-description.ts]
+
+- [x] **2.1** 将技能匹配改为归一化 token 集合交集。
+- [x] **2.2** `required_skills` (80%) 与 `preferred_skills` (20%) 都纳入评分。
+- [x] **2.3** 增加评分上限保护 (100) 与空边界处理。
+- [x] **2.4** `matching_details` 提供详细的命中解释（包含必选命中数）。
+- [x] **2.5** 保持总权重结构不变，降低回归风险。
+
+#### 第 3 组：候选人预筛改造 [server/src/routes/jobDescriptions.ts]
+
+- [x] **3.1** 构建预筛关键词时使用别名展开后的并集。
+- [x] **3.2** 在 `skills/raw_content/position` 预筛中应用扩展关键词。
+- [x] **3.3** 增加降级策略：预筛为空时回退至最近简历。
+- [x] **3.4** 保持已有缓存重算机制不变。
+
+#### 第 4 组：轻量余弦相似度可选服务（新增） [server/src/services]
+
+- [x] **4.1** 新增纯 TypeScript 余弦相似度服务（不引入 native 依赖，保证可打包进 `.dmg`）。
+- [x] **4.2** 基于 TF-IDF + Cosine 计算 JD 文本与简历文本相似度（参考腾讯云文章方案，轻量实现）。
+- [x] **4.3** 支持中英混合分词（英文词 + 中文字符/词片），避免中文 JD 对英文 CV 全失配。
+- [x] **4.4** 提供可选开关（如 query 参数或环境变量），默认保留现有规则匹配行为。
+- [x] **4.5** 混合评分策略：规则分与余弦分按可配置权重融合，并输出调试字段（raw cosine / weight / blended score）。
+
+#### 第 5 组：JD 提取输出增强 [server/src/services/ai.ts]
+
+- [x] **5.1** 调整 JD 提取提示词，优先输出标准英文或双语技能词。
+- [x] **5.2** 入库前归一化处理。
+- [x] **5.3** 保持现有 Schema 结构兼容。
+
+#### 第 6 组：测试与评估 [test/*]
+
+- [x] **6.1** 新增跨语言单元用例 (`test/f24-skill-norm.test.js`)。
+- [x] **6.2** 新增跨语言预筛逻辑验证 (`test/f24-prefilter-logic.test.js`)。
+- [x] **6.3** 新增评分集成对照测试 (`test/f24-matching-integration.test.js`)。
+- [x] **6.4** 验证接口输出格式兼容性。
+- [x] **6.5** 新增余弦服务单元测试（中英混合文本、空文本、全不重叠文本）。
+- [x] **6.6** 新增混合评分回归测试（启用/关闭可选项时结果可预期）。
+
+### 验收标准（Definition of Done）
+
+1. [x] 在“中文 JD + 英文简历”场景下，技能匹配可正常命中，不再普遍出现 0 分。
+2. [x] `/matches` 预筛在跨语言场景下不再“筛空”，可返回合理候选集。
+3. [x] `required_skills` 与 `preferred_skills` 均参与技能评分，评分解释可读。
+4. [x] 余弦相似度可作为“可选项”启用，不影响默认规则匹配行为。
+5. [x] 启用可选项后可输出混合评分解释（规则分 + 余弦分 + 权重）。
+6. [x] 不引入新基础设施，整体性能与现有接口契约保持可接受兼容。
+7. [x] 相关回归测试通过，纯中文/纯英文场景无明显退化。
+
+### 实施顺序建议（减少返工）
+
+- [x] 第 1 步：先落地归一化函数与词典（最小闭环）
+- [x] 第 2 步：改造匹配公式并补 `matching_details` 解释
+- [x] 第 3 步：改造 `/matches` 预筛与空结果降级策略
+- [x] 第 4 步：接入可选余弦相似度服务与混合评分
+- [x] 第 5 步：补跨语言 + 余弦模式测试与基线对比
+- [x] 第 6 步：可选优化 AI 提示词，进一步提升关键词质量
+
+### 实施结果（2026-02-27）
+
+- 新增 `server/src/services/cosine-similarity.ts`：纯 TS 的 TF-IDF + Cosine 轻量实现，支持中英混合文本与技能别名扩展。
+- `calculateMatchingScore` 新增可选参数：
+  - `enableCosine`（默认 `false`）
+  - `cosineWeight`（默认 `0.25`，范围 `0~0.8`）
+- `GET /api/job-descriptions/:id/matches` 新增可选 query：
+  - `scoringMode=rule|hybrid`（默认 `rule`）
+  - `useCosine=true|false`（兼容布尔开关）
+  - `cosineWeight=<0~0.8>`
+- `matching_details` 增加混合评分解释字段：`scoring_mode`、`rule_overall_score`、`cosine_score`、`cosine_weight`、`blended_overall_score`、`cosine_overlap_terms`。

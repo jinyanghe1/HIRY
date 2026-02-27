@@ -38,9 +38,36 @@ const pdfUpload = multer({
 // ========== F11: 批量PDF上传 - Task #2 ==========
 
 // POST /batch-upload-pdf - 批量上传PDF并创建简历
-router.post('/batch-upload-pdf', pdfUpload.array('files', 20), async (req: Request, res: Response) => {
+router.post('/batch-upload-pdf', 
+  (req, res, next) => {
+    pdfUpload.fields([
+      { name: 'files', maxCount: 20 },
+      { name: 'file', maxCount: 20 },
+      { name: 'files[]', maxCount: 20 }
+    ])(req, res, (err) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+          return res.status(400).json({
+            success: false,
+            message: `上传字段名错误: '${err.field}'。支持的字段名: files, file, files[]`
+          });
+        }
+        return res.status(400).json({ success: false, message: `上传错误: ${err.message}` });
+      } else if (err) {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+      next();
+    });
+  },
+  async (req: Request, res: Response) => {
   try {
-    const files = (req.files || []) as Express.Multer.File[];
+    const rawFiles = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    const files = [
+      ...(rawFiles?.['files'] || []),
+      ...(rawFiles?.['file'] || []),
+      ...(rawFiles?.['files[]'] || [])
+    ];
+
     if (files.length === 0) {
       return res.status(400).json({ success: false, message: '请上传至少一个PDF文件' });
     }
@@ -51,7 +78,7 @@ router.post('/batch-upload-pdf', pdfUpload.array('files', 20), async (req: Reque
     if (!validateDepartment(department)) {
       return res.status(400).json({
         success: false,
-        message: '无效的部门参数，允许值: "", "越南", "新加坡", "中国大陆"',
+        message: '无效的部门/地区参数',
       });
     }
 
@@ -151,7 +178,8 @@ router.get('/', (req: Request, res: Response) => {
       maxSalary,
       skills,
       search,
-      sortBy = 'created_at',
+      jdId,
+      sortBy,
       sortOrder = 'desc',
     } = req.query;
 
@@ -163,36 +191,51 @@ router.get('/', (req: Request, res: Response) => {
 
     let whereConditions: string[] = [];
     let params: any[] = [];
+    let tableClause = 'resumes';
+    let selectFields = `
+      resumes.id, resumes.candidate_name, resumes.email, resumes.phone, resumes.position, 
+      resumes.salary_min, resumes.salary_max, resumes.experience_years, resumes.skills, 
+      resumes.education, resumes.ai_summary, resumes.ai_score, resumes.status,
+      resumes.attachment_filename, resumes.source_email_subject, resumes.department, 
+      resumes.created_at, resumes.updated_at
+    `;
+
+    if (jdId) {
+      tableClause = 'resumes JOIN resume_jd_matching ON resumes.id = resume_jd_matching.resume_id';
+      whereConditions.push('resume_jd_matching.jd_id = ?');
+      params.push(jdId);
+      selectFields += ', resume_jd_matching.overall_score as match_score';
+    }
 
     if (status) {
-      whereConditions.push('status = ?');
+      whereConditions.push('resumes.status = ?');
       params.push(status);
     }
     if (minExp) {
-      whereConditions.push('experience_years >= ?');
+      whereConditions.push('resumes.experience_years >= ?');
       params.push(parseFloat(minExp as string));
     }
     if (maxExp) {
-      whereConditions.push('experience_years <= ?');
+      whereConditions.push('resumes.experience_years <= ?');
       params.push(parseFloat(maxExp as string));
     }
     if (minSalary) {
-      whereConditions.push('salary_max >= ?');
+      whereConditions.push('resumes.salary_max >= ?');
       params.push(parseInt(minSalary as string));
     }
     if (maxSalary) {
-      whereConditions.push('salary_min <= ?');
+      whereConditions.push('resumes.salary_min <= ?');
       params.push(parseInt(maxSalary as string));
     }
     if (skills) {
       const skillList = (skills as string).split(',');
       for (const skill of skillList) {
-        whereConditions.push('skills LIKE ?');
+        whereConditions.push('resumes.skills LIKE ?');
         params.push(`%${skill.trim()}%`);
       }
     }
     if (search) {
-      whereConditions.push('(candidate_name LIKE ? OR email LIKE ? OR position LIKE ? OR raw_content LIKE ?)');
+      whereConditions.push('(resumes.candidate_name LIKE ? OR resumes.email LIKE ? OR resumes.position LIKE ? OR resumes.raw_content LIKE ?)');
       const searchTerm = `%${search}%`;
       params.push(searchTerm, searchTerm, searchTerm, searchTerm);
     }
@@ -202,20 +245,25 @@ router.get('/', (req: Request, res: Response) => {
       : '';
 
     // 安全的排序字段
-    const allowedSortFields = ['created_at', 'candidate_name', 'experience_years', 'salary_min', 'ai_score', 'status'];
-    const safeSortBy = allowedSortFields.includes(sortBy as string) ? sortBy : 'created_at';
+    const allowedSortFields = ['created_at', 'candidate_name', 'experience_years', 'salary_min', 'ai_score', 'status', 'match_score'];
+    let safeSortBy = 'resumes.created_at';
+    
+    if (sortBy && allowedSortFields.includes(sortBy as string)) {
+      safeSortBy = sortBy === 'match_score' ? 'match_score' : `resumes.${sortBy}`;
+    } else if (jdId) {
+      safeSortBy = 'match_score';
+    }
+
     const safeSortOrder = sortOrder === 'asc' ? 'ASC' : 'DESC';
 
     // 计数
-    const countStmt = db.prepare(`SELECT COUNT(*) as total FROM resumes ${whereClause}`);
+    const countStmt = db.prepare(`SELECT COUNT(*) as total FROM ${tableClause} ${whereClause}`);
     const { total } = countStmt.get(...params) as { total: number };
 
     // 查询数据
     const dataStmt = db.prepare(`
-      SELECT id, candidate_name, email, phone, position, salary_min, salary_max,
-             experience_years, skills, education, ai_summary, ai_score, status,
-             attachment_filename, source_email_subject, created_at, updated_at
-      FROM resumes ${whereClause}
+      SELECT ${selectFields}
+      FROM ${tableClause} ${whereClause}
       ORDER BY ${safeSortBy} ${safeSortOrder}
       LIMIT ? OFFSET ?
     `);
@@ -325,6 +373,189 @@ router.patch('/:id/status', (req: Request, res: Response) => {
     clearAggregateCache(); // 清除聚合缓存
     res.json({ success: true, message: '状态已更新' });
   } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// F23: 编辑员工基本属性
+router.patch('/:id/basic-info', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    // 1. 确认简历存在
+    const existing = db.prepare('SELECT * FROM resumes WHERE id = ?').get(id) as any;
+    if (!existing) {
+      return res.status(404).json({ success: false, message: '简历不存在' });
+    }
+
+    // 2. 白名单字段提取
+    const whitelist = [
+      'candidate_name', 'email', 'phone', 'position',
+      'department', 'education', 'experience_years',
+      'salary_min', 'salary_max',
+    ] as const;
+    const body = req.body || {};
+    const updates: Record<string, any> = {};
+
+    for (const field of whitelist) {
+      if (body[field] !== undefined) {
+        updates[field] = body[field];
+      }
+    }
+
+    // 3. 字符串字段 trim
+    const stringFields = ['candidate_name', 'email', 'phone', 'position', 'department', 'education'];
+    for (const f of stringFields) {
+      if (updates[f] !== undefined && typeof updates[f] === 'string') {
+        updates[f] = updates[f].trim();
+      }
+    }
+
+    // 4. 校验 candidate_name（必填，trim 后非空）
+    if (updates.candidate_name !== undefined && updates.candidate_name === '') {
+      return res.status(400).json({ success: false, message: '姓名不能为空' });
+    }
+
+    // 5. 校验 email（可空，非空时须合法）
+    if (updates.email !== undefined && updates.email !== '') {
+      const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+      if (!emailRegex.test(updates.email)) {
+        return res.status(400).json({ success: false, message: '邮箱格式不合法' });
+      }
+    }
+
+    // 6. 数值字段类型转换与边界校验
+    if (updates.experience_years !== undefined) {
+      updates.experience_years = Number(updates.experience_years);
+      if (isNaN(updates.experience_years)) {
+        return res.status(400).json({ success: false, message: '工作年限必须为数字' });
+      }
+      if (updates.experience_years < 0) {
+        return res.status(400).json({ success: false, message: '工作年限不能为负数' });
+      }
+    }
+    if (updates.salary_min !== undefined) {
+      updates.salary_min = Number(updates.salary_min);
+      if (isNaN(updates.salary_min) || updates.salary_min < 0) {
+        return res.status(400).json({ success: false, message: '最低薪资不能为负数' });
+      }
+    }
+    if (updates.salary_max !== undefined) {
+      updates.salary_max = Number(updates.salary_max);
+      if (isNaN(updates.salary_max) || updates.salary_max < 0) {
+        return res.status(400).json({ success: false, message: '最高薪资不能为负数' });
+      }
+    }
+
+    // salary_max >= salary_min 交叉校验（合并已提交值与原值）
+    const finalMin = updates.salary_min !== undefined ? updates.salary_min : existing.salary_min;
+    const finalMax = updates.salary_max !== undefined ? updates.salary_max : existing.salary_max;
+    if (finalMax < finalMin) {
+      return res.status(400).json({ success: false, message: '最高薪资不能小于最低薪资' });
+    }
+
+    // 7. 合并：未提交的字段保留原值
+    const merged: Record<string, any> = {};
+    for (const field of whitelist) {
+      merged[field] = updates[field] !== undefined ? updates[field] : existing[field];
+    }
+
+    // 8. 事务：更新 resumes + 同步 interviews 冗余字段
+    const nameChanged = merged.candidate_name !== existing.candidate_name;
+    const emailChanged = merged.email !== existing.email;
+
+    const updateTx = db.transaction(() => {
+      // Step 1: 更新 resumes
+      db.prepare(`
+        UPDATE resumes SET
+          candidate_name = ?, email = ?, phone = ?, position = ?,
+          department = ?, education = ?, experience_years = ?,
+          salary_min = ?, salary_max = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(
+        merged.candidate_name, merged.email, merged.phone, merged.position,
+        merged.department, merged.education, merged.experience_years,
+        merged.salary_min, merged.salary_max, id
+      );
+
+      // Step 2: 同步 interviews 冗余字段
+      let syncedInterviews = 0;
+      if (nameChanged || emailChanged) {
+        const result = db.prepare(
+          'UPDATE interviews SET candidate_name = ?, candidate_email = ?, updated_at = CURRENT_TIMESTAMP WHERE resume_id = ?'
+        ).run(merged.candidate_name, merged.email, id);
+        syncedInterviews = result.changes;
+      }
+
+      return syncedInterviews;
+    });
+
+    const syncedInterviews = updateTx();
+
+    // 9. 后置动作
+    logActivity({
+      action: 'update',
+      entity_type: 'resume',
+      entity_id: id,
+      entity_name: merged.candidate_name,
+      details: `编辑基本信息${syncedInterviews > 0 ? `，同步 ${syncedInterviews} 条面试记录` : ''}`,
+    });
+    clearAggregateCache();
+
+    // 10. 查询最新数据返回
+    const updatedResume = db.prepare('SELECT * FROM resumes WHERE id = ?').get(id) as any;
+    if (updatedResume.skills) {
+      try { updatedResume.skills = JSON.parse(updatedResume.skills); } catch {}
+    }
+    if (updatedResume.ai_summary) {
+      try { updatedResume.ai_summary = JSON.parse(updatedResume.ai_summary); } catch {}
+    }
+
+    res.json({
+      success: true,
+      message: `基本信息已更新${syncedInterviews > 0 ? `，已同步 ${syncedInterviews} 条面试记录` : ''}`,
+      data: { resume: updatedResume, syncedInterviews },
+    });
+  } catch (error: any) {
+    logger.error('编辑基本信息失败', { error: error.message });
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 批量删除简历
+router.post('/batch-delete', (req: Request, res: Response) => {
+  try {
+    const { ids } = req.body;
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: '请提供要删除的简历 ID 列表' });
+    }
+
+    const deleteTx = db.transaction((resumeIds: string[]) => {
+      const stmt = db.prepare('DELETE FROM resumes WHERE id = ?');
+      let deletedCount = 0;
+      for (const id of resumeIds) {
+        // 先查询以便记录日志 (可选，为了性能可以简化日志)
+        const resume = db.prepare('SELECT candidate_name FROM resumes WHERE id = ?').get(id) as any;
+        const result = stmt.run(id);
+        if (result.changes > 0) {
+          deletedCount++;
+          logActivity({ 
+            action: 'delete', 
+            entity_type: 'resume', 
+            entity_id: id, 
+            entity_name: resume?.candidate_name, 
+            details: '批量删除简历' 
+          });
+        }
+      }
+      return deletedCount;
+    });
+
+    const count = deleteTx(ids);
+    clearAggregateCache();
+    res.json({ success: true, message: `成功删除 ${count} 份简历` });
+  } catch (error: any) {
+    logger.error('批量删除简历失败', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
   }
 });

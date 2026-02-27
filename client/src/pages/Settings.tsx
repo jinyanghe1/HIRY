@@ -231,23 +231,45 @@ export default function Settings() {
   const connectZoomOAuth = async () => {
     try {
       const values = await zoomForm.validateFields(['clientId', 'clientSecret'])
-      const redirectUri = "https://zoom.us//oauth/authorize?response_type=code&client_id=zKYwk6VYSYOS8eAiZkwkNg&redirect_uri=http://localhost:5173/settings/zoom/callback"
 
-      // 先保存配置到后端（含 clientId/clientSecret/redirectUri）
+      // ✅ 动态构建 redirectUri（不硬编码）
+      const protocol = window.location.protocol; // 'https:' or 'http:'
+      const host = window.location.host; // 'localhost:5173' or 'example.com:port'
+      const redirectUri = `${protocol}//${host}/settings/zoom/callback`;
+
+      console.log('🔑 Zoom OAuth 配置:', {
+        clientId: values.clientId.substring(0, 5) + '***',
+        redirectUri,
+      });
+
+      // 💾 先保存配置到后端（含 clientId/clientSecret/redirectUri）
       // 回调时服务端直接从 DB 读取，不经过前端传递
-      
-
-      // 获取授权 URL 并跳转
-      
-      window.location.href = redirectUri
       await configApi.updateZoom({
         mode: 'oauth',
         clientId: values.clientId,
         clientSecret: values.clientSecret,
         redirectUri,
-      })
+      });
+      
+      message.info('正在重定向到 Zoom 授权页面...');
+
+      // 获取授权 URL（由服务端生成）
+      const authUrlRes: any = await configApi.getZoomOAuthUrl({
+        clientId: values.clientId,
+        redirectUri,
+      });
+
+      console.log('✅ 从服务端获取授权 URL:', authUrlRes.data.url);
+      
+      // 跳转到 Zoom 授权页
+      if (authUrlRes.data?.url) {
+        window.location.href = authUrlRes.data.url;
+      } else {
+        message.error('无法获取授权 URL');
+      }
     } catch (err: any) {
-      if (err.message) message.error(err.message)
+      console.error('❌ Zoom OAuth 连接失败:', err);
+      if (err.message) message.error(err.message);
     }
   }
 
@@ -430,7 +452,7 @@ export default function Settings() {
               <Form.Item name="smtpHost" label="SMTP 服务器">
                 <Input placeholder="如 smtp.gmail.com（留空则同 IMAP）" />
               </Form.Item>
-              <Form.Item name="smtpPort" label="端口" initialValue={587}>
+              <Form.Item name="smtpPort" label="端口（常见 587/465）" initialValue={587}>
                 <InputNumber style={{ width: '100%' }} />
               </Form.Item>
               <Form.Item name="smtpUser" label="用户名/邮箱">
@@ -439,7 +461,7 @@ export default function Settings() {
               <Form.Item name="smtpPassword" label="密码">
                 <Input.Password placeholder="留空则同 IMAP" />
               </Form.Item>
-              <Form.Item name="smtpTls" label="启用 TLS" valuePropName="checked" initialValue={true}>
+              <Form.Item name="smtpTls" label="启用 TLS（587=STARTTLS，465=SSL/TLS）" valuePropName="checked" initialValue={true}>
                 <Switch />
               </Form.Item>
             </Col>

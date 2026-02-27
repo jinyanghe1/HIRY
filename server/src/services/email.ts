@@ -12,6 +12,7 @@ import { v4 as uuidv4 } from 'uuid';
 import db from '../database';
 import logger from '../logger';
 import { CircuitBreaker, withRetry } from '../retry';
+import { classifyEmail } from './ai';
 import { parseResume } from './resume-parser';
 
 const emailCircuitBreaker = new CircuitBreaker('email', 5, 60000);
@@ -27,6 +28,47 @@ export interface EmailConfig {
   smtpUser: string;
   smtpPassword: string;
   smtpTls: boolean;
+}
+
+function createSmtpTransport(config: EmailConfig) {
+  const smtpPort = Number(config.smtpPort) || 587;
+  const tlsEnabled = config.smtpTls !== false;
+
+  // 465 使用隐式 TLS；其他端口在明文连接后升级到 STARTTLS。
+  const secure = tlsEnabled && smtpPort === 465;
+
+  const transportOptions: any = {
+    host: config.smtpHost,
+    port: smtpPort,
+    secure,
+    auth: {
+      user: config.smtpUser,
+      pass: config.smtpPassword,
+    },
+  };
+
+  // 为 STARTTLS (端口 587/25) 添加 TLS 配置
+  if (tlsEnabled && !secure) {
+    transportOptions.requireTLS = true;
+    transportOptions.tls = {
+      // 允许更广泛的 TLS 版本兼容性
+      minVersion: 'TLSv1',
+      // 在某些自签名证书或内部邮件服务器上可能需要
+      rejectUnauthorized: true,
+      // 允许使用不安全的 cipher 以兼容旧服务器
+      ciphers: 'SSLv3',
+    };
+  }
+
+  // 为 SSL/TLS (端口 465) 添加 TLS 配置
+  if (secure) {
+    transportOptions.tls = {
+      minVersion: 'TLSv1',
+      rejectUnauthorized: true,
+    };
+  }
+
+  return nodemailer.createTransport(transportOptions);
 }
 
 function getEmailConfig(): EmailConfig | null {
@@ -49,28 +91,37 @@ export async function testEmailConnection(): Promise<{ success: boolean; message
     return { success: false, message: '未配置邮箱信息' };
   }
 
-  return new Promise((resolve) => {
-    const imap = new Imap({
-      user: config.imapUser,
-      password: config.imapPassword,
-      host: config.imapHost,
-      port: config.imapPort,
-      tls: config.imapTls,
-      connTimeout: 10000,
-      authTimeout: 10000,
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const imap = new Imap({
+        user: config.imapUser,
+        password: config.imapPassword,
+        host: config.imapHost,
+        port: config.imapPort,
+        tls: config.imapTls,
+        connTimeout: 10000,
+        authTimeout: 10000,
+      });
+
+      imap.once('ready', () => {
+        imap.end();
+        resolve();
+      });
+
+      imap.once('error', (err: Error) => {
+        reject(new Error(`IMAP 连接失败: ${err.message}`));
+      });
+
+      imap.connect();
     });
 
-    imap.once('ready', () => {
-      imap.end();
-      resolve({ success: true, message: '邮箱连接成功' });
-    });
+    const transporter = createSmtpTransport(config);
+    await transporter.verify();
 
-    imap.once('error', (err: Error) => {
-      resolve({ success: false, message: `连接失败: ${err.message}` });
-    });
-
-    imap.connect();
-  });
+    return { success: true, message: '邮箱连接成功（IMAP + SMTP）' };
+  } catch (error: any) {
+    return { success: false, message: `连接失败: ${error.message}` };
+  }
 }
 
 /**
@@ -99,9 +150,9 @@ async function _fetchEmails(config: EmailConfig): Promise<number> {
       authTimeout: 15000,
     });
 
-    let processedCount = 0;
-
     imap.once('ready', () => {
+      let processedCount = 0;
+
       imap.openBox('INBOX', false, (err, box) => {
         if (err) {
           imap.end();
@@ -184,23 +235,53 @@ async function _fetchEmails(config: EmailConfig): Promise<number> {
 
 /**
  * 处理单封邮件
+ * 流程：AI 分类 → 判重（email） → 解析 → 入库
  */
 export async function processEmail(parsed: ParsedMail): Promise<number> {
   let count = 0;
+  const senderEmail = parsed.from?.value?.[0]?.address || '';
+  const subject = parsed.subject || '';
 
-  // 确保上传目录存在
+  // ── Step 1: 检查是否有简历类附件 ──
+  const resumeAttachments = (parsed.attachments || []).filter(att => {
+    const ext = path.extname(att.filename || '').toLowerCase();
+    return ['.pdf', '.docx', '.doc'].includes(ext);
+  });
+  const hasResumeAttachment = resumeAttachments.length > 0;
+
+  // ── Step 2: AI 分类 — 只有简历/求职邮件才继续处理 ──
+  const htmlText = typeof parsed.html === 'string' ? parsed.html.replace(/<[^>]*>/g, ' ') : '';
+  const bodySnippet = parsed.text || htmlText || '';
+  const classification = await classifyEmail(subject, bodySnippet, hasResumeAttachment);
+
+  if (!classification.isResume) {
+    logger.info(`邮件跳过（非简历）: "${subject}" — ${classification.reason}`, { from: senderEmail });
+    return 0;
+  }
+
+  logger.info(`邮件判定为简历: "${subject}" — ${classification.reason}`, { from: senderEmail });
+
+  // ── Step 3: 判重 — 同一发件人 email 是否已在数据库中 ──
+  if (senderEmail) {
+    const existing = db.prepare(
+      'SELECT id FROM resumes WHERE email = ? LIMIT 1'
+    ).get(senderEmail) as { id: string } | undefined;
+
+    if (existing) {
+      logger.info(`邮件跳过（重复候选人）: ${senderEmail} 已存在 resume=${existing.id}`, { subject });
+      return 0;
+    }
+  }
+
+  // ── Step 4: 处理附件简历 ──
   const uploadDir = path.resolve('./data/attachments');
   if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
   }
 
-  if (parsed.attachments && parsed.attachments.length > 0) {
-    for (const attachment of parsed.attachments) {
+  if (hasResumeAttachment) {
+    for (const attachment of resumeAttachments) {
       const ext = path.extname(attachment.filename || '').toLowerCase();
-      
-      // 只处理简历类文件
-      if (!['.pdf', '.docx', '.doc'].includes(ext)) continue;
-
       const id = uuidv4();
       const filename = `${id}${ext}`;
       const filePath = path.join(uploadDir, filename);
@@ -219,7 +300,7 @@ export async function processEmail(parsed: ParsedMail): Promise<number> {
 
       // 存入数据库
       const stmt = db.prepare(`
-        INSERT INTO resumes (id, candidate_name, email, phone, position, raw_content, 
+        INSERT INTO resumes (id, candidate_name, email, phone, position, raw_content,
                              source_email_id, source_email_subject, attachment_filename, attachment_path, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new')
       `);
@@ -227,25 +308,27 @@ export async function processEmail(parsed: ParsedMail): Promise<number> {
       stmt.run(
         id,
         resumeData.name || parsed.from?.value?.[0]?.name || '未知',
-        parsed.from?.value?.[0]?.address || '',
+        senderEmail,
         resumeData.phone || '',
-        parsed.subject || '',
+        subject,
         resumeData.rawContent || '',
         parsed.messageId || '',
-        parsed.subject || '',
+        subject,
         attachment.filename || '',
         filePath,
-        
       );
 
       count++;
       logger.info(`成功处理简历: ${attachment.filename}`, { id });
+
+      // 同一封邮件多个附件只建一条 resume（用第一个附件），避免重复
+      break;
     }
   } else if (parsed.text) {
-    // 没有附件但有正文内容，可能是纯文本简历
+    // 没有附件但 AI 判定为简历（纯文本求职信）
     const id = uuidv4();
     const stmt = db.prepare(`
-      INSERT INTO resumes (id, candidate_name, email, raw_content, 
+      INSERT INTO resumes (id, candidate_name, email, raw_content,
                            source_email_id, source_email_subject, status)
       VALUES (?, ?, ?, ?, ?, ?, 'new')
     `);
@@ -253,13 +336,14 @@ export async function processEmail(parsed: ParsedMail): Promise<number> {
     stmt.run(
       id,
       parsed.from?.value?.[0]?.name || '未知',
-      parsed.from?.value?.[0]?.address || '',
+      senderEmail,
       parsed.text,
       parsed.messageId || '',
-      parsed.subject || '',
+      subject,
     );
 
     count++;
+    logger.info(`成功处理纯文本简历`, { id, from: senderEmail });
   }
 
   return count;
@@ -354,15 +438,7 @@ export async function sendInterviewInvite(
     throw new Error('未配置邮箱信息');
   }
 
-  const transporter = nodemailer.createTransport({
-    host: config.smtpHost,
-    port: config.smtpPort,
-    secure: config.smtpTls,
-    auth: {
-      user: config.smtpUser,
-      pass: config.smtpPassword,
-    },
-  });
+  const transporter = createSmtpTransport(config);
 
   const payload = buildInterviewInviteEmailPayload({
     candidateName,
@@ -399,15 +475,7 @@ export async function sendEmail(options: {
     throw new Error('未配置邮箱信息');
   }
 
-  const transporter = nodemailer.createTransport({
-    host: config.smtpHost,
-    port: config.smtpPort,
-    secure: config.smtpTls,
-    auth: {
-      user: config.smtpUser,
-      pass: config.smtpPassword,
-    },
-  });
+  const transporter = createSmtpTransport(config);
 
   await withRetry(
     () => transporter.sendMail({

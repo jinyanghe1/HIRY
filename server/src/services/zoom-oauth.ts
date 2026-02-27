@@ -98,24 +98,76 @@ export async function exchangeCodeForToken(
   clientSecret: string,
   redirectUri: string
 ): Promise<ZoomTokenResponse> {
-  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+  logger.info('🔄 [ZOOM] Exchanging authorization code for token', {
+    clientId: clientId.substring(0, 5) + '***',
+    redirectUri,
+    codeLength: code.length,
+    codeSample: code.substring(0, 5) + '***',
+  });
 
-  const response = await axios.post(
-    'https://zoom.us/oauth/token',
-    new URLSearchParams({
+  // ✅ 验证 credentials 编码
+  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+  logger.debug('🔐 [ZOOM] Base64 credentials encoded', {
+    credentialsLength: credentials.length,
+    credentialsSample: credentials.substring(0, 10) + '***',
+  });
+
+  try {
+    const payloadData = {
       grant_type: 'authorization_code',
       code,
       redirect_uri: redirectUri,
-    }),
-    {
-      headers: {
-        Authorization: `Basic ${credentials}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
+    };
+    
+    logger.debug('📤 [ZOOM] Sending token exchange request', {
+      url: 'https://zoom.us/oauth/token',
+      payload: {
+        grant_type: payloadData.grant_type,
+        code: code.substring(0, 5) + '***',
+        redirect_uri: redirectUri,
       },
-    }
-  );
+    });
 
-  return response.data;
+    const response = await axios.post(
+      'https://zoom.us/oauth/token',
+      new URLSearchParams(payloadData),
+      {
+        headers: {
+          Authorization: `Basic ${credentials}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      }
+    );
+
+    logger.info('✅ [ZOOM] Token exchange successful', {
+      expiresIn: response.data.expires_in,
+      tokenType: response.data.token_type,
+      hasRefreshToken: !!response.data.refresh_token,
+    });
+
+    return response.data;
+  } catch (error: any) {
+    // 📝 详细的错误日志用于调试
+    const status = error.response?.status;
+    const errorData = error.response?.data;
+    const errorMsg = errorData?.reason || errorData?.error || errorData?.message || error.message;
+    
+    logger.error('❌ [ZOOM] Token exchange failed', {
+      status,
+      error: errorData?.error,
+      reason: errorData?.reason,
+      message: errorMsg,
+      requestPayload: {
+        grant_type: 'authorization_code',
+        code: code.substring(0, 5) + '***',
+        redirect_uri: redirectUri,
+      },
+      responseData: errorData,
+    });
+
+    const errorMessage = `Zoom OAuth 令牌交换失败 [${status || 'UNKNOWN'}]: ${errorMsg}`;
+    throw new Error(errorMessage);
+  }
 }
 
 /**

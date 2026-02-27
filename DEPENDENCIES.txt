@@ -1,11 +1,11 @@
 # HIRY Dependencies Report
-Generated At: 2026-02-24T07:05:09.311Z
+Generated At: 2026-02-25T06:29:39.385Z
 
 ## Root
 - Package: hiry-web@1.2.0
 - Package File: package.json
 - Lock File: package-lock.json
-- Lock SHA256: e59cb4ccda9d783f0eb91a73686c065a7aa1e5c9f70ad2406e7f42be6bb27d52
+- Lock SHA256: 1d21f909cb8b9d0ffec5cc5987c1614ff0457a7f75f1ba7167914a019fd8a58c
 
 ### dependencies
 - (none)

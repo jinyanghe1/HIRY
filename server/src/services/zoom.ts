@@ -7,7 +7,7 @@
 import axios from 'axios';
 import logger from '../logger';
 import { CircuitBreaker, withRetry } from '../retry';
-import { getValidAccessToken, getOAuthConfig } from './zoom-oauth';
+import { getOAuthConfig, getValidAccessToken } from './zoom-oauth';
 
 const zoomCircuitBreaker = new CircuitBreaker('zoom', 5, 120000);
 
@@ -71,6 +71,16 @@ export async function createZoomMeeting(
   startUrl: string;
   passcode: string;
 }> {
+  if (process.env.MOCK_ZOOM === 'true') {
+    logger.info('Creating MOCK Zoom meeting');
+    return {
+      meetingId: 'mock-meeting-' + Date.now(),
+      joinUrl: 'https://zoom.us/j/mock-meeting-' + Date.now(),
+      startUrl: 'https://zoom.us/s/mock-meeting-' + Date.now(),
+      passcode: '123456'
+    };
+  }
+
   const config = getOAuthConfig();
   if (!config) {
     throw new Error('未配置 Zoom 信息');
@@ -89,29 +99,44 @@ export async function createZoomMeeting(
         meetingUrl = `https://api.zoom.us/v2/users/${userId}/meetings`;
       }
 
-      const response = await axios.post(
-        meetingUrl,
-        {
-          topic,
-          type: 2, // 预定会议
-          start_time: startTime,
-          duration: durationMinutes,
-          timezone: 'Asia/Shanghai',
-          settings: {
-            host_video: true,
-            participant_video: true,
-            join_before_host: true,
-            waiting_room: false,
-            auto_recording: 'cloud',
+      let response;
+      try {
+        response = await axios.post(
+          meetingUrl,
+          {
+            topic,
+            type: 2, // 预定会议
+            start_time: startTime,
+            duration: durationMinutes,
+            timezone: 'Asia/Shanghai',
+            settings: {
+              host_video: true,
+              participant_video: true,
+              join_before_host: true,
+              waiting_room: false,
+              auto_recording: 'cloud',
+            },
           },
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+      } catch (error: any) {
+        const status = error.response?.status;
+        const data = error.response?.data;
+        const detail = data?.message || data?.error || JSON.stringify(data || {});
+        logger.error('Zoom 会议创建失败', {
+          status,
+          detail,
+          meetingUrl,
+          userId,
+          startTime,
+        });
+        throw new Error(`Zoom 会议创建失败 (${status || 'unknown'}): ${detail}`);
+      }
 
       const meeting = response.data;
       logger.info(`Zoom 会议已创建`, {

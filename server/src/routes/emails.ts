@@ -3,6 +3,7 @@
  * 支持占位符替换、AI内容生成、草稿管理等
  */
 
+import axios from 'axios';
 import { Request, Response, Router } from 'express';
 import db from '../database';
 import logger from '../logger';
@@ -144,6 +145,73 @@ router.post('/ai-generate', async (req: Request, res: Response) => {
   } catch (error: any) {
     logger.error('AI生成内容失败', { error: error.message });
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// AI 润色邮件内容（HTML 模式）
+router.post('/ai-polish', async (req: Request, res: Response) => {
+  try {
+    const { content, language, custom_language } = req.body;
+
+    if (!content || !content.trim()) {
+      return res.status(400).json({ success: false, message: '缺少邮件内容' });
+    }
+
+    const langLabel =
+      language === 'zh' ? '中文' :
+      language === 'en' ? 'English' :
+      custom_language || language || '中文';
+
+    const systemPrompt = `你是一位专业的邮件润色助手。请对用户提供的邮件内容进行润色优化，遵循以下规则：
+
+1. **格式优化**：输出必须是格式规范的 HTML 邮件，使用 inline style，确保邮件客户端兼容性良好。结构清晰，段落分明，适当使用标题、列表、分割线等元素提升可读性。
+2. **占位符保留**：内容中的 {{xxx}} 占位符（如 {{candidate_name}}、{{interview_link}}、{{interview_time}} 等）必须原样保留，不得翻译、删除或修改。
+3. **语气调整**：使用专业、礼貌、正式的商务邮件语气。
+4. **语言要求**：输出语言为 ${langLabel}。如果原文是其他语言，请翻译为 ${langLabel} 后再润色。
+5. **只返回 HTML 内容**：不要包含任何解释、注释或 markdown 代码块标记，直接返回纯 HTML。`;
+
+    const apiKey = process.env.DEEPSEEK_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ success: false, message: 'DEEPSEEK_API_KEY 未配置' });
+    }
+
+    const response = await axios.post(
+      'https://api.deepseek.com/chat/completions',
+      {
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: `请润色以下邮件内容：\n\n${content}` },
+        ],
+        temperature: 0.7,
+        max_tokens: 4000,
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        timeout: 30000,
+      }
+    );
+
+    let polished = response.data?.choices?.[0]?.message?.content || '';
+
+    // 清理可能的 markdown 代码块包裹
+    polished = polished.replace(/^```html?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+
+    logger.info('AI润色完成', { language: langLabel, inputLength: content.length, outputLength: polished.length });
+
+    res.json({
+      success: true,
+      data: {
+        polished_content: polished,
+        language: langLabel,
+      },
+    });
+  } catch (error: any) {
+    logger.error('AI润色失败', { error: error.message });
+    res.status(500).json({ success: false, message: 'AI润色失败: ' + error.message });
   }
 });
 

@@ -20,6 +20,7 @@ import {
   getJobDescription,
   getMatchedResumesForJD,
 } from '../services/job-description';
+import { expandSkillAliases } from '../services/skill-norm';
 
 const router = Router();
 
@@ -28,7 +29,11 @@ const upload = multer({
   limits: { fileSize: 20 * 1024 * 1024, files: 20 },
 });
 
-const JD_UPLOAD_DIR = path.resolve(process.env.DB_PATH || './data', 'jd_uploads');
+const DATA_DIR = process.env.DB_PATH 
+  ? path.dirname(path.resolve(process.env.DB_PATH)) 
+  : path.resolve('./data');
+const JD_UPLOAD_DIR = path.join(DATA_DIR, 'jd_uploads');
+
 if (!fs.existsSync(JD_UPLOAD_DIR)) {
   fs.mkdirSync(JD_UPLOAD_DIR, { recursive: true });
 }
@@ -50,6 +55,17 @@ function normalizeTitle(input: any, fallback: string): string {
 function toTimestamp(v: any): number {
   const t = new Date(v || 0).getTime();
   return Number.isFinite(t) ? t : 0;
+}
+
+function parseBoolQuery(v: any): boolean {
+  const text = String(v ?? '').trim().toLowerCase();
+  return text === '1' || text === 'true' || text === 'yes' || text === 'on';
+}
+
+function parseWeightQuery(v: any, fallback: number): number {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(0, Math.min(0.8, n));
 }
 
 async function extractTextFromFile(file: Express.Multer.File): Promise<string> {
@@ -336,12 +352,25 @@ router.get('/:id/matches', (req, res) => {
 
     const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit || '20'))));
     const minScore = req.query.minScore !== undefined ? Number(req.query.minScore) : undefined;
+    const scoringModeParam = String(req.query.scoringMode || req.query.mode || '').trim().toLowerCase();
+    const useCosine = scoringModeParam === 'hybrid' || parseBoolQuery(req.query.useCosine);
+    const cosineWeight = useCosine ? parseWeightQuery(req.query.cosineWeight, 0.25) : 0;
+    const scoringMode = useCosine ? 'hybrid' : 'rule';
 
-    const keywords = Array.from(new Set([
+    // F24: 使用归一化词典扩展关键词，提升跨语言召回
+    const rawKeywords = [
       ...parseJsonArray(jd.keywords),
       ...parseJsonArray(jd.required_skills),
       ...parseJsonArray(jd.preferred_skills),
-    ].map((k) => k.toLowerCase().trim()).filter(Boolean))).slice(0, 8);
+    ];
+    
+    const expandedKeywordsSet = new Set<string>();
+    rawKeywords.forEach(k => {
+      const expanded = expandSkillAliases(k);
+      expanded.forEach(ek => expandedKeywordsSet.add(ek));
+    });
+    
+    const keywords = Array.from(expandedKeywordsSet).slice(0, 15); // 稍微增加上限，提升跨语言覆盖
 
     let candidates: any[] = [];
     if (keywords.length > 0) {
@@ -357,33 +386,61 @@ router.get('/:id/matches', (req, res) => {
         FROM resumes
         WHERE status != 'rejected' AND (${clauses.join(' OR ')})
         ORDER BY updated_at DESC
-        LIMIT 120
+        LIMIT 150
       `).all(...params) as any[];
-    } else {
+    } 
+    
+    // F24: 降级策略 - 如果关键词预筛结果为 0，回退到最近 100 条非拒绝简历
+    if (candidates.length === 0) {
       candidates = db.prepare(`
         SELECT id, updated_at
         FROM resumes
         WHERE status != 'rejected'
         ORDER BY updated_at DESC
-        LIMIT 120
+        LIMIT 100
       `).all() as any[];
     }
 
     if (candidates.length > 0) {
       const placeholders = candidates.map(() => '?').join(',');
       const existing = db.prepare(`
-        SELECT resume_id, updated_at
+        SELECT resume_id, updated_at, matching_details
         FROM resume_jd_matching
         WHERE jd_id = ? AND resume_id IN (${placeholders})
       `).all(jdId, ...candidates.map((c) => c.id)) as any[];
-      const existingMap = new Map<string, number>(existing.map((e) => [e.resume_id, toTimestamp(e.updated_at)]));
+      const existingMap = new Map<string, {
+        updatedAt: number;
+        scoringMode: 'rule' | 'hybrid';
+        cosineWeight: number;
+      }>();
+      for (const item of existing) {
+        let parsed: any = {};
+        try {
+          parsed = JSON.parse(item.matching_details || '{}');
+        } catch {
+          parsed = {};
+        }
+        const mode = parsed?.scoring_mode === 'hybrid' ? 'hybrid' : 'rule';
+        const parsedWeight = Number(parsed?.cosine_weight);
+        existingMap.set(item.resume_id, {
+          updatedAt: toTimestamp(item.updated_at),
+          scoringMode: mode,
+          cosineWeight: Number.isFinite(parsedWeight) ? parsedWeight : 0,
+        });
+      }
       const jdUpdatedAt = toTimestamp(jd.updated_at);
 
       for (const candidate of candidates) {
-        const cachedAt = existingMap.get(candidate.id) || 0;
+        const cached = existingMap.get(candidate.id);
+        const cachedAt = cached?.updatedAt || 0;
         const resumeUpdatedAt = toTimestamp(candidate.updated_at);
-        if (cachedAt < jdUpdatedAt || cachedAt < resumeUpdatedAt) {
-          calculateMatchingScore(candidate.id, jdId);
+        const modeMismatch = (cached?.scoringMode || 'rule') !== scoringMode;
+        const weightMismatch = useCosine && Math.abs((cached?.cosineWeight || 0) - cosineWeight) > 1e-6;
+        if (cachedAt < jdUpdatedAt || cachedAt < resumeUpdatedAt || modeMismatch || weightMismatch) {
+          calculateMatchingScore(candidate.id, jdId, {
+            enableCosine: useCosine,
+            cosineWeight,
+          });
         }
       }
     }
@@ -393,6 +450,10 @@ router.get('/:id/matches', (req, res) => {
       success: true,
       data: result.resumes,
       pagination: { total: result.total, limit },
+      scoring: {
+        mode: scoringMode,
+        cosineWeight: useCosine ? cosineWeight : undefined,
+      },
     });
   } catch (error: any) {
     logger.error('获取JD匹配候选人失败', { error: error.message });

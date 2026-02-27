@@ -46,6 +46,7 @@ export const resumeApi = {
   updateStatus: (id: string, status: string) =>
     api.patch(`${API_ROUTES.RESUMES}/${id}/status`, { status }),
   delete: (id: string) => api.delete(`${API_ROUTES.RESUMES}/${id}`),
+  batchDelete: (ids: string[]) => api.post(`${API_ROUTES.RESUMES}/batch-delete`, { ids }),
   exportExcel: (params?: any) =>
     api.get(`${API_ROUTES.RESUMES}/export/excel`, {
       params,
@@ -60,6 +61,17 @@ export const resumeApi = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  updateBasicInfo: (id: string, data: {
+    candidate_name?: string;
+    email?: string;
+    phone?: string;
+    position?: string;
+    department?: string;
+    education?: string;
+    experience_years?: number;
+    salary_min?: number;
+    salary_max?: number;
+  }) => api.patch(`${API_ROUTES.RESUMES}/${id}/basic-info`, data),
   batchUploadPdf: (files: File[], department: string = '') => {
     const formData = new FormData();
     files.forEach((file) => formData.append('files', file));
@@ -73,11 +85,24 @@ export const resumeApi = {
 
 // ========== 面试 API ==========
 export const interviewApi = {
-  getList: (params?: any) => api.get(API_ROUTES.INTERVIEWS, { params }),
-  create: (data: any) => api.post(API_ROUTES.INTERVIEWS, data),
-  update: (id: string, data: any) => api.put(`${API_ROUTES.INTERVIEWS}/${id}`, data),
-  sendInvite: (id: string) => api.post(`${API_ROUTES.INTERVIEWS}/${id}/send-invite`),
-  delete: (id: string) => api.delete(`${API_ROUTES.INTERVIEWS}/${id}`),
+  getList: (params?: any) => api.get(API_ROUTES.INTERVIEWS.ROOT, { params }),
+  create: (data: any) => api.post(API_ROUTES.INTERVIEWS.ROOT, data),
+  update: (id: string, data: any) => api.put(`${API_ROUTES.INTERVIEWS.ROOT}/${id}`, data),
+  sendInvite: (id: string) => api.post(`${API_ROUTES.INTERVIEWS.ROOT}/${id}/send-invite`),
+  delete: (id: string) => api.delete(`${API_ROUTES.INTERVIEWS.ROOT}/${id}`),
+  // F22: 二轮入选与评价相关的新 API
+  batchEnterSecondRound: (interview_ids: string[]) =>
+    api.patch(API_ROUTES.INTERVIEWS.BATCH_ENTER_SECOND_ROUND, { interview_ids }),
+  batchDeleteNonSecondRound: () =>
+    api.post(API_ROUTES.INTERVIEWS.BATCH_DELETE_NON_SECOND_ROUND),
+  getEvaluation: (id: string) =>
+    api.get(`${API_ROUTES.INTERVIEWS.ROOT}/${id}/evaluation`),
+  saveEvaluation: (id: string, data: any) =>
+    api.post(`${API_ROUTES.INTERVIEWS.ROOT}/${id}/evaluation`, data),
+  getBatchCCInfo: (interview_ids: string[]) =>
+    api.get(API_ROUTES.INTERVIEWS.BATCH_CC_INFO, {
+      params: { interview_ids: interview_ids.join(',') }
+    }),
 };
 
 // ========== 转写 API ==========

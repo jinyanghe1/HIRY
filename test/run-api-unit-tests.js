@@ -82,8 +82,9 @@ async function run() {
   const root = path.resolve(__dirname, '..');
   const reportPath = path.join(root, 'test', 'report.json');
   const tempDbDir = path.join('/tmp', `hiry-api-unit-${Date.now()}`);
-  process.env.DB_PATH = tempDbDir;
   ensureDir(tempDbDir);
+  const dbPath = path.join(tempDbDir, 'test.db');
+  process.env.DB_PATH = dbPath;
 
   const dbModule = require(path.join(root, 'server', 'dist', 'database.js'));
   const db = dbModule.default;
@@ -418,18 +419,20 @@ async function run() {
   await runCase('resumes.batchUploadPdf', async () => {
     const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
       body: { department: '越南' },
-      files: [
-        {
-          originalname: 'resume-a.pdf',
-          buffer: Buffer.from('%PDF-1.4 fake-a'),
-          mimetype: 'application/pdf',
-        },
-        {
-          originalname: 'resume-b.pdf',
-          buffer: Buffer.from('%PDF-1.4 fake-b'),
-          mimetype: 'application/pdf',
-        },
-      ],
+      files: {
+        files: [
+          {
+            originalname: 'resume-a.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-a'),
+            mimetype: 'application/pdf',
+          },
+          {
+            originalname: 'resume-b.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-b'),
+            mimetype: 'application/pdf',
+          },
+        ]
+      },
     });
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.success, true);
@@ -438,16 +441,77 @@ async function run() {
     return { statusCode: res.statusCode, jobId: ids.batchJob1, totalFiles: res.body.data.totalFiles };
   });
 
+  await runCase('resumes.batchUploadPdf.fileFieldAlias', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '越南' },
+      files: {
+        file: [
+          {
+            originalname: 'resume-c.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-c'),
+            mimetype: 'application/pdf',
+          },
+        ]
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.totalFiles, 1);
+    return { statusCode: res.statusCode, totalFiles: res.body.data.totalFiles };
+  });
+
+  await runCase('resumes.batchUploadPdf.fileFieldBracketAlias', async () => {
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '越南' },
+      files: {
+        'files[]': [
+          {
+            originalname: 'resume-d.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-d'),
+            mimetype: 'application/pdf',
+          },
+        ]
+      },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.totalFiles, 1);
+    return { statusCode: res.statusCode, totalFiles: res.body.data.totalFiles };
+  });
+
+  await runCase('resumes.batchUploadPdf.unexpectedField', async () => {
+    // 这里的测试验证 handler 的 fallback 逻辑（空文件列表）
+    // 真实的 MulterError 是由 middleware 抛出的，这里因为跳过了 middleware 所以测试的是
+    // "如果没有正确字段名的文件传递给 handler，handler 应报错 '请上传至少一个PDF文件'"
+    const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
+      body: { department: '越南' },
+      files: {
+        upload: [
+          {
+            originalname: 'resume-e.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-e'),
+            mimetype: 'application/pdf',
+          },
+        ]
+      },
+    });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.success, false);
+    return { statusCode: res.statusCode, message: res.body.message };
+  });
+
   await runCase('resumes.batchUploadPdf.invalidDepartment', async () => {
     const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
       body: { department: '火星基地' },
-      files: [
-        {
-          originalname: 'resume-x.pdf',
-          buffer: Buffer.from('%PDF-1.4 fake-x'),
-          mimetype: 'application/pdf',
-        },
-      ],
+      files: {
+        files: [
+          {
+            originalname: 'resume-x.pdf',
+            buffer: Buffer.from('%PDF-1.4 fake-x'),
+            mimetype: 'application/pdf',
+          },
+        ]
+      },
     });
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.success, false);
@@ -457,7 +521,7 @@ async function run() {
   await runCase('resumes.batchUploadPdf.emptyFiles', async () => {
     const res = await callRoute(routers.resumes, 'post', '/batch-upload-pdf', {
       body: { department: '越南' },
-      files: [],
+      files: { files: [] },
     });
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.success, false);
@@ -651,6 +715,76 @@ async function run() {
     assert.equal(res.statusCode, 404);
     assert.equal(res.body.success, false);
     return { statusCode: res.statusCode, message: res.body.message };
+  });
+
+  await runCase('interviews.batchEnterSecondRound', async () => {
+    const res = await callRoute(routers.interviews, 'patch', '/batch-enter-second-round', {
+      body: { interview_ids: [ids.interview2] },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.updated_count, 1);
+    return { statusCode: res.statusCode, updatedCount: res.body.updated_count };
+  });
+
+  await runCase('interviews.evaluation.post', async () => {
+    const res = await callRoute(routers.interviews, 'post', '/:id/evaluation', {
+      params: { id: ids.interview2 },
+      body: { evaluator_name: 'Unit Tester', evaluation_comment: '表现出色', rating: 5 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    return { statusCode: res.statusCode, evaluationId: res.body.evaluation.id };
+  });
+
+  await runCase('interviews.evaluation.get', async () => {
+    const res = await callRoute(routers.interviews, 'get', '/:id/evaluation', {
+      params: { id: ids.interview2 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.evaluation.evaluation_comment, '表现出色');
+    return { statusCode: res.statusCode };
+  });
+
+  await runCase('interviews.batchInfoForCC', async () => {
+    const res = await callRoute(routers.interviews, 'get', '/batch-info-for-cc', {
+      query: { interview_ids: ids.interview2 },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data));
+    assert.equal(res.body.data[0].interview_id, ids.interview2);
+    assert.equal(res.body.data[0].evaluation_comment, '表现出色');
+    return { statusCode: res.statusCode, count: res.body.data.length };
+  });
+
+  await runCase('interviews.batchDeleteNonSecondRound', async () => {
+    // 准备一个新鲜的简历
+    const resume3 = 'resume_unit_3';
+    db.prepare(`
+      INSERT INTO resumes (id, candidate_name, email, status)
+      VALUES (?, ?, ?, ?)
+    `).run(resume3, '候选人C', 'c@example.com', 'interview');
+
+    // 准备一个未进入二轮的已完成面试
+    const interview3 = 'interview_unit_3';
+    db.prepare(`
+      INSERT INTO interviews (
+        id, resume_id, candidate_name, candidate_email, scheduled_at, status, entered_second_round
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(interview3, resume3, '候选人C', 'c@example.com', new Date().toISOString(), 'completed', 0);
+
+    const res = await callRoute(routers.interviews, 'post', '/batch-delete-non-second-round');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.success, true);
+    assert.ok(res.body.deleted_count >= 1);
+    
+    // 检查简历状态是否变为 rejected
+    const resume = db.prepare('SELECT status FROM resumes WHERE id = ?').get(resume3);
+    assert.equal(resume.status, 'rejected');
+    
+    return { statusCode: res.statusCode, deletedCount: res.body.deleted_count };
   });
 
   // transcription

@@ -2,14 +2,50 @@ import Database, { type Database as DatabaseType } from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
 
-// 数据库目录在项目根目录的data文件夹
-const DB_DIR = path.resolve(process.env.DB_PATH || path.join(__dirname, '../../data'));
-const DB_FILE = path.join(DB_DIR, 'hiry.db');
+/**
+ * 获取数据库文件路径
+ * - 优先使用 Electron 主进程传入的环境变量（绝对路径）
+ * - 回退到开发环境的相对路径
+ */
+function getDatabasePath(): string {
+  const dbPathEnv = process.env.DB_PATH;
+
+  // 情况 1：从 Electron 主进程获取（绝对路径）
+  if (dbPathEnv && path.isAbsolute(dbPathEnv)) {
+    return dbPathEnv;
+  }
+
+  // 情况 2：相对路径（开发环境）
+  if (dbPathEnv) {
+    return path.resolve(dbPathEnv);
+  }
+
+  // 情况 3：默认值（开发环境，Electron 外运行）
+  const defaultPath = path.join(__dirname, '../../data', 'hiry.db');
+  
+  // 在 Electron 环境中必须有 DB_PATH
+  if (process.env.ELECTRON_RUN_AS_NODE) {
+    console.warn(
+      '[数据库] Electron 应用建议通过 DB_PATH 环境变量指定数据库路径。\n' +
+      '当前使用默认路径，数据可能在升级时丢失。'
+    );
+  }
+
+  return defaultPath;
+}
+
+// 获取数据库路径
+const DB_FILE = getDatabasePath();
+const DB_DIR = path.dirname(DB_FILE);
 
 // 确保数据目录存在
 if (!fs.existsSync(DB_DIR)) {
   fs.mkdirSync(DB_DIR, { recursive: true });
 }
+
+console.log(`[数据库] 位置: ${DB_FILE}`);
+console.log(`[数据库] 目录: ${DB_DIR}`);
+console.log(`[数据库] 是否绝对路径: ${path.isAbsolute(DB_FILE)}`);
 
 const db: DatabaseType = new Database(DB_FILE);
 
@@ -34,6 +70,7 @@ export function initializeDatabase(): void {
       email TEXT NOT NULL DEFAULT '',
       phone TEXT DEFAULT '',
       position TEXT DEFAULT '',
+      location TEXT DEFAULT '',
       salary_min INTEGER DEFAULT 0,
       salary_max INTEGER DEFAULT 0,
       experience_years REAL DEFAULT 0,
@@ -65,6 +102,7 @@ export function initializeDatabase(): void {
       zoom_passcode TEXT DEFAULT '',
       status TEXT DEFAULT 'scheduled' CHECK(status IN ('scheduled', 'invite_sent', 'confirmed', 'completed', 'cancelled')),
       notes TEXT DEFAULT '',
+      entered_second_round INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (resume_id) REFERENCES resumes(id) ON DELETE CASCADE
@@ -149,6 +187,36 @@ export function initializeDatabase(): void {
     CREATE INDEX IF NOT EXISTS idx_email_templates_active ON email_templates(template_type, is_active);
   `);
 
+  // F22: 数据库迁移 - 为interviews表添加entered_second_round字段
+  const interviewSecondRoundCols = db.prepare("PRAGMA table_info(interviews)").all() as any[];
+  if (!interviewSecondRoundCols.some((col: any) => col.name === 'entered_second_round')) {
+    console.log('[DB Migration] 正在为interviews表添加entered_second_round字段...');
+    db.exec('ALTER TABLE interviews ADD COLUMN entered_second_round INTEGER DEFAULT 0');
+    console.log('[DB Migration] entered_second_round字段添加成功');
+  }
+
+  // F22: 数据库迁移 - 创建interview_evaluations表
+  const evalCheck = db
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='interview_evaluations'")
+    .all();
+  if (evalCheck.length === 0) {
+    console.log('[DB Migration] 正在创建interview_evaluations表...');
+    db.exec(`
+      CREATE TABLE interview_evaluations (
+        id TEXT PRIMARY KEY,
+        interview_id TEXT NOT NULL,
+        evaluator_name TEXT DEFAULT '',
+        evaluation_comment TEXT DEFAULT '',
+        rating INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (interview_id) REFERENCES interviews(id) ON DELETE CASCADE
+      );
+      CREATE INDEX IF NOT EXISTS idx_evaluations_interview_id ON interview_evaluations(interview_id);
+    `);
+    console.log('[DB Migration] interview_evaluations表创建成功');
+  }
+
   // F11: 数据库迁移 - 为resumes表添加department字段
   const columns = db.prepare("PRAGMA table_info(resumes)").all() as any[];
   if (!columns.some((col: any) => col.name === 'department')) {
@@ -156,6 +224,29 @@ export function initializeDatabase(): void {
     db.exec(`ALTER TABLE resumes ADD COLUMN department TEXT DEFAULT ''`);
     db.exec(`CREATE INDEX idx_resumes_department ON resumes(department)`);
     console.log('[DB Migration] department字段添加成功');
+  }
+
+  // F24: 数据库迁移 - 为resumes表添加location字段
+  if (!columns.some((col: any) => col.name === 'location')) {
+    console.log('[DB Migration] 正在为resumes表添加location字段...');
+    db.exec(`ALTER TABLE resumes ADD COLUMN location TEXT DEFAULT ''`);
+    db.exec(`CREATE INDEX idx_resumes_location ON resumes(location)`);
+    console.log('[DB Migration] location字段添加成功');
+  }
+
+  // F19: 数据库迁移 - 为resumes表添加meeting_link字段（会议链接与简历一一对应）
+  if (!columns.some((col: any) => col.name === 'meeting_link')) {
+    console.log('[DB Migration] 正在为resumes表添加meeting_link字段...');
+    db.exec(`ALTER TABLE resumes ADD COLUMN meeting_link TEXT DEFAULT ''`);
+    console.log('[DB Migration] meeting_link字段添加成功');
+  }
+
+  // F19: 数据库迁移 - 为interviews表添加email_sent字段（标记是否已发送邮件）
+  const interviewCols = db.prepare("PRAGMA table_info(interviews)").all() as any[];
+  if (!interviewCols.some((col: any) => col.name === 'email_sent')) {
+    console.log('[DB Migration] 正在为interviews表添加email_sent字段...');
+    db.exec(`ALTER TABLE interviews ADD COLUMN email_sent INTEGER DEFAULT 0`);
+    console.log('[DB Migration] email_sent字段添加成功');
   }
 
   // F11: 数据库迁移 - 为批处理PDF上传创建batch_jobs表
@@ -326,6 +417,7 @@ export function initializeDatabase(): void {
       ['interview_time', '面试时间', 'system', '从interviews.scheduled_at获取', '2026-02-25 14:00', 'interview'],
       ['interview_link', '面试链接', 'system', '从interviews.zoom_join_url获取', 'https://zoom.us/...', 'interview'],
       ['interview_duration', '面试时长', 'system', '从interviews.duration_minutes获取', '60分钟', 'interview'],
+      ['evaluation_comment', '面试评价意见', 'system', '从interview_evaluations获取', '表现优秀，技术扎实', 'interview'],
       ['company_name', '公司名称', 'system', '从config获取', 'XX科技公司', ''],
       ['ai:introduction', 'AI生成的人物介绍', 'ai', '基于简历内容生成', '张三是一位...', 'resume'],
       ['ai:rejection_reason', 'AI生成的拒绝原因', 'ai', '生成友好的拒绝文案', '感谢您...', 'resume'],
@@ -424,6 +516,52 @@ export function initializeDatabase(): void {
     `);
     console.log('[DB Migration] resume_stats_cache表创建成功');
   }
+}
+
+/**
+ * F22: 获取所有未进入二轮的面试记录
+ */
+export function getInterviewsNotEnteredSecondRound() {
+  return db.prepare(`
+    SELECT * FROM interviews 
+    WHERE status = 'completed' AND entered_second_round = 0
+  `).all();
+}
+
+/**
+ * F22: 获取带评价信息的面试记录
+ */
+export function getInterviewWithEvaluation(interviewId: string) {
+  return db.prepare(`
+    SELECT i.*, e.evaluation_comment, e.rating
+    FROM interviews i
+    LEFT JOIN interview_evaluations e ON i.id = e.interview_id
+    WHERE i.id = ?
+  `).get(interviewId);
+}
+
+/**
+ * F22: 获取批量CC邮件所需的信息
+ */
+export function getBatchInterviewCCInfo(interviewIds: string[]) {
+  if (interviewIds.length === 0) return [];
+  const placeholders = interviewIds.map(() => '?').join(',');
+  return db.prepare(`
+    SELECT 
+      i.id as interview_id,
+      i.candidate_name,
+      i.candidate_email,
+      i.scheduled_at,
+      r.position,
+      r.department,
+      COALESCE(e.evaluation_comment, '') as evaluation_comment,
+      COALESCE(e.rating, 0) as rating
+    FROM interviews i
+    LEFT JOIN resumes r ON i.resume_id = r.id
+    LEFT JOIN interview_evaluations e ON i.id = e.interview_id
+    WHERE i.id IN (${placeholders})
+    ORDER BY i.scheduled_at DESC
+  `).all(...interviewIds);
 }
 
 // 立即执行初始化和迁移

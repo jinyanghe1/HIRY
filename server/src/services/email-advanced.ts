@@ -36,6 +36,9 @@ export interface EmailDraft {
   created_at: string;
 }
 
+const EMAIL_RENDER_TIMEOUT_MS = 10000;
+const UNRESOLVED_PLACEHOLDER_REGEX = /{{\s*[^}]+\s*}}/g;
+
 /**
  * 获取所有占位符
  */
@@ -66,8 +69,9 @@ export function buildPlaceholderContext(resumeData: any, interviewData?: any): R
     education: resumeData.education || '未知',
     department: resumeData.department || '部门',
     interview_time: interviewData?.scheduled_at ? new Date(interviewData.scheduled_at).toLocaleString('zh-CN', { hour12: false }) : '待定',
-    interview_link: interviewData?.zoom_join_url || interviewData?.meeting_link || '',
+    interview_link: interviewData?.zoom_join_url || interviewData?.meeting_link || resumeData.meeting_link || '',
     interview_duration: interviewData?.duration_minutes ? `${interviewData.duration_minutes}分钟` : '待定',
+    evaluation_comment: interviewData?.evaluation_comment || '（暂无评价）',
     company_name: process.env.COMPANY_NAME || 'Hiry',
   };
 }
@@ -93,6 +97,46 @@ export function replacePlaceholders(
     logger.error('替换占位符失败', { error: error.message });
     throw error;
   }
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  return new Promise<T>((resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`${label} 超时（>${timeoutMs}ms）`));
+    }, timeoutMs);
+
+    promise
+      .then((value) => {
+        if (timer) clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((error) => {
+        if (timer) clearTimeout(timer);
+        reject(error);
+      });
+  });
+}
+
+function getUnresolvedPlaceholders(input: string): string[] {
+  if (!input) return [];
+  const matches = input.match(UNRESOLVED_PLACEHOLDER_REGEX) || [];
+  return Array.from(new Set(matches.map((s) => s.trim())));
+}
+
+function assertFullyRenderedEmailPart(
+  partName: 'subject' | 'content',
+  rendered: string,
+  recipientEmail: string
+): void {
+  const unresolved = getUnresolvedPlaceholders(rendered);
+  if (unresolved.length === 0) return;
+
+  throw new Error(
+    `邮件${partName === 'subject' ? '主题' : '正文'}渲染未完成，已阻止发送（${recipientEmail}）：` +
+      unresolved.join(', ')
+  );
 }
 
 /**
@@ -159,10 +203,23 @@ export async function renderEmailTemplate(
       throw new Error(`简历不存在: ${resumeId}`);
     }
 
-    // 获取面试数据（如果有）
+    // 获取面试数据（如果有 interviewId 则直接查，否则按 resume_id 查最新面试）
     let interview: any = null;
     if (interviewId) {
-      interview = db.prepare('SELECT * FROM interviews WHERE id = ?').get(interviewId) as any;
+      interview = db.prepare(`
+        SELECT i.*, e.evaluation_comment 
+        FROM interviews i
+        LEFT JOIN interview_evaluations e ON i.id = e.interview_id
+        WHERE i.id = ?
+      `).get(interviewId) as any;
+    } else {
+      interview = db.prepare(
+        `SELECT i.*, e.evaluation_comment 
+         FROM interviews i 
+         LEFT JOIN interview_evaluations e ON i.id = e.interview_id
+         WHERE i.resume_id = ? AND i.status != 'cancelled' 
+         ORDER BY i.scheduled_at DESC LIMIT 1`
+      ).get(resumeId) as any;
     }
 
     // 构建占位符上下文
@@ -314,6 +371,8 @@ export async function sendEmailBatch(
     resume_id?: string;
     email: string;
     name: string;
+    interview_id?: string;
+    context?: Record<string, any>;
   }>,
   templateId?: string
 ): Promise<{ sent: number; failed: number; errors: Array<{ recipient: string; error: string }> }> {
@@ -325,22 +384,30 @@ export async function sendEmailBatch(
     };
 
     for (const recipient of recipients) {
-      try {
-        let renderedContent: string;
-        let renderedSubject: string;
+      let renderedContent = '';
+      let renderedSubject = subject;
 
+      try {
         if (recipient.resume_id) {
-          // 有 resume_id 时走完整渲染（占位符替换 + AI 生成）
-          renderedContent = await renderEmailTemplate(contentTemplate, recipient.resume_id);
-          const resume = db.prepare('SELECT * FROM resumes WHERE id = ?').get(recipient.resume_id);
-          renderedSubject = resume
-            ? replacePlaceholders(subject, buildPlaceholderContext(resume, {}))
-            : subject;
+          // 有 resume_id 时：主题+正文都必须完成渲染（占位符替换 + AI 生成）后才允许发送
+          const interviewId = recipient.interview_id || recipient.context?.interview_id;
+          [renderedSubject, renderedContent] = await withTimeout(
+            Promise.all([
+              renderEmailTemplate(subject, recipient.resume_id, interviewId),
+              renderEmailTemplate(contentTemplate, recipient.resume_id, interviewId),
+            ]),
+            EMAIL_RENDER_TIMEOUT_MS,
+            `邮件渲染（subject+content）`
+          );
         } else {
           // 无 resume_id 时直接发送原文
           renderedContent = contentTemplate;
           renderedSubject = subject;
         }
+
+        // 严格校验：若仍有未替换占位符，绝不发送
+        assertFullyRenderedEmailPart('subject', renderedSubject, recipient.email);
+        assertFullyRenderedEmailPart('content', renderedContent, recipient.email);
 
         // 发送邮件
         await sendEmail({
@@ -368,6 +435,13 @@ export async function sendEmailBatch(
           'sent'
         );
 
+        // 标记对应面试的 email_sent 状态
+        if (recipient.resume_id) {
+          db.prepare(
+            `UPDATE interviews SET email_sent = 1, updated_at = CURRENT_TIMESTAMP WHERE resume_id = ? AND email_sent = 0`
+          ).run(recipient.resume_id);
+        }
+
         results.sent++;
         logger.info(`邮件发送成功: ${recipient.email}`);
       } catch (error: any) {
@@ -387,7 +461,7 @@ export async function sendEmailBatch(
           templateId || null,
           recipient.email,
           recipient.name,
-          subject,
+          renderedSubject || subject,
           '',
           recipient.resume_id ? 'resume' : 'email',
           recipient.resume_id || '',

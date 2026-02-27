@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Draggable, Droppable, DropResult } from 'react-beautiful-dnd';
 import api from '../api';
 import { API_ROUTES } from '../api-routes';
+import { getSendEmailFeedback } from '../utils/email-send-guard';
 import './EmailTemplateBuilder.css';
 
 export interface EmailComponent {
@@ -78,6 +79,12 @@ export default function EmailTemplateBuilder({
   const [sending, setSending] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
 
+  // AI 润色状态
+  const [polishModalVisible, setPolishModalVisible] = useState(false);
+  const [polishing, setPolishing] = useState(false);
+  const [polishedResult, setPolishedResult] = useState('');
+  const [customLang, setCustomLang] = useState('');
+
   // 侧边栏折叠状态
   const [leftCollapsed, setLeftCollapsed] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(false);
@@ -105,6 +112,7 @@ export default function EmailTemplateBuilder({
       map.set(email, {
         email,
         name: prefilledData.recipient_name || '',
+        resume_id: prefilledData.resume_id || '',
         context: { ...prefilledData },
       });
     }
@@ -416,6 +424,46 @@ export default function EmailTemplateBuilder({
     }
   };
 
+  // ====== 操作：AI 润色 ======
+  const handleAiPolish = async (language: string) => {
+    const html = getCurrentHtml();
+    if (!html.trim()) {
+      alert('请先输入邮件内容');
+      return;
+    }
+
+    setPolishing(true);
+    setPolishedResult('');
+    try {
+      const response = await api.post(`${API_ROUTES.EMAILS}/ai-polish`, {
+        content: html,
+        language,
+        custom_language: language === 'custom' ? customLang : undefined,
+      });
+
+      const data = (response as any).data;
+      if (data?.polished_content) {
+        setPolishedResult(data.polished_content);
+      } else {
+        alert('AI 润色未返回内容');
+      }
+    } catch (error: any) {
+      console.error('AI polish failed:', error);
+      alert('AI 润色失败: ' + (error.message || '网络错误'));
+    } finally {
+      setPolishing(false);
+    }
+  };
+
+  const applyPolishedContent = () => {
+    if (!polishedResult) return;
+    setTemplate(prev => ({ ...prev, html_content: polishedResult }));
+    setEditMode('html');
+    setComponents([]);
+    setPolishModalVisible(false);
+    setPolishedResult('');
+  };
+
   // ====== 操作：发送邮件 ======
   const handleSendEmail = async () => {
     if (recipientEmails.length === 0) {
@@ -452,12 +500,11 @@ export default function EmailTemplateBuilder({
         template_type: template.template_type,
       });
 
-      if ((response as any).success) {
-        const data = (response as any).data || {};
-        alert(`发送完成: ${data.sent_count || 0} 封成功, ${data.failed_count || 0} 封失败`);
+      const feedback = getSendEmailFeedback(response as any);
+      alert(feedback.alertMessage);
+
+      if (!feedback.isError && feedback.shouldCloseDraft) {
         onSuccess?.();
-      } else {
-        alert('发送失败: ' + ((response as any).message || '未知错误'));
       }
     } catch (error: any) {
       console.error('Send email failed:', error);
@@ -518,6 +565,16 @@ export default function EmailTemplateBuilder({
           <div className="header-top-row">
             <h2>邮件编辑器</h2>
             <div className="action-buttons">
+              <button
+                className="btn-ai-polish"
+                onClick={() => {
+                  setPolishedResult('');
+                  setCustomLang('');
+                  setPolishModalVisible(true);
+                }}
+              >
+                AI 润色
+              </button>
               <button
                 className="btn-draft"
                 onClick={saveDraft}
@@ -877,6 +934,90 @@ export default function EmailTemplateBuilder({
           </div>
         </div>
       </div>
+
+      {/* AI 润色弹窗 */}
+      {polishModalVisible && (
+        <div className="polish-modal-overlay" onClick={() => !polishing && setPolishModalVisible(false)}>
+          <div className="polish-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="polish-modal-header">
+              <h3>AI 润色</h3>
+              <button
+                className="polish-modal-close"
+                onClick={() => !polishing && setPolishModalVisible(false)}
+              >
+                x
+              </button>
+            </div>
+
+            {!polishedResult && !polishing && (
+              <div className="polish-modal-body">
+                <p className="polish-hint">选择输出语言，AI 将对邮件内容进行格式优化、语气润色，并保留所有占位符。</p>
+                <div className="polish-lang-options">
+                  <button className="polish-lang-card" onClick={() => handleAiPolish('zh')}>
+                    <span className="polish-lang-icon">CN</span>
+                    <span className="polish-lang-label">中文邮件</span>
+                    <span className="polish-lang-desc">专业中文商务语气</span>
+                  </button>
+                  <button className="polish-lang-card" onClick={() => handleAiPolish('en')}>
+                    <span className="polish-lang-icon">EN</span>
+                    <span className="polish-lang-label">英文邮件</span>
+                    <span className="polish-lang-desc">Professional English tone</span>
+                  </button>
+                  <div className="polish-lang-custom">
+                    <input
+                      type="text"
+                      placeholder="其他语言（如：日文、韩文、法文...）"
+                      value={customLang}
+                      onChange={(e) => setCustomLang(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && customLang.trim()) {
+                          handleAiPolish('custom');
+                        }
+                      }}
+                    />
+                    <button
+                      disabled={!customLang.trim()}
+                      onClick={() => handleAiPolish('custom')}
+                    >
+                      润色
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {polishing && (
+              <div className="polish-loading">
+                <div className="polish-spinner" />
+                <p>AI 正在润色中，请稍候...</p>
+              </div>
+            )}
+
+            {polishedResult && !polishing && (
+              <div className="polish-result">
+                <div className="polish-result-preview">
+                  <h4>润色结果预览</h4>
+                  <div
+                    className="polish-result-html"
+                    dangerouslySetInnerHTML={{ __html: polishedResult }}
+                  />
+                </div>
+                <div className="polish-result-actions">
+                  <button className="polish-btn-apply" onClick={applyPolishedContent}>
+                    应用到编辑器
+                  </button>
+                  <button
+                    className="polish-btn-retry"
+                    onClick={() => setPolishedResult('')}
+                  >
+                    重新选择
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </DragDropContext>
   );
 }

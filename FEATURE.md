@@ -1,10 +1,10 @@
 # HIRY 功能基线（FEATURE.md）
 
 > 文档定位：基于当前代码的“可用功能清单 + 实现进度 + 已知边界”。
-> 最近更新：`2026-02-23 21:15:30 CST`
+> 最近更新：`2026-02-27 22:55:00 CST`
 > 代码基线：`server/src/index.ts`、`client/src/App.tsx`、`desktop/updater.ts`
 > 测试快照：
-> - API 全覆盖单测：`92/92` 通过（`test/report.json`，`2026-02-23T12:11:01.681Z`）
+> - API 全覆盖单测：`107/107` 通过（`test/report.json`，`2026-02-27T14:19:16Z`）
 > - PDF 单测：`2/2` 通过（`test/pdf-report.json`）
 > - 桌面单测：`5/5` 通过（`test/desktop-report.json`）
 
@@ -27,7 +27,7 @@
 | 简历管理 | Excel 导出 | ✅ 已实现 | `Resumes` | `GET /api/resumes/export/excel` | |
 | 简历管理 | 候选人对比（2-5 人） | ✅ 已实现 | `Resumes` | `POST /api/resumes/compare` | |
 | 简历管理 | 结构化文件导入（CSV/Excel/JSON） | ✅ 已实现 | `Resumes` | `POST /api/resumes/import` | |
-| 简历管理 | PDF 批量导入（多选+部门） | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-upload-pdf` | |
+| 简历管理 | PDF 批量导入（多选+部门） | ✅ 已实现 | `Resumes` | `POST /api/resumes/batch-upload-pdf` | 支持多字段名兼容与错误归因 |
 | 简历管理 | PDF 批处理任务状态查询 | ✅ 已实现 | `Resumes` | `GET /api/resumes/job/:jobId/status` | 支持进度百分比与结果统计 |
 | 简历管理 | 简历原始附件下载 | ✅ 已实现 | `Resumes` | `GET /api/resumes/:id/attachment` | 已集成至简历列表与详情 |
 | 简历管理 | 看板视图 (Kanban) | ⬜ 规划中 | `Resumes` | `PATCH /api/resumes/:id/status` | 见 F15 计划 |
@@ -41,7 +41,11 @@
 | JD 管理 | JD 详情 | ✅ 已实现 | `Dashboard` | `GET /api/job-descriptions/:id` | |
 | JD 管理 | JD 编辑/删除 | ✅ 已实现 | `Dashboard` | `PUT/DELETE /api/job-descriptions/:id` | |
 | JD 管理 | 点击 JD 获取匹配候选人 | ✅ 已实现 | `Dashboard` | `GET /api/job-descriptions/:id/matches` | 服务端预筛 + 增量重算 |
+| JD 管理 | 中英跨语言匹配优化（F24，可选余弦相似度） | ✅ 已实现 | `Dashboard` | `services/job-description.ts` + `services/cosine-similarity.ts` | 支持 `scoringMode=hybrid` + `cosineWeight` 可选混合评分 |
 | 面试管理 | 创建/列表/编辑/删除 | ✅ 已实现 | `Interviews` | `GET/POST/PUT/DELETE /api/interviews` | |
+| 面试管理 | 填写面试评价 | ✅ 已实现 | `Interviews` | `POST /api/interviews/:id/evaluation` | 支持评分与多维度意见 |
+| 面试管理 | 二轮标记与批量删除 | ✅ 已实现 | `Interviews` | `/api/interviews/batch-*` | 支持标记二轮入选，删除未入选并自动标记简历拒绝 |
+| 面试管理 | CC 邮件生成与发送补丁 | ✅ 已实现 | `Interviews` | `GET /api/interviews/batch-info-for-cc` | 支持复制到剪贴板并跳转预填邮件中心 |
 | 面试管理 | 面试邀请发送 | ✅ 已实现 | `Interviews` | `POST /api/interviews/:id/send-invite` | 已统一跳转至邮件中心 |
 | 转写纪要 | 音频上传转写 | ✅ 已实现 | `MeetingNotes` | `POST /api/transcription/upload` | |
 | 转写纪要 | 转写查询（单条/按面试） | ✅ 已实现 | `MeetingNotes` | `GET /api/transcription/:id`、`GET /api/transcription/interview/:interviewId` | |
@@ -90,6 +94,7 @@
 
 ## 下一阶段建议（按优先级）
 
-1. **路由重构 (F17)**：统一前后端路由命名规范，减少别名歧义。
-2. **安全增强**：引入配置密钥加密存储层。
-3. **看板视图 (F15)**：实现可视化拖拽的候选人流程管理。
+1. **员工基础属性编辑联动 (F23)**：补齐简历管理编辑与面试冗余字段同步更新链路。
+2. **路由重构 (F17)**：统一前后端路由命名规范，减少别名歧义。
+3. **安全增强**：引入配置密钥加密存储层。
+4. **看板视图 (F15)**：实现可视化拖拽的候选人流程管理。

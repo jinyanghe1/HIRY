@@ -53,6 +53,7 @@ mac:
   target:
     - dmg
   category: public.app-category.business
+  artifactName: HIRY_v_1.2.${ext}
 
 win:
   target:
